@@ -981,3 +981,74 @@ binance_perp_first_day.csv, 492 kontrakty, ostatni 30.05.2025), bez cen po zdarz
   właściciel. Wspólna strategia Binance + Hyperliquid wymagałaby osobnej prerejestracji.
 
 Razem 1 próba, więc N w programie wzrośnie z 210 do 211.
+
+## Runda 14 — rozwodnienie podaży: short tokenów z najszybciej rosnącą podażą w obiegu, long tokenów o stałej podaży (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+Runda 13 nadal czeka na dostęp do api.hyperliquid.xyz, a właściciel polecił szukać dalej. Rundy 8–12 wskazują, że
+jedyny trop programu (R9A) wynika z podaży nowych tokenów: tokeny trafiające na rynek po debiucie kontraktu obniżają
+cenę przez kolejne tygodnie, a ani przecena gwałtownych wzrostów (R10A), ani koszt krótkiej sprzedaży starszych
+tokenów (R11A) tej przewagi nie tłumaczą. Podaż rośnie jednak także przez lata po debiucie: odblokowania dla zespołu
+i inwestorów, emisja nagród za staking, zachęty dla użytkowników. W akcjach spółki zwiększające liczbę akcji mają
+niższe późniejsze stopy zwrotu niż spółki, które ją zmniejszają (Pontiff i Woodgate 2008). Jeśli w krypto działa to
+samo, tokeny z najszybciej rosnącą podażą w obiegu powinny słabnąć względem tokenów o stałej podaży, także długo po
+90. dniu od debiutu kontraktu, gdzie R8C (wiek tokena jako pośrednia miara podaży) nie znalazła przewagi. R14A mierzy
+podaż bezpośrednio. Dotąd tego nie testowałem, bo proxy blokuje dane o odblokowaniach (DefiLlama); szacowaną podaż
+w obiegu podaje dostępny Coin Metrics Community.
+
+To hipoteza inspirowana wynikami R9A i publiczną wiedzą o słabości tokenów z małym udziałem podaży w obiegu w latach
+2024–2025, a moja wiedza o rynku sięga połowy 2026 roku, więc obejmuje część holdoutu. DSR liczę z liczbą wszystkich
+prób programu.
+
+Przed tym zapisem sprawdziłem tylko dane o podaży i skład koszyków, bez zwrotów i bez cen po decyzjach:
+- Coin Metrics mapuje na swoje aktywa wszystkie 903 kontrakty USDT perpetual z magazynu (własna lista rynków futures
+  Binance, z kontraktami wycofanymi). Szacowaną podaż w okresie do 31.05.2025 ma 405 aktywów.
+- Podaż to CapMrktEstUSD / PriceUSD, czyli szacunek podaży w obiegu, który Coin Metrics pobiera z CoinGecko (samej
+  serii SplyEstNtv wersja community nie udostępnia). Na dwóch znanych odblokowaniach dane się spóźniają: APT
+  z 12.03.2024 pojawia się 14.03, ARB z 16.03.2024 dopiero 19.03. Dane nie zaglądają więc w przyszłość, ale mogą
+  być korygowane wstecz, czego nie potrafię sprawdzić; wynik zależny od nich traktuję z dodatkową podejrzliwością.
+- W płynnym universe z R8C (366 kontraktów w latach 2020–2025, średnio 93 naraz) sygnał ma 91,4% dni członkowskich
+  przy L = 90 (w oknie OOS 90,9%) i 87,0% przy L = 180 (OOS 86,8%), a kontrakty wycofane 87,1% i 85,5%. Nigdy nie ma
+  sygnału 54 (L = 90) i 78 (L = 180) kontraktów: tokeny, których Coin Metrics nie śledzi, albo za młode na okno L.
+- Pozycje są od 29.11.2020 (L = 90) i 06.12.2020 (L = 180), a w oknie OOS każdego dnia. W OOS noga short ma średnio
+  21,6 i 20,7 nazwy, long 17,8 i 19,7. Mediana wzrostu podaży w nodze short to 20% (L = 90) i 48% (L = 180), w nodze
+  long około 0%. Mediana wieku tokena: short 548 i 584 dni, long 921 i 1009 dni, więc sygnał częściowo pokrywa się
+  z wiekiem z R8C.
+
+### Wspólne zasady rundy 14
+- Jak w rundach 8–12: dane badawcze do 31.05.2025, holdout zablokowany (także dla Coin Metrics: zapytania kończą się
+  na dniu 31.05.2025), świece dzienne perpetual USDⓈ-M z archiwum Binance, decyzja na zamknięciu dnia UTC
+  i wykonanie na otwarciu następnego dnia. Taker 0,05% za stronę, poślizg 2 pb dla BTC i ETH i 10 pb dla pozostałych,
+  rzeczywisty funding, test z kosztami ×2. Brak świecy wymusza wyjście (poślizg 2%), a kontrakty wycofane zostają
+  w danych.
+- Dane spoza giełdy z opóźnieniem 1 dnia: wartość Coin Metrics z dnia d (przedział [d, d + 1)) jest używalna dopiero
+  na zamknięciu dnia d + 1. Każda odpowiedź API ma w manifeście sumę SHA-256, a mapa symboli wchodzi do odcisku
+  danych. Klient: `cqs.data.coinmetrics`.
+- Rebalans z pasmem 20% wagi docelowej każdego kontraktu. Wejścia i wyjścia zawsze się wykonują.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał.
+- Ocena jak w rundach 5–12: walk-forward 24/3 od 01.2020 (OOS 01.2022–05.2025), PBO (CSCV, 16 bloków), koszty ×2,
+  obsunięcie ≤ 25%, Sharpe ≥ 0 w hossie, bessie i konsolidacji (reżim bez pozycji liczę jako Sharpe 0), Sharpe OOS
+  ≥ 1 i wyższy niż benchmarki, DSR ≥ 0,95 z wariancją 1/T i N = wszystkie próby programu (po tej rundzie 212), co
+  wymaga Sharpe OOS ok. 2,1 rocznie.
+- Runner odmawia przebiegu, gdy któryś kontrakt nie ma danych o fundingu.
+
+### R14A — rozwodnienie podaży w płynnym universe
+- Rynek: płynne universe point-in-time jak w R8C: wiek kontraktu ≥ 90 dni, średni obrót z 30 dni ≥ 20 mln USDT,
+  z kontraktami wycofanymi, bez BTC, indeksów, stablecoinów i znanych zmian nazwy.
+- Sygnał: g = S(t) / S(t − L) − 1, gdzie S(t) to szacowana podaż w obiegu używalna na zamknięciu dnia t, a S(t − L)
+  ta sama wielkość L dni kalendarzowych wcześniej. Brak wartości albo wartość niedodatnia na którymkolwiek końcu
+  oznacza brak sygnału; niczego nie przenoszę z wcześniejszych dni. Kontrakt z mnożnikiem (np. 1000PEPEUSDT) ma
+  sygnał swojego tokena, bo wzrost podaży nie zależy od jednostki.
+- Portfel: na zamknięciu każdej niedzieli rangi percentylowe g wśród członków universe z sygnałem (przy remisach
+  ranga średnia). Short: ranga powyżej 0,8 (górny kwintyl, najszybsze rozwodnienie), long: ranga do 0,2 (dolny
+  kwintyl). Skład trzymam do następnej niedzieli. Wagi równe w nodze: short łącznie −0,5 kapitału, long +0,5.
+  Kontrakt bez świecy w danym dniu ma wagę 0, a reszta jego nogi przejmuje nominał. Gdy którakolwiek noga ma mniej
+  niż 5 nazw ze świecą, nie mam pozycji.
+- L ∈ {90, 180} dni. **2 warianty.** Kod: `cqs.strategies.dilution`, `cqs.research.run_round14`.
+- Diagnostyka tych samych przebiegów (nie próby): pokrycie sygnałem w latach, liczba nazw, mediana sygnału i wieku
+  tokena w nogach, przybliżony zysk brutto każdej nogi w OOS (bez kosztów i fundingu), wyniki roczne oraz korelacja
+  dziennych zwrotów OOS z R8C i R9A.
+
+Razem 2 próby, więc N w programie wzrośnie z 210 do 212; runda 13, jeśli przebiegnie później, policzy N z rejestru
+w chwili przebiegu (213). Jeśli R14A da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej
+kandydatem, a decyzję o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową
+prerejestracją, bez strojenia okna, kwintyli ani dnia rebalansu tej rundy.
