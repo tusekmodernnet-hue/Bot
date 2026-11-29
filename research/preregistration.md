@@ -1135,3 +1135,112 @@ w chwili przebiegu (216). Jeśli R15A przejdzie wszystkie kryteria, będzie kand
 właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej kandydatem, a decyzję
 o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową prerejestracją, bez
 strojenia M, okna, wielkości nogi ani pasma rebalansu tej rundy.
+
+## Runda 16 — przechwycenie skrajnego fundingu: strona otrzymująca od h minut przed rozliczeniem do minuty po nim (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+Runda 13 nadal czeka na dostęp do api.hyperliquid.xyz, runda 15 nie dała tropu, a właściciel polecił szukać dalej.
+Runda 11 pokazała, że przy skrajnie ujemnym fundingu starszych tokenów short płacący ten funding tracił (R11A: Sharpe
+−0,83), czyli funding przepłacał longów. Runda 16 sprawdza najkrótszy sposób zebrania tej płatności. Binance płaci
+funding tylko pozycjom otwartym w chwili rozliczenia, a stawkę w dużej części widać wcześniej, bo wynika z indeksu
+premii od poprzedniego rozliczenia:
+- F = P + clamp(I − P, −0,05%, +0,05%), gdzie P to średnia indeksu premii z okresu z wagami 1, 2, …, n (rosnącymi
+  w czasie), a I = 0,01% na 8 godzin, proporcjonalnie mniej przy krótszych okresach.
+- Pozycja otwarta h minut przed rozliczeniem i zamknięta minutę po nim otrzymuje całą stawkę, a ryzyko ceny ponosi
+  tylko przez h + 1 minut, a nie przez cały okres, jak w R11A.
+
+Ryzyko jest takie, jak przy kupnie akcji tuż przed dniem dywidendy: w tych minutach cena może przesunąć się przeciw
+pozycji o wartość płatności, gdy pozycje płacące zamykają się przed rozliczeniem albo gdy inni robią to samo, co ta
+reguła. Hipoteza: przy stawkach od 0,5% za okres to przesunięcie i koszty nie zjadają całej płatności. Strona
+otrzymująca wymaga kapitału i ryzyka ceny w mało płynnych minutach rozliczenia, a skrajne stawki występują na małych
+kontraktach, na których duży kapitał arbitrażowy nie działa.
+
+To hipoteza wynikająca z zasad giełdy i z wyniku R11A na tej samej populacji kontraktów. Wiem więc, że skrajny ujemny
+funding przepłacał longów w horyzoncie dni, ale ruchu ceny w minutach wokół rozliczenia nie liczyłem. Znam publiczną
+opinię, że przy wysokim fundingu cena przed rozliczeniem często idzie przeciw stronie otrzymującej, ale nie znam
+wyników testu na tych danych. Moja wiedza o rynku sięga połowy 2026 roku, więc obejmuje część holdoutu. DSR liczę
+z liczbą wszystkich prób programu.
+
+Przed tym zapisem sprawdziłem tylko dane, bez cen w oknach transakcji i bez zwrotów:
+- Kontrakty: 492 perpetuale USDⓈ-M z historią fundingu w magazynie, wszystkie notowane przed holdoutem, w tym
+  wycofane. Jest 8772 rozliczeń przed 31.05.2025 23:00, przy których poprzednie rozliczenie było 1, 2, 4 lub
+  8 godzin wcześniej i miało |F| ≥ 0,25% (połowa najmniejszego X). Warunek płynności (obrót co najmniej 20 mln USDT
+  w ostatnim pełnym dniu UTC przed T − 30 min) spełnia 7211 z nich na 343 kontraktach: 393 w 2020, 2631 w 2021, 688
+  w 2022, 992 w 2023, 739 w 2024 i 1768 do 31.05.2025. Poprzedni okres trwał 8 h w 4789 przypadkach, 4 h w 1933,
+  2 h w 296 i 1 h w 193 (okresy 1 h są tylko w 2025).
+- Świece 1m pobrałem wyłącznie dla dni potrzebnych tym rozliczeniom: transakcje od T − 30 min do T + 61 min, indeks
+  premii od poprzedniego rozliczenia do T − 7 min. Transakcje: 4721 dni kontraktów, brakuje 1 (DOTECOUSDT
+  20.02.2021, nie ma go też w pliku miesięcznym). Indeks premii: 3934 dni, z których 609 nie ma w plikach dziennych
+  archiwum (588 z lutego 2021). Pliki miesięczne archiwum mają te dni w całości (sprawdzone na SXPUSDT i DOTECOUSDT,
+  po 1440 minut na dzień), więc magazyn bierze je stamtąd i zapisuje to w manifeście. Po uzupełnieniu indeksowi
+  premii nie brakuje żadnego dnia.
+- Kompletność okien: okno indeksu premii jest pełne przy 7207 (h = 1) i 7208 (h = 30) z 7211 rozliczeń. Pozostałe
+  (GASUSDT dwa razy, GLMUSDT, TUSDT) mają 95,6–99,6% minut, a żadne okno nie ma mniej niż 10 świec. Świeca wejścia, świeca
+  w chwili rozliczenia i świeca wyjścia istnieją przy 7209 rozliczeniach. Dwa rozliczenia DOTECOUSDT (19.02.2021
+  16:00 i 20.02.2021 00:00) nie mają świec od T do T + 61 min, więc transakcja w tych chwilach zakończy się wyjściem
+  wymuszonym.
+- Liczby transakcji wariantów (bez zwrotów): przy X 0,5% 1835 (h 1) i 2005 (h 30) na 213–225 kontraktach, przy X 1%
+  809 i 881, przy X 2% 238 i 275. W OOS (01.2022–05.2025) jest ich odpowiednio 1549, 1670, 694, 761, 228 i 265.
+  Longi stanowią 90–99% transakcji.
+- Wzór przewidywanej stawki sprawdziłem na BTCUSDT i ETHUSDT w okresie 26.02–15.03.2024: po 53 rozliczenia, stawki
+  0,019–0,102%, w tym okresie żaden nie jest kandydatem (w całym okresie są nimi 13 razy). Korelacja przewidywania
+  ze stawką rozliczoną wynosi 0,9985 przy h = 1 min (mediana błędu 3–4 × 10⁻⁶) i 0,96 przy h = 30 min (mediana
+  błędu ok. 1,9 × 10⁻⁵).
+
+### Wspólne zasady rundy 16
+- Dane badawcze do 31.05.2025: rozliczenia przed 31.05.2025 23:00, więc okno wyjścia kończy się przed holdoutem.
+  Holdout jest zablokowany, a magazyn minutowy odrzuca dni od 01.06.2025 przed zapytaniem.
+- Uniwersum punktowe w czasie: kontrakty z historią fundingu notowane przed holdoutem, w tym wycofane. Rozliczenie T
+  jest kandydatem, gdy poprzednie rozliczenie t_prev było 1, 2, 4 lub 8 godzin wcześniej, a obrót kontraktu
+  w ostatnim pełnym dniu UTC przed T − 30 min wyniósł co najmniej 20 mln USDT.
+- Decyzja zapada w chwili T − h. Stawka z t_prev jest wtedy znana, bo rozliczono ją co najmniej godzinę wcześniej.
+  Przewidywana stawka F̂ korzysta tylko ze świec indeksu premii 1m otwartych od t_prev, których zamknięcie + 5 min
+  ≤ T − h (opóźnienie metryk giełdowych). P to średnia ich zamknięć z wagą równą pozycji minuty w okresie (1, 2, …;
+  luka nie przesuwa wag późniejszych świec), a F̂ = P + clamp(I − P, −0,05%, +0,05%), I = 0,01% × okres/8 h. Przy
+  mniej niż 10 świecach decyzji nie ma.
+- Wejście następuje po otwarciu świecy 1m z T − h, czyli pierwszej otwartej w [T − h, T − 1 min]; bez niej
+  transakcji nie ma. Wyjście następuje po otwarciu świecy z T + 1 min, czyli pierwszej w [T + 1 min, T + 61 min].
+  Bez takiej świecy wyjście jest wymuszone po otwarciu następnej zapisanej świecy albo po ostatnim zapisanym
+  zamknięciu, z poślizgiem 2%, jak przy wycofaniu kontraktu w silniku.
+- Wynik transakcji jako ułamek nominału wejścia: zmiana ceny + stawka rozliczona w T od nominału w chwili rozliczenia
+  − koszty obu nóg. Koszty: taker 0,05% i poślizg 10 pb (BTCUSDT i ETHUSDT: 2 pb) od każdej nogi, test z kosztami ×2.
+- Wielkość: 0,1 kapitału na transakcję, najwyżej 1,0 łącznie w jednej chwili rozliczenia; przy więcej niż
+  10 transakcjach wszystkie zmniejszam równo. Zwrot dnia to suma wyników transakcji z rozliczeniem w tym dniu UTC,
+  bez kapitalizacji w ciągu dnia.
+- Miara: zwrot ponad bony 3M (FRED DTB3, opóźnienie 1 dnia) od depozytu równego 50% nominału przez minuty trzymania
+  pozycji.
+- Ocena jak w rundach 5–15: walk-forward 24/3 od 01.2020 (OOS 01.2022–05.2025), PBO (CSCV, 16 bloków), koszty ×2,
+  obsunięcie ≤ 25%, Sharpe ≥ 0 w hossie, bessie i konsolidacji (reżim bez pozycji liczę jako Sharpe 0), Sharpe OOS
+  ≥ 1 i wyższy niż benchmarki, DSR ≥ 0,95 z wariancją 1/T i N = wszystkie próby programu (po tej rundzie 221), co
+  wymaga Sharpe OOS ok. 2,1 rocznie.
+- Runner odmawia przebiegu, gdy któryś kontrakt kandydujący nie ma pliku świec 1m.
+
+### R16A — skrajny funding zbierany wokół rozliczenia
+- Transakcja przy rozliczeniu T następuje, gdy |stawka z t_prev| ≥ X/2 oraz |F̂| ≥ X z tym samym znakiem co stawka
+  z t_prev. Strona otrzymująca to long przy ujemnej F̂ i short przy dodatniej.
+- X ∈ {0,5%; 1%; 2%} za okres rozliczenia, h ∈ {1; 30} minut. **6 wariantów.** Kod: `cqs.strategies.funding_capture`,
+  `cqs.data.minute_windows`, `cqs.research.run_round16`, testy `tests/test_round16.py`.
+- Diagnostyka tych samych przebiegów (nie próby): liczba transakcji i rozliczeń bez indeksu premii, średnie składniki
+  wyniku transakcji (funding, cena do rozliczenia, cena po rozliczeniu, koszty) w całości i w OOS, w latach i według
+  okresu rozliczenia, mediana stosunku stawki rozliczonej do przewidywanej i zgodność znaku, kontrakty o największym
+  udziale, wyjścia wymuszone, wyniki roczne OOS oraz korelacja dziennych zwrotów OOS z R9A i R11A.
+
+### Przybliżenia i ryzyka poza backtestem
+- Wypełnienie: backtest wchodzi i wychodzi po otwarciu świecy 1m z poślizgiem 10 pb. W minucie przed rozliczeniem
+  na małym kontrakcie spread i wpływ zlecenia mogą być większe, a test kosztów ×2 obejmuje tylko część tego ryzyka.
+  Pojemność jest mała: 0,1 kapitału na transakcję na kontraktach z obrotem od 20 mln USDT dziennie.
+- Chwila rozliczenia: giełda może zapisać pozycje z kilkusekundowym przesunięciem. Zapas wynosi minutę z każdej
+  strony.
+- Stawka rozliczona może być ograniczona limitem giełdy, a okres rozliczeń może się zmienić. Wynik liczę ze stawki
+  rzeczywiście rozliczonej, a decyzję z przewidywanej.
+- Indeks premii z archiwum to zamknięcie minuty, a giełda uśrednia go co kilka sekund. Przybliżenie sprawdziłem
+  wyżej na BTC i ETH.
+- Binance zawiesił większość usług w Polsce od 01.07.2026. OKX liczy funding według podobnego wzoru, ale z własnym
+  indeksem premii i okresami, a jego API daje historię fundingu tylko za ok. 3 miesiące. Dodatni wynik potwierdzi
+  mechanizm na Binance, ale nie da strategii wykonalnej dla właściciela. Wersja na OKX wymagałaby osobnej
+  prerejestracji i potwierdzenia na paper tradingu.
+
+Razem 6 prób, więc N w programie wzrośnie z 215 do 221; runda 13, jeśli przebiegnie później, policzy N z rejestru
+w chwili przebiegu (222). Jeśli R16A przejdzie wszystkie kryteria, będzie kandydatem, a holdout otworzę tylko za zgodą
+właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej kandydatem, a decyzję
+o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową prerejestracją, bez
+strojenia X, h, filtra X/2, progu płynności ani wielkości transakcji tej rundy.
