@@ -24,7 +24,7 @@ Pełny opis danych, architektury, protokołu badawczego i limitów ryzyka znajdu
 | Etap | Stan |
 | --- | --- |
 | 1. Research danych, architektura, protokół | Gotowe |
-| 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 253 testy przechodzą |
+| 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 270 testów przechodzi |
 | 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–12) | W toku: 210 prób w dwunastu rundach, brak kandydata |
 | 4. Paper trading i raport końcowy | Nie startuje: brak strategii, która przeszła walidację |
 
@@ -53,7 +53,7 @@ Dane trafiają do `data/` i nie są commitowane. Każdy plik z archiwum jest wer
 | `cqs.data.spotmap` | Dopasowanie perpetual → para spot (z mnożnikiem kontraktu), daty pierwszych notowań, pobranie danych rundy 7 |
 | `cqs.data.quarterly`, `cqs.data.deribit` | Kontrakty kwartalne Binance (dostawa, odcięcie rekordów po dostawie) i dane Deribit (świece 1h, funding godzinowy) |
 | `cqs.data.hyperliquid` | Publiczne API Hyperliquid dla rundy 13: lista kontraktów z wycofanymi, świece 1d, funding godzinowy, tylko dane sprzed holdoutu |
-| `cqs.data.okx` | Archiwum dzienne OKX dla rundy 19 (świece 1m i funding wszystkich swapów, z wycofanymi): dni UTC składane z dwóch plików UTC+8, okresy notowań łączone ponad zmianą formatu z 20.08.2023, wartości kontraktów z plików albo z obrotu na Binance, SHA-256 każdego pliku; plików z godzinami holdoutu nie pobiera |
+| `cqs.data.okx` | Archiwum dzienne OKX dla rund 19 i 20 (świece 1m i funding wszystkich swapów, z wycofanymi): dni UTC składane z dwóch plików UTC+8, okresy notowań łączone ponad zmianą formatu z 20.08.2023, wartości kontraktów z plików albo z obrotu na Binance, SHA-256 każdego pliku; plików z godzinami holdoutu nie pobiera |
 | `cqs.data.coinmetrics` | Coin Metrics Community dla rundy 14: mapa symboli futures Binance (z wycofanymi) i szacowana podaż tokenów w obiegu (CapMrktEstUSD / PriceUSD), tylko dane sprzed holdoutu |
 | `cqs.data.minute_windows` | Świece 1m (transakcje i indeks premii) z archiwum Binance tylko dla wybranych dni, z manifestem dni brakujących i sum SHA-256, dla rund 16 i 18 (osobne magazyny); dzień bez pliku dziennego brany z pliku miesięcznego; dni holdoutu odrzucane przed zapytaniem |
 | `cqs.data.agg_windows` | Transakcje zagregowane (aggTrades) z archiwum Binance w krótkich oknach wokół wybranych chwil, ze stroną agresora (bid/ask), manifestem dni brakujących i sum SHA-256, dla rundy 17; okna sięgające holdoutu odrzucane przed zapytaniem |
@@ -66,11 +66,11 @@ Dane trafiają do `data/` i nie są commitowane. Każdy plik z archiwum jest wer
 | `cqs.research.benchmarks` | Benchmarki, które musi pobić każda strategia |
 | `cqs.research.run_family`, `run_ext` | Pełna ocena rodziny: warianty, walk-forward, PBO, DSR, reżimy, koszty ×2 |
 | `cqs.research.ml_meta` | Meta-model LightGBM z purgingiem i embargo oraz jego punkt odniesienia |
-| `cqs.research.run_round3` … `run_round18` | Rundy 3–18 (od rundy 5: DSR z wariancją estymatora 1/T; od rundy 6: zwrot ponad bony od depozytu; runda 6: potwierdzenie na Deribit; runda 13: replikacja R9A na Hyperliquid; runda 14: rozwodnienie podaży; runda 15: różnica fundingu Binance i Deribit; runda 16: przechwycenie fundingu wokół rozliczenia; runda 17: ruch ceny w sekundach po rozliczeniu; runda 18: short w godzinach po debiucie; runda 19: replikacja R9A na OKX) |
+| `cqs.research.run_round3` … `run_round20` | Rundy 3–20 (od rundy 5: DSR z wariancją estymatora 1/T; od rundy 6: zwrot ponad bony od depozytu; runda 6: potwierdzenie na Deribit; runda 13: replikacja R9A na Hyperliquid; runda 14: rozwodnienie podaży; runda 15: różnica fundingu Binance i Deribit; runda 16: przechwycenie fundingu wokół rozliczenia; runda 17: ruch ceny w sekundach po rozliczeniu; runda 18: short w godzinach po debiucie; runda 19: replikacja R9A na OKX; runda 20: arbitraż fundingu altów Binance i OKX) |
 | `cqs.research.final_r9a` | Test końcowy R9A na holdoucie: gotowy, uruchamiany tylko za zgodą właściciela (blokada holdoutu, cytat zgody, jednorazowo) |
 | `cqs.research.diag_gross`, `diag_gross_round5` | Diagnostyka wyników przed kosztami rund 3 i 5 (nie jest próbą) |
 | `cqs.research.diag_capacity_r9a` | Diagnostyka pojemności R9A: wpływ na cenę z modelu pierwiastkowego wobec poślizgu z backtestu (nie jest próbą) |
-| `cqs.strategies` | Prerejestrowane rodziny H1–H7, rundy 2–6 (`intraday`: SMC/ICT, ORB, VWAP; `scalping`: plany zleceń limit; `orderflow`: przepływ agresora, OI, ORB NY z filtrem; `basis`: kontrakt frontowy, baza, funding; `carry_multi`, `statarb`, `listings`: runda 7; `supply`: runda 8; `listing_risk`: rundy 9, 12, 13 i 19; `pumps`: runda 10; `short_demand`: runda 11; `hl_listings`: runda 13; `dilution`: runda 14; `funding_spread`: runda 15; `funding_capture`: runda 16; `ex_funding`: runda 17; `listing_day`: runda 18; `okx_listings`: runda 19) |
+| `cqs.strategies` | Prerejestrowane rodziny H1–H7, rundy 2–6 (`intraday`: SMC/ICT, ORB, VWAP; `scalping`: plany zleceń limit; `orderflow`: przepływ agresora, OI, ORB NY z filtrem; `basis`: kontrakt frontowy, baza, funding; `carry_multi`, `statarb`, `listings`: runda 7; `supply`: runda 8; `listing_risk`: rundy 9, 12, 13 i 19; `pumps`: runda 10; `short_demand`: runda 11; `hl_listings`: runda 13; `dilution`: runda 14; `funding_spread`: runda 15; `funding_capture`: runda 16; `ex_funding`: runda 17; `listing_day`: runda 18; `okx_listings`: runda 19; `funding_arb`: runda 20) |
 
 ## Zasady czasu (brak look-ahead)
 

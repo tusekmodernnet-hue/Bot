@@ -1521,3 +1521,117 @@ kontraktu). Nie liczyłem żadnej zmiany ceny po zdarzeniach ani wyniku żadnej 
 
 Razem 1 próba, więc N w programie wzrośnie z 231 do 232. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (233).
+
+## Runda 20 — arbitraż fundingu między Binance a OKX na altcoinach: short kontraktu z wyższym fundingiem i long tego samego tokena na drugiej giełdzie (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+Runda 15 pokazała, że różnica fundingu BTC i ETH między Binance a Deribit płaciła tylko w latach 2020–21. Hipoteza
+rundy 20: na altcoinach różnica fundingu między dwiema dużymi giełdami trwa dłużej, bo arbitraż ograniczają osobny
+depozyt na każdej giełdzie, ryzyko likwidacji każdej nogi i mniejsza płynność. Pozycja jest neutralna rynkowo: ten sam
+token, ten sam nominał, przeciwne strony.
+
+Źródło pomysłu i progu wejścia: otwarty skrypt Hummingbota `scripts/v2_funding_rate_arb.py` (GitHub
+hummingbot/hummingbot). Otwiera on parę, gdy różnica stawek przeliczona na dobę wynosi co najmniej 0,001 (domyślne
+`min_funding_rate_profitability`), realizuje zysk przy 1% nominału nogi (`profitability_to_take_profit`) i zamyka parę,
+gdy różnica w trzymanym kierunku spadnie poniżej −0,1% na dobę (`funding_rate_diff_stop_loss`). Biorę z niego tylko próg
+wejścia M = 0,1% na dobę. Skrypt działa na bieżącej, przewidywanej stawce, której archiwa nie zawierają. Realizacja
+zysku z natychmiastowym ponownym wejściem przy trwającej różnicy oznacza po prostu dalsze trzymanie. Bez limitu czasu
+para bez różnicy blokuje kapitał. Dlatego wyjście, okno 3 dni i odjęcie bonów biorę z rundy 15, a progi płynności
+z rund 9 i 19. Żadnego parametru nie ustalałem na zwrotach.
+
+Co zrobiłem przed tym zapisem: policzyłem wyłącznie liczności par, pokrycie notowań i fundingu, obroty, zgodność cen
+obu giełd, odstępy i znaczniki czasu rozliczeń oraz częstość, z jaką różnica fundingu przekracza M (bez odjęcia bonów).
+Nie liczyłem żadnej zmiany ceny, wyniku pary ani wyniku reguły.
+- Pary: 330 kontraktów USDT OKX (okresy notowań), 261 z odpowiednikiem na Binance, 248 ze wspólnymi notowaniami w oknie.
+  Po wyłączeniu BTC, ETH i stablecoinów 231 par spełnia warunki wejścia (płynność i zgodność cen) choć jednego dnia,
+  razem około 95,5 tys. par-dni, średnio około 78 par dziennie. Żaden taki dzień nie zależy od kontraktu OKX bez ctVal.
+- Zgodność cen: mediana |ln(cena OKX × czynnik / cena Binance)| wynosi 0,058% (99. percentyl 0,17%). Trzy pary (CVX,
+  SLP, CVC) mają przez część okresu rozbieżność powyżej 8% (inny token pod tą samą nazwą albo inna jednostka), a ICP
+  przez 9 dni ma medianę 30-dniową powyżej 2%. Filtr zgodności wyklucza te dni.
+- Funding: na Binance 65% rozliczeń wypada co 8 h, 34% co 4 h, reszta co 1–2 h, a znaczniki są dokładnie o pełnej
+  godzinie. Na OKX 88% wypada co 8 h, 10% co 4 h, 1,2% co 2 h, a znaczniki 0–16 s po godzinie (99%). Duplikatów nie ma.
+  Na 149 116 par-dni z notowaniami obu nóg w oknie 228 nie ma rozliczenia Binance, a 29 nie ma rozliczenia OKX.
+- Częstość sygnału: |D| ≥ 0,1% na dobę wypada w 3,4% dopuszczonych par-dni (3234), w 2097 seriach o średniej długości
+  1,5 dnia. Serii co najmniej 3 dni z tym samym znakiem jest 162 (2022: 54, 2023: 17, 2024: 36, 2025 do maja: 55).
+  Dlatego wejście wymaga trzech dni z rzędu: koszty czterech transakcji (około 0,6% nominału nogi) zwracają się przy
+  0,1% na dobę dopiero po około 6 dniach, a pojedynczy skok stawki takiej różnicy nie daje. Ta decyzja korzysta
+  z policzonej częstości sygnału i to zaznaczam.
+
+### Dane rundy 20
+- Binance: dzienne świece USDⓈ-M z archiwum (klines 1d) i rozliczenia fundingu (fundingRate), z kontraktami
+  wycofanymi; końcowy ogon „zombie” usuwam jak dotąd. Wszystkie 492 kontrakty USDT z tabeli pierwszych dni notowań
+  (runda 13) mają funding.
+- OKX: dni UTC złożone z plików dziennych jak w rundzie 19 (te same nazwy, okresy notowań, ctVal, oszacowanie ctVal
+  i obrót). Rozliczenie rodziny przypisuję kontraktowi notowanemu w tej chwili, ale zostawiam jego oryginalny czas.
+- Okno: dzień D jest ważny od 17.01.2022 (pierwszy pełny dzień fundingu OKX po luce w plikach), więc pierwsze decyzje
+  zapadają na zamknięciu 19.01.2022, a pozycje trwają od 20.01.2022. Ostatni dzień to 30.05.2025, ostatni pełny dzień
+  UTC OKX przed holdoutem. Wynik liczę za wszystkie dni okna, także bez pozycji.
+
+### R20A — reguła
+- Para: kontrakt USDT OKX (okres notowań) i kontrakt USDT Binance tego tokena (token + USDT albo z przedrostkiem 1000,
+  1000000 lub 1M, pierwsze dopasowanie w tej kolejności). Cena Binance = czynnik × cena OKX, gdzie czynnik to 1, 10³
+  albo 10⁶. Wyłączam BTC i ETH (runda 15 badała je względem Deribit) oraz stablecoiny.
+- Sygnał: D_t = suma stawek Binance poznanych na zamknięciu dnia t minus suma stawek OKX poznanych na tym zamknięciu.
+  Stawka jest znana 5 minut po rozliczeniu, jak w rundzie 15, więc D to różnica fundingu na dobę. Nadwyżka nad bonami
+  wynosi D_t − r_t/365 dla shortu Binance i longu OKX oraz −D_t − r_t/365 dla odwrotnej strony, gdzie r to rentowność
+  bonów 3M (jak w rundzie 15).
+- Wejście na zamknięciu t, wykonanie na otwarciu t + 1. Nadwyżka jednej strony musi przekraczać M = 0,1% na dobę
+  w każdym z dni t − 2, t − 1 i t, a para musi być dopuszczona:
+  - obie nogi mają świecę w każdym z ostatnich 30 dni;
+  - średni obrót z 30 dni wynosi co najmniej 20 mln USDT na Binance i 6 mln USDT na OKX (progi R9A i R19);
+  - mediana |ln(cena OKX × czynnik / cena Binance)| z 30 dni wynosi najwyżej 2% (ta sama cena tego samego aktywa).
+- Wyjście na zamknięciu, wykonanie na następnym otwarciu, gdy:
+  - średnia nadwyżka trzymanej strony z ostatnich 3 dni spadnie poniżej M/2 = 0,05% (wyjście z rundy 15);
+  - ta średnia jest nieokreślona (dzień bez poznanej stawki);
+  - albo jedna z nóg nie ma świecy. Brak świecy wymusza w silniku zamknięcie tej nogi z poślizgiem 2%, a druga noga
+    wychodzi na następnym otwarciu.
+
+  Para po wyjściu może tego samego zamknięcia wejść w drugą stronę, jeśli spełnia warunki wejścia. Trzymana para nie
+  musi pozostawać dopuszczona.
+- Rozmiar: 0,1 kapitału na nogę (short na giełdzie z wyższym fundingiem, long na drugiej, ten sam nominał), najwyżej
+  10 par naraz. Daje to nominał brutto do 2,0 i depozyt (50%) do całego kapitału. Nowe wejścia idą według większej
+  średniej nadwyżki z 3 dni, potem według nazwy. Trzymanej pary nic nie wypiera, a wejście bez wolnego miejsca przepada
+  (para może wejść później).
+- Funding przy otwarciu dnia: giełdy naliczają funding w oknie od kilku sekund do minuty (runda 17). Rozliczenie
+  w pierwszej minucie dnia UTC przypisuję więc pozycji sprzed albo po rebalansie na tym otwarciu, zależnie od tego,
+  która płaci więcej (wariant gorszy dla strategii). Pozostałe rozliczenia obciążają pozycję trzymaną w tej chwili.
+  Dodatnia stawka oznacza, że long płaci shortowi (obie giełdy).
+- Koszty: taker 0,05% za stronę na obu giełdach (podstawowe progi) i poślizg 10 pb na każdej transakcji, jak dla
+  altcoinów na Binance we wcześniejszych rundach, np. w R9A (pary mają co najmniej 20 i 6 mln USDT obrotu dziennie). Do tego rzeczywisty
+  funding obu giełd i test z kosztami ×2. Silnik jak w rundach 7–19: pasmo rebalansu 20% wagi docelowej, a wejścia
+  i wyjścia zawsze się wykonują. Runner odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu.
+- Miara jak w rundach 7–19: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał.
+- **1 wariant**, bez walk-forward i bez PBO: żaden parametr nie jest wybierany, więc cały okres jest dla reguły poza
+  próbą. Kod: `cqs.strategies.funding_arb`, `cqs.research.run_round20`, testy `tests/test_round20.py`.
+
+### Ocena rundy 20
+- Raport podaje:
+  - liczby par, dopuszczonych par-dni i wejść (po latach i stronach) oraz wyjść, w tym zmian strony i braków świecy;
+  - średni czas trzymania i średnią liczbę par;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni okresu rozwojowego (jak w rundach 5–18)
+    oraz z surowszą wariancją 1/T dla T = liczba dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto na ceny i funding obu giełd po latach (diagnostyka);
+  - górną granicę dziennej straty nóg jednej giełdy (shorty wyceniane na szczycie dnia, longi na dołku) względem połowy
+    kapitału, czyli depozytu tej giełdy;
+  - korelację dziennych zwrotów z R9A i R15A.
+- R20A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 30 wejść;
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 233; przy rozkładzie normalnym wymaga to
+     Sharpe około 2,1);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO, którego dla jednej reguły nie da się policzyć;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie;
+  9. górna granica dziennej straty nóg jednej giełdy ≤ 50% depozytu tej giełdy. Większa strata oznacza ryzyko
+     likwidacji, którego test na dziennych świecach nie pokazuje.
+- Kandydat trafia do właściciela z wnioskiem o test końcowy. Holdoutu nie otwieram bez jego zgody. Każdy wynik trafia
+  do dokumentu, razem z okresami strat. Czy i na jakich warunkach Binance i OKX obsługują klientów z Polski, sprawdzę
+  przed jakimkolwiek handlem papierowym.
+
+Razem 1 próba, więc N w programie wzrośnie z 232 do 233. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(234).
