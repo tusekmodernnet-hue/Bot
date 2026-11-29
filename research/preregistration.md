@@ -1244,3 +1244,88 @@ w chwili przebiegu (222). Jeśli R16A przejdzie wszystkie kryteria, będzie kand
 właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej kandydatem, a decyzję
 o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową prerejestracją, bez
 strojenia X, h, filtra X/2, progu płynności ani wielkości transakcji tej rundy.
+
+## Runda 17 — ruch ceny w sekundach po rozliczeniu skrajnego fundingu: strona płacąca od d sekund do minuty po rozliczeniu (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+Runda 16 nie dała kandydata, ale jej diagnostyka pokazała silny i regularny ruch ceny. W minucie po rozliczeniu cena
+strony otrzymującej skrajny funding spadała średnio o 101–103% wypłaconej stawki: przy X = 0,5%, 1% i 2% w OOS
+o 1,16%, 1,63% i 2,15%, od pierwszej transakcji minuty rozliczenia do pierwszej transakcji minuty następnej. Funding
+Binance nalicza się według pozycji z chwili rozliczenia. W surowych plikach archiwum czas naliczenia (calc_time)
+odbiega od pełnej godziny najwyżej o 47 ms (99,9% przypadków do 27 ms; próbka 49 298 rozliczeń). Pozycja otwarta
+sekundę po rozliczeniu nie płaci więc stawki. Jeśli spadek nie następuje w całości w pierwszych milisekundach,
+strona płacąca (short przy ujemnym fundingu, long przy dodatnim) otwarta d sekund po rozliczeniu i zamknięta minutę
+po nim zarabia jego resztę bez płacenia fundingu.
+
+Uzasadnienie: przed rozliczeniem cena zawiera płatność, jak akcja przed dniem dywidendy, a po rozliczeniu płatności
+już nie ma. Strona płacąca często zamyka pozycje przed rozliczeniem, żeby nie płacić, i odtwarza je po nim. To
+odtwarzanie może przesuwać cenę przez kilka lub kilkadziesiąt sekund, a nie w jednej chwili.
+
+Hipoteza wynika wprost z diagnostyki rundy 16 na tych samych danych i w tym samym okresie OOS. Wiem więc, że
+w minucie po rozliczeniu cena spada średnio o ok. wartość stawki, ale nie wiem, w której części tej minuty. Wyjście
+po 60 sekundach wybrałem dlatego, że tyle mierzyła runda 16. Test nie jest więc ślepy wobec głównego efektu, a jego
+niewiadomą jest to, ile ruchu zostaje po d sekundach przy wypełnieniu po cenie bid lub ask. Dlatego nawet wynik
+spełniający wszystkie kryteria uznam tylko za kandydata do potwierdzenia na danych spoza tego okresu (holdout za
+zgodą właściciela albo handel papierowy). Moja wiedza o rynku sięga połowy 2026 roku. DSR liczę z liczbą wszystkich
+prób programu.
+
+Przed tym zapisem sprawdziłem tylko dane, bez cen transakcji i bez zwrotów:
+- Zdarzenia: przy X = 0,5% jest ich 1835 na 213 kontraktach (90 w 2020, 196 w 2021, 218 w 2022, 397 w 2023, 223
+  w 2024 i 711 do 31.05.2025), przy X = 1% 809, a przy X = 2% 238; w OOS odpowiednio 1549, 694 i 228. Shorty
+  stanowią 92%. To te same rozliczenia, które R16A brała przy h = 1 min.
+- Transakcje: pobrałem dzienne pliki aggTrades dla 967 dni kontraktów i zapisałem transakcje z okien [T − 2 min,
+  T + 10 min], razem 38,9 mln. Archiwum nie ma 4 dni (DGBUSDT 02.04.2024, HNTUSDT 21.03.2023, LINAUSDT
+  28.03.2025, LUNAUSDT 13.05.2022), a w 7 innych oknach nie było żadnej transakcji (AMBUSDT 21.02.2025 dwa razy,
+  FTTUSDT 14.11.2022, LUNAUSDT 12.05.2022 16:00, RAYUSDT 15.11.2022, VIDTUSDT 14.04.2025 dwa razy), czyli
+  w okresach zawieszeń i wycofań kontraktów. Tych 11 zdarzeń nie dało się zagrać, więc są pomijane.
+- Przy pozostałych 1824 zdarzeniach pierwsza transakcja po rozliczeniu przychodzi w medianie 9 ms po pełnej
+  godzinie (90% do 0,6 s, wszystkie do 10 s). Wypełnienie wejścia po właściwej stronie w ciągu 30 s istnieje przy
+  wszystkich 1824 zdarzeniach, dla d = 1 s i d = 10 s, a wypełnienie wyjścia w [T + 60 s, T + 120 s] także przy
+  wszystkich.
+
+### Wspólne zasady rundy 17
+- Dane badawcze do 31.05.2025: zdarzenia przed 31.05.2025 23:00, a okno transakcji kończy się 10 minut po
+  rozliczeniu. Holdout jest zablokowany, a magazyn transakcji odrzuca okna sięgające 01.06.2025.
+- Zdarzenia to dokładnie transakcje R16A przy h = 1 min (to samo uniwersum, płynność, filtr X/2 i stawka
+  przewidywana z indeksu premii znanego w chwili T − 1 min, z opóźnieniem 5 minut), ze stroną odwróconą: short,
+  gdy F̂ < 0, i long, gdy F̂ > 0.
+- Wejście: zlecenie rynkowe w chwili T + d. Sprzedaż wypełnia się po cenie pierwszej transakcji od T + d, w której
+  agresorem był sprzedający (cena bid), a kupno po cenie pierwszej transakcji z agresorem kupującym (cena ask). Bez
+  takiej transakcji w ciągu 30 sekund pozycji nie ma.
+- Wyjście: zlecenie rynkowe w chwili T + 60 s, wypełnione tak samo pierwszą transakcją po właściwej stronie w ciągu
+  60 sekund. Bez niej wyjście jest wymuszone po ostatniej zapisanej transakcji okna (do T + 10 min), z poślizgiem 2%.
+- Wynik transakcji: zmiana ceny między wypełnieniami − koszty obu nóg (taker 0,05% i poślizg 10 pb, dla BTCUSDT
+  i ETHUSDT 2 pb), test z kosztami ×2. Funding nie występuje, bo pozycja otwiera się po naliczeniu i zamyka na długo
+  przed następnym rozliczeniem.
+- Wielkość, zwrot dnia i miara jak w rundzie 16: 0,1 kapitału na transakcję, najwyżej 1,0 w jednej chwili
+  rozliczenia, zwrot ponad bony 3M od depozytu 50% nominału przez czas trzymania pozycji.
+- Ocena jak w rundach 5–16: walk-forward 24/3 od 01.2020 (OOS 01.2022–05.2025), PBO (CSCV, 16 bloków), koszty ×2,
+  obsunięcie ≤ 25%, Sharpe ≥ 0 w hossie, bessie i konsolidacji (reżim bez pozycji liczę jako Sharpe 0), Sharpe OOS
+  ≥ 1 i wyższy niż benchmarki, DSR ≥ 0,95 z wariancją 1/T i N = wszystkie próby programu (po tej rundzie 227), co
+  wymaga Sharpe OOS ok. 2,1 rocznie.
+- Runner odmawia przebiegu, gdy kontrakt ze zdarzeniem nie ma pliku okien transakcji.
+
+### R17A — strona płacąca w sekundach po rozliczeniu
+- X ∈ {0,5%; 1%; 2%} za okres rozliczenia, d ∈ {1; 10} sekund. **6 wariantów.** Kod: `cqs.data.agg_windows`,
+  `cqs.strategies.ex_funding`, `cqs.research.run_round17`, testy `tests/test_round17.py`.
+- Diagnostyka tych samych przebiegów (nie próby): podział ruchu ceny na odcinki od ostatniej transakcji przed T do
+  pierwszej po T, od niej do wejścia i od wejścia do wyjścia (średnio i względem stawki), opóźnienie pierwszej
+  transakcji po T i wejścia, pominięte zdarzenia, wyjścia wymuszone, wyniki w latach i według okresu rozliczenia,
+  kontrakty o największym udziale oraz korelacja dziennych zwrotów OOS z R9A i R16A.
+
+### Przybliżenia i ryzyka poza backtestem
+- Opóźnienie i konkurencja: d = 1 s wymaga serwera blisko giełdy, a w tych sekundach handlują też szybsze firmy.
+  Wypełnienie po cenie najbliższej transakcji po właściwej stronie zakłada, że zlecenie trafi na tę cenę. Poślizg
+  10 pb ma pokryć głębokość, ale w sekundach po rozliczeniu księga może być płytka.
+- Archiwum aggTrades zawiera transakcje, nie księgę zleceń: cena bid lub ask to cena najbliższej transakcji po danej
+  stronie, a nie kwotowanie w chwili zlecenia.
+- Zakładam, że funding nalicza się według pozycji z chwili calc_time (najwyżej 47 ms po pełnej godzinie). Gdyby
+  giełda zapisywała pozycje później, pozycja przy d = 1 s mogłaby zapłacić stawkę; d = 10 s daje zapas.
+- Binance zawiesił większość usług w Polsce od 01.07.2026, a OKX nalicza funding według własnych zasad. Dodatni wynik
+  potwierdzi mechanizm na Binance, a wersja na OKX wymagałaby osobnej prerejestracji, własnych danych i potwierdzenia
+  na paper tradingu.
+
+Razem 6 prób, więc N w programie wzrośnie z 221 do 227; runda 13, jeśli przebiegnie później, policzy N z rejestru
+w chwili przebiegu (228). Jeśli R17A przejdzie wszystkie kryteria, będzie kandydatem do potwierdzenia, a holdout
+otworzę tylko za zgodą właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę
+jej kandydatem, a decyzję o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy
+z nową prerejestracją, bez strojenia X, d, czasu wyjścia, okien wypełnień ani wielkości transakcji tej rundy.
