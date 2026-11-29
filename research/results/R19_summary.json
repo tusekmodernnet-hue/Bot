@@ -1,0 +1,35 @@
+{
+ "family": "R19A",
+ "verdict": "inconclusive",
+ "verdict_before_sensitivity": "inconclusive",
+ "sensitivity_verdict": "inconclusive",
+ "excess": {
+  "start": "2022-02-19",
+  "end": "2025-05-30",
+  "days": 1197,
+  "sharpe": 0.2448640342427426,
+  "sortino": 0.31677764582709406,
+  "cagr": 0.02988003145266127,
+  "max_drawdown": -0.36140079293869243,
+  "calmar": 0.08267837823402363,
+  "total_return": 0.10136980301572307
+ },
+ "excess_costs_x2": {
+  "start": "2022-02-19",
+  "end": "2025-05-30",
+  "days": 1197,
+  "sharpe": 0.12333284257101253,
+  "sortino": 0.158678346988009,
+  "cagr": -0.0005231023220541031,
+  "max_drawdown": -0.37144402234623475,
+  "calmar": -0.0014082938224444029,
+  "total_return": -0.0017144664499999518
+ },
+ "psr_vs_0": 0.6692132947112268,
+ "dsr_program_null_variance": 0.009645732003893752,
+ "n_trials_program": 232,
+ "events": 160,
+ "shorts_traded": 128,
+ "candidate": false,
+ "note": "replication of R9A on another venue; never a candidate (pre-registered)"
+}

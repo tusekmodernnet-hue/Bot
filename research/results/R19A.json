@@ -1,0 +1,331 @@
+{
+ "family": "R19A",
+ "variant": "r19a_okx_listing_shorts(stop=1.0)",
+ "market": "OKX new USDT swaps (no OKX USD/USDC swap or Binance perp > 30 days earlier): shorts -0.05, max 20, d=1, H=30, volume >= 6M USDT, close stop 2x + top20 OKX basket long (BTC excluded), 1d",
+ "data": "84532f6001c60e35",
+ "period": [
+  "2021-09-01",
+  "2025-05-30"
+ ],
+ "measure": "excess over T-bills on margin",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": 20.0
+ },
+ "rebalance": "band 20% of each target notional; entries and exits always trade",
+ "events": 160,
+ "excluded": {
+  "left_censored": 105,
+  "before_window": 16,
+  "after_window": 2,
+  "btc": 0,
+  "stable": 2,
+  "other_margin": 1,
+  "renamed_token": 4,
+  "old_token": 37
+ },
+ "near_misses": {
+  "GPT-USDT-SWAP": [
+   "CGPTUSDT"
+  ],
+  "OL-USDT-SWAP": [
+   "OBOLUSDT",
+   "POLUSDT",
+   "RAYSOLUSDT",
+   "SOLUSDT"
+  ],
+  "NC-USDT-SWAP": [
+   "1000LUNCUSDT",
+   "ANCUSDT",
+   "KNCUSDT"
+  ],
+  "J-USDT-SWAP": [
+   "ENJUSDT",
+   "INJUSDT",
+   "STORJUSDT",
+   "ZKJUSDT"
+  ]
+ },
+ "decision_volume": {
+  "known": 152,
+  "median": 83449706.27195,
+  "pass": 128
+ },
+ "data_checks": {
+  "events_without_ctval": [
+   "RSS3-USDT-SWAP",
+   "UMEE-USDT-SWAP",
+   "DOME-USDT-SWAP",
+   "ASTR-USDT-SWAP",
+   "NYM-USDT-SWAP",
+   "KDA-USDT-SWAP",
+   "WEMIX-USDT-SWAP",
+   "GLMR-USDT-SWAP"
+  ],
+  "unknown_share": 0.05,
+  "events_with_estimated_ctval": [],
+  "estimated_share": 0.0,
+  "missing_files_in_window": []
+ },
+ "ctval": {
+  "format_switch": "2023-08-20",
+  "from_files": 300,
+  "inconsistent": [
+   "1INCH-USD-SWAP",
+   "ADA-USD-SWAP",
+   "ALGO-USD-SWAP",
+   "ATOM-USD-SWAP",
+   "AVAX-USD-SWAP",
+   "BCH-USD-SWAP",
+   "BSV-USD-SWAP",
+   "BTC-USD-SWAP",
+   "CRV-USD-SWAP",
+   "DASH-USD-SWAP",
+   "DOGE-USD-SWAP",
+   "DOT-USD-SWAP",
+   "EOS-USD-SWAP",
+   "ETC-USD-SWAP",
+   "ETH-USD-SWAP",
+   "FIL-USD-SWAP",
+   "GRT-USD-SWAP",
+   "KSM-USD-SWAP",
+   "LINK-USD-SWAP",
+   "LTC-USD-SWAP",
+   "MANA-USD-SWAP",
+   "NEO-USD-SWAP",
+   "OP-USD-SWAP",
+   "SAND-USD-SWAP",
+   "SOL-USD-SWAP",
+   "SUI-USD-SWAP",
+   "SUSHI-USD-SWAP",
+   "THETA-USD-SWAP",
+   "TON-USD-SWAP",
+   "TRX-USD-SWAP",
+   "UNI-USD-SWAP",
+   "XLM-USD-SWAP",
+   "XMR-USD-SWAP",
+   "XRP-USD-SWAP",
+   "YFI-USD-SWAP",
+   "ZEC-USD-SWAP"
+  ],
+  "max_day_deviation": 0.01083913242560941,
+  "quote_volume_abs_error_median": 7.802188960015499e-05,
+  "quote_volume_abs_error_p99": 0.0010561681648758804,
+  "imputation": {
+   "log10_venue_ratio": -0.6855912776200224,
+   "venue_ratio": 0.20625701221345286,
+   "checked_on_known": 107,
+   "accuracy_on_known": 0.9252336448598131,
+   "imputed": {
+    "ANC-USDT-SWAP": 1.0,
+    "LUNA-USDT-SWAP": 0.1,
+    "SC-USDT-SWAP": 100.0,
+    "SRM-USDT-SWAP": 1.0,
+    "XEM-USDT-SWAP": 10.0
+   },
+   "without_value": [
+    "ASTR-USDT-SWAP",
+    "BABYDOGE-USDT-SWAP",
+    "BTM-USDT-SWAP",
+    "BTT-USDT-SWAP",
+    "BTTOLD-USDT-SWAP",
+    "BZZ-USDT-SWAP",
+    "CONV-USDT-SWAP",
+    "CQT-USDT-SWAP",
+    "DOME-USDT-SWAP",
+    "EFI-USDT-SWAP",
+    "ELON-USDT-SWAP",
+    "GLMR-USDT-SWAP",
+    "KDA-USDT-SWAP",
+    "LAT-USDT-SWAP",
+    "LON-USDT-SWAP",
+    "MIR-USDT-SWAP",
+    "NYM-USDT-SWAP",
+    "RSS3-USDT-SWAP",
+    "SOS-USDT-SWAP",
+    "SWRV-USDT-SWAP",
+    "TESTD-USDT-SWAP",
+    "TONCOIN-USDT-SWAP",
+    "TORN-USDT-SWAP",
+    "UMEE-USDT-SWAP",
+    "WEMIX-USDT-SWAP",
+    "WNCG-USDT-SWAP",
+    "WNXM-USDT-SWAP"
+   ]
+  },
+  "upper_bound": null
+ },
+ "unmatched_settlements": 201,
+ "shorts_traded": 128,
+ "stops": {
+  "stops": 16,
+  "exit_over_entry_median": 2.202802514816136,
+  "exit_over_entry_max": 2.96888348471428,
+  "days_in_position_median": 9.0
+ },
+ "mean_shorts": 2.8830409356725144,
+ "download": {
+  "file_days": [
+   "2021-09-01",
+   "2025-05-31"
+  ],
+  "complete_utc_days": [
+   "2021-09-01",
+   "2025-05-30"
+  ],
+  "candle_files": 1369,
+  "funding_files": 1261,
+  "conflicting_minutes": {},
+  "daily_rows": 263946,
+  "instruments": 443,
+  "funding_rows": 767435,
+  "end": "2025-05-31 23:59:59.999999+00:00"
+ },
+ "excess": {
+  "start": "2022-02-19",
+  "end": "2025-05-30",
+  "days": 1197,
+  "sharpe": 0.2448640342427426,
+  "sortino": 0.31677764582709406,
+  "cagr": 0.02988003145266127,
+  "max_drawdown": -0.36140079293869243,
+  "calmar": 0.08267837823402363,
+  "total_return": 0.10136980301572307
+ },
+ "excess_costs_x2": {
+  "start": "2022-02-19",
+  "end": "2025-05-30",
+  "days": 1197,
+  "sharpe": 0.12333284257101253,
+  "sortino": 0.158678346988009,
+  "cagr": -0.0005231023220541031,
+  "max_drawdown": -0.37144402234623475,
+  "calmar": -0.0014082938224444029,
+  "total_return": -0.0017144664499999518
+ },
+ "by_year": {
+  "2022": 0.045014634145000176,
+  "2023": 0.13712375064570836,
+  "2024": -0.1935934019880744,
+  "2025": 0.1493412388411579
+ },
+ "regimes": {
+  "bull": {
+   "days": 401,
+   "sharpe": 0.747026652171121,
+   "total_return": 0.2202871116484988
+  },
+  "bear": {
+   "days": 165,
+   "sharpe": 2.346145151691968,
+   "total_return": 0.07583685524921457
+  },
+  "range": {
+   "days": 631,
+   "sharpe": -0.31210615742865383,
+   "total_return": -0.16107193623851057
+  },
+  "high_vol": {
+   "days": 85,
+   "sharpe": -2.868786138890671,
+   "total_return": -0.10133315513179242
+  }
+ },
+ "psr_vs_0": 0.6692132947112268,
+ "dsr_program_null_variance": 0.009645732003893752,
+ "n_trials_program": 232,
+ "engine_metrics": {
+  "sharpe": 0.25312761612158824,
+  "cagr": 0.03185086106224522,
+  "max_drawdown": -0.3593752572015555,
+  "n_trades": 632,
+  "win_rate": 0.4161392405063291,
+  "profit_factor": 1.0499355950087206,
+  "exposure": 0.6739766081871345,
+  "turnover_per_year": 11.850748391835786,
+  "costs_paid": 0.11136150210881315,
+  "funding_paid": 0.061527527664666314
+ },
+ "r9a_correlation": {
+  "available": true,
+  "common_days": 1197,
+  "correlation": 0.5238998708290159
+ },
+ "trade_split": {
+  "binance_perp_at_decision": {
+   "n": 76,
+   "pnl": 0.17671537273194446
+  },
+  "no_binance_perp_at_decision": {
+   "n": 52,
+   "pnl": 0.13769626932095214
+  }
+ },
+ "verdict_before_sensitivity": "inconclusive",
+ "sensitivity_upper_bound_ctval": {
+  "verdict": "inconclusive",
+  "excess": {
+   "start": "2022-02-19",
+   "end": "2025-05-30",
+   "days": 1197,
+   "sharpe": 0.34052362968602284,
+   "sortino": 0.4430984895331662,
+   "cagr": 0.05466332040493205,
+   "max_drawdown": -0.36140079293869276,
+   "calmar": 0.15125401347474357,
+   "total_return": 0.19069556824778378
+  },
+  "excess_costs_x2": {
+   "start": "2022-02-19",
+   "end": "2025-05-30",
+   "days": 1197,
+   "sharpe": 0.21611800201049622,
+   "sortino": 0.2797174318223763,
+   "cagr": 0.022527571159733917,
+   "max_drawdown": -0.3714440223462343,
+   "calmar": 0.06064863022276686,
+   "total_return": 0.07579318137991975
+  },
+  "psr_vs_0": 0.7277467281610284,
+  "events": 160,
+  "shorts_traded": 131,
+  "decision_volume": {
+   "known": 159,
+   "median": 73918281.7935,
+   "pass": 131
+  },
+  "upper_bound": {
+   "log10_max_listing_notional": 1.215769708417643,
+   "values": {
+    "ASTR-USDT-SWAP": 10.0,
+    "BABYDOGE-USDT-SWAP": 1000000000.0,
+    "BTM-USDT-SWAP": 100.0,
+    "BTT-USDT-SWAP": 1000000.0,
+    "BTTOLD-USDT-SWAP": 1000.0,
+    "BZZ-USDT-SWAP": 1.0,
+    "CONV-USDT-SWAP": 100.0,
+    "CQT-USDT-SWAP": 10.0,
+    "DOME-USDT-SWAP": 100.0,
+    "EFI-USDT-SWAP": 10.0,
+    "ELON-USDT-SWAP": 1000000.0,
+    "GLMR-USDT-SWAP": 10.0,
+    "KDA-USDT-SWAP": 1.0,
+    "LAT-USDT-SWAP": 10.0,
+    "LON-USDT-SWAP": 1.0,
+    "MIR-USDT-SWAP": 1.0,
+    "NYM-USDT-SWAP": 10.0,
+    "RSS3-USDT-SWAP": 10.0,
+    "SOS-USDT-SWAP": 1000000.0,
+    "SWRV-USDT-SWAP": 10.0,
+    "TESTD-USDT-SWAP": 9.999999999999999e-06,
+    "TONCOIN-USDT-SWAP": 1.0,
+    "TORN-USDT-SWAP": 0.1,
+    "UMEE-USDT-SWAP": 100.0,
+    "WEMIX-USDT-SWAP": 10.0,
+    "WNCG-USDT-SWAP": 1.0,
+    "WNXM-USDT-SWAP": 0.1
+   }
+  }
+ },
+ "verdict": "inconclusive"
+}
