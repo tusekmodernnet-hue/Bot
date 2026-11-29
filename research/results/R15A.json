@@ -1,0 +1,423 @@
+{
+ "family": "R15A",
+ "market": "BTC+ETH: Binance USDT-M perpetual vs Deribit inverse perpetual, short the leg with the higher 3-day funding and long the other while the spread exceeds T-bills by M, exit below M/2, 0.5 of equity per leg, 1d",
+ "data": "b1bab289393aac15",
+ "variants": {
+  "r15a_funding_spread(margin=0.025)": {
+   "sharpe": 0.13860102394714752,
+   "cagr": 0.0027340377439000196,
+   "max_drawdown": -0.12858326035197065,
+   "n_trades": 630,
+   "win_rate": 0.49523809523809526,
+   "profit_factor": 1.001319043764119,
+   "exposure": 0.7431749241658241,
+   "turnover_per_year": 129.88008113147163,
+   "costs_paid": 0.49210415955603976,
+   "funding_paid": -0.4712644045308705
+  },
+  "r15a_funding_spread(margin=0.05)": {
+   "sharpe": 0.7400329277411084,
+   "cagr": 0.014880587658918865,
+   "max_drawdown": -0.0910078412436558,
+   "n_trades": 494,
+   "win_rate": 0.4959514170040486,
+   "profit_factor": 1.0083626296110557,
+   "exposure": 0.6430738119312437,
+   "turnover_per_year": 105.32381137515767,
+   "costs_paid": 0.3990626216620959,
+   "funding_paid": -0.45051763440519216
+  },
+  "r15a_funding_spread(margin=0.1)": {
+   "sharpe": 1.798341746965049,
+   "cagr": 0.03474858985807816,
+   "max_drawdown": -0.030526929377686085,
+   "n_trades": 282,
+   "win_rate": 0.5,
+   "profit_factor": 1.0289470131823595,
+   "exposure": 0.4544994944388271,
+   "turnover_per_year": 62.94273267241187,
+   "costs_paid": 0.2384844565238899,
+   "funding_paid": -0.4056873494651024
+  }
+ },
+ "walk_forward": {
+  "oos": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": -1.4297316690279316,
+   "sortino": -1.9771214329545543,
+   "cagr": -0.0093818062547395,
+   "max_drawdown": -0.041676004883837714,
+   "calmar": -0.22511289843854104,
+   "total_return": -0.03169064808228095
+  },
+  "oos_costs_x2": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": -3.3609034005048195,
+   "sortino": -3.7228707793030336,
+   "cagr": -0.03240157009177891,
+   "max_drawdown": -0.10643041340455306,
+   "calmar": -0.3044390137677768,
+   "total_return": -0.10643041340455306
+  },
+  "choices": [
+   {
+    "test_start": "2022-01-01",
+    "test_end": "2022-04-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 3.3596825779010455
+   },
+   {
+    "test_start": "2022-04-01",
+    "test_end": "2022-07-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 3.8060653820691166
+   },
+   {
+    "test_start": "2022-07-01",
+    "test_end": "2022-10-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 3.7186624000141135
+   },
+   {
+    "test_start": "2022-10-01",
+    "test_end": "2023-01-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 3.419446967349474
+   },
+   {
+    "test_start": "2023-01-01",
+    "test_end": "2023-04-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 3.3136335737877736
+   },
+   {
+    "test_start": "2023-04-01",
+    "test_end": "2023-07-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 1.2471222958629296
+   },
+   {
+    "test_start": "2023-07-01",
+    "test_end": "2023-10-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 0.8527461626181834
+   },
+   {
+    "test_start": "2023-10-01",
+    "test_end": "2024-01-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": 0.2869586690529339
+   },
+   {
+    "test_start": "2024-01-01",
+    "test_end": "2024-04-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": -0.7544038571393893
+   },
+   {
+    "test_start": "2024-04-01",
+    "test_end": "2024-07-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": -1.1349277037944703
+   },
+   {
+    "test_start": "2024-07-01",
+    "test_end": "2024-10-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": -1.2151126245033568
+   },
+   {
+    "test_start": "2024-10-01",
+    "test_end": "2025-01-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": -1.538071520184626
+   },
+   {
+    "test_start": "2025-01-01",
+    "test_end": "2025-04-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": -3.4277186619945277
+   },
+   {
+    "test_start": "2025-04-01",
+    "test_end": "2025-07-01",
+    "variant": "r15a_funding_spread(margin=0.1)",
+    "train_sharpe": -3.3394497497775717
+   }
+  ]
+ },
+ "pbo": 0.0,
+ "deflated_sharpe": 5.5172416398549436e-05,
+ "deflated_sharpe_program": 7.213509655410205e-32,
+ "n_trials_program": 215,
+ "n_trials_family": 3,
+ "regimes_oos": {
+  "bull": {
+   "days": 403,
+   "sharpe": -3.431662330295331,
+   "total_return": -0.024475359199030544
+  },
+  "bear": {
+   "days": 208,
+   "sharpe": 1.5605845302565715,
+   "total_return": 0.009185693770000114
+  },
+  "range": {
+   "days": 636,
+   "sharpe": -2.010900968577867,
+   "total_return": -0.016431079290808226
+  },
+  "high_vol": {
+   "days": 83,
+   "sharpe": 1.1351433642607003,
+   "total_return": 0.0026904551167690194
+  }
+ },
+ "decisions": {
+  "r15a_funding_spread(margin=0.025)": {
+   "states": {
+    "BTC": {
+     "share_short_binance": 0.45601617795753285,
+     "share_long_binance": 0.13094034378159758,
+     "share_short_binance_oos": 0.30312750601443467,
+     "share_long_binance_oos": 0.1090617481956696,
+     "entries_short_binance": 108,
+     "entries_long_binance": 67
+    },
+    "ETH": {
+     "share_short_binance": 0.5596562184024267,
+     "share_long_binance": 0.09049544994944388,
+     "share_short_binance_oos": 0.37129109863672816,
+     "share_long_binance_oos": 0.09703287890938252,
+     "entries_short_binance": 89,
+     "entries_long_binance": 51
+    }
+   },
+   "gross_split_oos": {
+    "price_binance": {
+     "total": 0.47077897634501276,
+     "by_year": {
+      "2022": 0.605731829702516,
+      "2023": -0.16176663038730316,
+      "2024": -0.14712891612496998,
+      "2025": 0.17394269315477
+     }
+    },
+    "price_deribit": {
+     "total": -0.45401209187576075,
+     "by_year": {
+      "2022": -0.5940574578240831,
+      "2023": 0.16077454205953257,
+      "2024": 0.1527559407698013,
+      "2025": -0.17348511688101137
+     }
+    },
+    "funding_binance": {
+     "total": 0.04442314000000001,
+     "by_year": {
+      "2022": 0.015596545000000002,
+      "2023": -0.0014849350000000002,
+      "2024": 0.027550605000000002,
+      "2025": 0.002760925
+     }
+    },
+    "funding_deribit": {
+     "total": 0.07488513081845893,
+     "by_year": {
+      "2022": 0.03962923983247737,
+      "2023": 0.029363881163945442,
+      "2024": 0.0010772851213308489,
+      "2025": 0.004814724700705272
+     }
+    }
+   },
+   "mean_gross_when_on": 1.663494221617947
+  },
+  "r15a_funding_spread(margin=0.05)": {
+   "states": {
+    "BTC": {
+     "share_short_binance": 0.3619817997977755,
+     "share_long_binance": 0.0980788675429727,
+     "share_short_binance_oos": 0.19727345629510826,
+     "share_long_binance_oos": 0.07377706495589414,
+     "entries_short_binance": 87,
+     "entries_long_binance": 52
+    },
+    "ETH": {
+     "share_short_binance": 0.4747219413549039,
+     "share_long_binance": 0.06622851365015167,
+     "share_short_binance_oos": 0.25340817963111467,
+     "share_long_binance_oos": 0.06976744186046512,
+     "entries_short_binance": 67,
+     "entries_long_binance": 41
+    }
+   },
+   "gross_split_oos": {
+    "price_binance": {
+     "total": 0.6627060900392793,
+     "by_year": {
+      "2022": 0.676839254438437,
+      "2023": -0.14463429837310526,
+      "2024": -0.05520362153645797,
+      "2025": 0.1857047555104055
+     }
+    },
+    "price_deribit": {
+     "total": -0.6575701655204782,
+     "by_year": {
+      "2022": -0.6698332855588689,
+      "2023": 0.14152200805063453,
+      "2024": 0.057014149270624925,
+      "2025": -0.18627303728286893
+     }
+    },
+    "funding_binance": {
+     "total": 0.027637215,
+     "by_year": {
+      "2022": 0.009522315000000002,
+      "2023": -0.0038575550000000004,
+      "2024": 0.02167167,
+      "2025": 0.000300785
+     }
+    },
+    "funding_deribit": {
+     "total": 0.06646901292998428,
+     "by_year": {
+      "2022": 0.03624213385251294,
+      "2023": 0.025567832217823355,
+      "2024": 0.00022903691265619783,
+      "2025": 0.004430009946991773
+     }
+    }
+   },
+   "mean_gross_when_on": 1.5553809897879025
+  },
+  "r15a_funding_spread(margin=0.1)": {
+   "states": {
+    "BTC": {
+     "share_short_binance": 0.21890798786653184,
+     "share_long_binance": 0.055611729019211326,
+     "share_short_binance_oos": 0.06335204490777867,
+     "share_long_binance_oos": 0.03528468323977546,
+     "entries_short_binance": 47,
+     "entries_long_binance": 29
+    },
+    "ETH": {
+     "share_short_binance": 0.3468149646107179,
+     "share_long_binance": 0.036905965621840245,
+     "share_short_binance_oos": 0.09783480352846832,
+     "share_long_binance_oos": 0.0408981555733761,
+     "entries_short_binance": 43,
+     "entries_long_binance": 22
+    }
+   },
+   "gross_split_oos": {
+    "price_binance": {
+     "total": -0.09447116988353393,
+     "by_year": {
+      "2022": 0.13845759329085877,
+      "2023": -0.1914912022429514,
+      "2024": -0.06101408999025115,
+      "2025": 0.019576529058809855
+     }
+    },
+    "price_deribit": {
+     "total": 0.09862029334848238,
+     "by_year": {
+      "2022": -0.1296461940350151,
+      "2023": 0.18705884327027283,
+      "2024": 0.06167106240370701,
+      "2025": -0.02046341829048237
+     }
+    },
+    "funding_binance": {
+     "total": 0.004996880000000001,
+     "by_year": {
+      "2022": -0.00479117,
+      "2023": -0.005024455000000001,
+      "2024": 0.01616082,
+      "2025": -0.001348315
+     }
+    },
+    "funding_deribit": {
+     "total": 0.054244813696234455,
+     "by_year": {
+      "2022": 0.034311135859144075,
+      "2023": 0.0192352174560252,
+      "2024": -0.0024424225099250498,
+      "2025": 0.0031408828909902323
+     }
+    }
+   },
+   "mean_gross_when_on": 1.4482758620689655
+  }
+ },
+ "measure": "excess over T-bills on margin",
+ "rebalance": "band 20% of each target notional; entries and exits always trade",
+ "oos_by_year": {
+  "2022": 0.00805485718359078,
+  "2023": -0.01911010883862585,
+  "2024": -0.018243994207242764,
+  "2025": -0.0025155497497316714
+ },
+ "correlation_oos": {
+  "R6B": {
+   "days": 1247,
+   "corr": 0.028983705983839463
+  },
+  "R9A": {
+   "days": 1247,
+   "corr": -0.0193702856600063
+  }
+ },
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.571577391939223,
+   "sortino": 0.8418997137568539,
+   "cagr": 0.17693809347662848,
+   "max_drawdown": -0.6812659366305567,
+   "calmar": 0.2597195661238236,
+   "total_return": 0.7447185566817172
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.9145860702292894,
+   "sortino": 1.4563999109469283,
+   "cagr": 0.30951008164586624,
+   "max_drawdown": -0.325409618659281,
+   "calmar": 0.9511399291793452,
+   "total_return": 1.5124368489150952
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.311232459025787,
+   "sortino": 0.44940459030876795,
+   "cagr": 0.007877663840527571,
+   "max_drawdown": -0.6902472655681413,
+   "calmar": 0.011412814267425572,
+   "total_return": 0.027170668156070166
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.7280025863369605,
+   "sortino": 1.1311347039540787,
+   "cagr": 0.21504481950494014,
+   "max_drawdown": -0.3022513552910251,
+   "calmar": 0.7114767750102644,
+   "total_return": 0.9453796649081758
+  }
+ }
+}
