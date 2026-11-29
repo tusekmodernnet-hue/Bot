@@ -25,6 +25,7 @@ from cqs.data import archive, guard, store
 MARKET = "futures/um"
 INTERVAL = "1m"
 NAME = "1m_days"
+LISTING = "1m_listing"                          # round 18: the listing day and the day after it
 PREMIUM = "premiumIndexKlines"
 DATASETS = (store.KLINES, PREMIUM)
 COLUMNS = ["open_time", "open", "high", "low", "close", "volume", "quote_volume", "trades", "taker_buy_volume",
@@ -41,8 +42,10 @@ def month_key(dataset: str, symbol: str, month) -> str:
     return f"data/{MARKET}/monthly/{dataset}/{symbol}/{INTERVAL}/{symbol}-{INTERVAL}-{m}.zip"
 
 
-def path(dataset: str, symbol: str) -> Path:
-    return store.parquet_path(MARKET, dataset, symbol, NAME)
+def path(dataset: str, symbol: str, name: str = NAME) -> Path:
+    """Stored minutes of one symbol. `name` keeps separate day sets apart (round 16 uses the default, round 18
+    `LISTING`), so building one never overwrites another."""
+    return store.parquet_path(MARKET, dataset, symbol, name)
 
 
 def utc_days(days) -> list[pd.Timestamp]:
@@ -67,7 +70,7 @@ def _empty() -> pd.DataFrame:
     return df
 
 
-def build(dataset: str, symbol: str, days, workers: int = 16) -> Path:
+def build(dataset: str, symbol: str, days, workers: int = 16, name: str = NAME) -> Path:
     """Download (cached) the daily files of `days`, fill days the daily archive lacks from the monthly files, and
     write one sorted Parquet file with a manifest."""
     days = utc_days(days)
@@ -93,7 +96,7 @@ def build(dataset: str, symbol: str, days, workers: int = 16) -> Path:
             have.append((k, p))
     df = pd.concat(frames, ignore_index=True) if frames else _empty()
     df = df.sort_values("open_time").drop_duplicates("open_time", keep="last").reset_index(drop=True)
-    out = path(dataset, symbol)
+    out = path(dataset, symbol, name)
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out, index=False)
     manifest = {"market": MARKET, "dataset": dataset, "symbol": symbol, "interval": INTERVAL, "rows": len(df),
@@ -105,11 +108,11 @@ def build(dataset: str, symbol: str, days, workers: int = 16) -> Path:
     return out
 
 
-def manifest(dataset: str, symbol: str) -> dict:
-    return json.loads(path(dataset, symbol).with_suffix(".manifest.json").read_text())
+def manifest(dataset: str, symbol: str, name: str = NAME) -> dict:
+    return json.loads(path(dataset, symbol, name).with_suffix(".manifest.json").read_text())
 
 
-def load(dataset: str, symbol: str) -> pd.DataFrame:
+def load(dataset: str, symbol: str, name: str = NAME) -> pd.DataFrame:
     """Stored 1-minute bars of one symbol (only the downloaded days), holdout-guarded, indexed by open time."""
-    df = store._load(path(dataset, symbol), "open_time", None, None)
+    df = store._load(path(dataset, symbol, name), "open_time", None, None)
     return df.set_index("open_time").sort_index()

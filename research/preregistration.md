@@ -1329,3 +1329,78 @@ w chwili przebiegu (228). Jeśli R17A przejdzie wszystkie kryteria, będzie kand
 otworzę tylko za zgodą właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę
 jej kandydatem, a decyzję o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy
 z nową prerejestracją, bez strojenia X, d, czasu wyjścia, okien wypełnień ani wielkości transakcji tej rundy.
+
+## Runda 18 — short nowego kontraktu w godzinach po debiucie: od e minut po starcie notowań do doby po nim (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+R9A wchodzi w short na otwarciu dnia D0 + 2, a R12A na otwarciu D0 + 1. Obie łapią spadek nowych kontraktów
+w kolejnych 30 dniach, ale żadna nie obejmuje samego pierwszego dnia od startu notowań. Hipoteza: spadek zaczyna się już
+w godzinach po debiucie, bo wtedy na rynek trafia podaż, która wcześniej nie była płynna (airdropy, Launchpool,
+odblokowane przydziały, zapasy animatorów rynku), na Binance pierwszy raz można zająć krótką pozycję (Miller 1977, jak
+w R8B), a emocje startu notowań wygasają. Ryzyko: pierwsze godziny mają też najsilniejsze squeezy i najpłytsze księgi
+zleceń.
+
+To hipoteza inspirowana danymi: przenosi linię R7C–R12A (short nowych kontraktów) na pierwszą dobę, a wspiera ją
+publiczna wiedza o spadkach nowych tokenów w latach 2024–2025. Moja wiedza o rynku sięga połowy 2026 roku. DSR liczę
+z liczbą wszystkich prób programu. Nawet wynik spełniający wszystkie kryteria uznam tylko za kandydata do potwierdzenia
+(holdout za zgodą właściciela albo handel papierowy). R18A nie zastępuje R9A w jej prerejestrowanym teście końcowym.
+
+Przed tym zapisem sprawdziłem tylko dane, bez cen po starcie notowań i bez zwrotów:
+- Wszystkie 470 debiutów R9A (257 z puli R7C i 213 z R8B) mają świece 1m z dnia debiutu i dnia następnego, bez
+  brakującego dnia. Start notowań wypada o pełnej godzinie w 42% przypadków, o wpół do w 35%, w pozostałych 23%
+  o innej minucie, zwykle między 7:00 a 15:00 UTC.
+- Obrót przed wejściem: mediana 4,0 mln USDT w pierwszych 30 minutach (próg 2 mln USDT przechodzi 322 debiuty,
+  292 w okresie OOS, w latach 2020–2021 tylko 30) i 24,6 mln USDT w pierwszych 240 minutach (438 debiutów, 334 w OOS).
+- Funding od startu: co 4 godziny w 251 kontraktach, co 8 godzin w 219. Wejście w ciągu 60 sekund po rozliczeniu
+  wypada w 25 debiutach przy e = 30 i w 42 przy e = 240, wyjście w 5.
+- W żadnej dobie nie startuje więcej niż 5 kontraktów, więc limit 1,0 kapitału nie powinien wiązać.
+
+### Wspólne zasady rundy 18
+- Dane badawcze do 31.05.2025, holdout zablokowany; debiut, którego wyjście sięgałoby 01.06.2025, jest pomijany.
+- Zdarzenia: 470 debiutów R9A (wspólna pula R7C i R8B z ich definicjami i wyłączeniami). Start notowań T0 to otwarcie
+  pierwszej świecy 1m z transakcjami w dniu debiutu (świece 1m perpetual USDⓈ-M z archiwum Binance, dni D0 i D0 + 1,
+  dzień bez pliku dziennego z pliku miesięcznego).
+- Decyzja w chwili T0 + e: obrót ze świec otwartych w [T0, T0 + e), wszystkich zamkniętych przed decyzją, wynosi co
+  najmniej 2 mln USDT.
+- Wejście: sprzedaż zleceniem rynkowym po otwarciu świecy T0 + e (pierwszej świecy od tej chwili w ciągu 30 minut;
+  bez niej pozycji nie ma).
+- Wyjście: kupno po otwarciu świecy T0 + 1435 minut (5 minut przed pełną dobą, żeby start o godzinie rozliczenia nie
+  stawiał wyjścia na następnym rozliczeniu), albo stop: po zamknięciu świecy 1m na poziomie co najmniej (1 + k) × cena
+  wejścia kupno po otwarciu następnej świecy z dodatkowym poślizgiem 1%. Bez świecy do wyjścia pozycja zamyka się po
+  ostatnim zamknięciu przed nim z kosztem wyjścia wymuszonego (2%).
+- Wielkość: 0,1 kapitału na short, najwyżej 1,0 naraz (short ponad limit przepada), bez zabezpieczenia.
+- Koszty: taker 0,05% i poślizg 20 pb na każdej nodze (dwa razy więcej niż 10 pb rund dziennych, bo w dniu debiutu
+  księgi są płytsze), test z kosztami ×2 (poślizg 40 pb, dodatek stopu 2%).
+- Funding: short otrzymuje rozliczoną stawkę (płaci ujemną) przy każdym rozliczeniu, w którym trzyma pozycję, według
+  ceny z chwili rozliczenia. Rozliczenie w chwili wejścia albo wyjścia lub do 60 sekund przed nim liczę tylko wtedy,
+  gdy obciąża short, bo Binance nalicza funding z odchyleniem do 15 sekund, a OKX do minuty (wniosek z rundy 17).
+- Zwrot dzienny: każdy short wyceniany o północy UTC, koszty w dniu wejścia i wyjścia, funding w dniu rozliczenia.
+  Miara: zwrot ponad bony 3M od depozytu 50% nominału przez czas trzymania pozycji.
+- Ocena jak w rundach 5–17: walk-forward 24/3 od 01.2020 (OOS 01.2022–05.2025), PBO (CSCV, 16 bloków), koszty ×2,
+  obsunięcie ≤ 25%, Sharpe ≥ 0 w hossie, bessie i konsolidacji (reżim bez pozycji liczę jako Sharpe 0), Sharpe OOS
+  ≥ 1 i wyższy niż benchmarki, DSR ≥ 0,95 z wariancją 1/T i N = wszystkie próby programu (po tej rundzie 231), co
+  wymaga Sharpe OOS ok. 2,1 rocznie.
+- Runner odmawia przebiegu, gdy któryś debiut nie ma świec 1m albo historii fundingu.
+
+### R18A — short w godzinach po debiucie
+- e ∈ {30; 240} minut, k ∈ {bez stopu; 0,5}. **4 warianty.** Kod: `cqs.data.minute_windows` (osobny magazyn
+  `1m_listing`), `cqs.strategies.listing_day`, `cqs.research.run_round18`, testy `tests/test_round18.py`.
+- Diagnostyka tych samych przebiegów (nie próby): ruch ceny dla shortu od startu notowań do wejścia i od wejścia do
+  wyjścia, udział fundingu i kosztów, wyniki w latach i według puli (R7C, R8B), stopy i wyjścia wymuszone, kontrakty
+  o największym udziale oraz korelacja dziennych zwrotów OOS z R9A i R12A.
+
+### Przybliżenia i ryzyka poza backtestem
+- Wypełnienie po otwarciu świecy 1m: archiwum nie zawiera księgi zleceń. Poślizg 20 pb ma pokryć spread i głębokość
+  w dniu debiutu, ale w pierwszej godzinie bywają szersze; sprawdza to test z kosztami ×2.
+- Ograniczenia na starcie: Binance bywa, że ogranicza dźwignię i wielkość pozycji na nowych kontraktach. Przy 0,1
+  kapitału małego rachunku nie powinno to wiązać, ale archiwum tego nie pokazuje.
+- Wykonalność: Binance zawiesił większość usług w Polsce od 01.07.2026. Publiczne dane historyczne OKX (świece 1m
+  i funding kontraktów swap od ok. 10.2021, także wycofanych) są osiągalne z tego środowiska, więc dodatni wynik da się
+  powtórzyć na debiutach OKX w osobnej prerejestracji, a potem na handlu papierowym.
+- Zwroty R18A i R9A dotyczą innych dni życia kontraktu, ale wspólnego mechanizmu i tej samej koncentracji debiutów
+  w latach 2024–2025.
+
+Razem 4 próby, więc N w programie wzrośnie z 227 do 231; runda 13, jeśli przebiegnie później, policzy N z rejestru
+w chwili przebiegu (232). Jeśli R18A przejdzie wszystkie kryteria, będzie kandydatem do potwierdzenia, a holdout otworzę
+tylko za zgodą właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej
+kandydatem, a decyzję o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową
+prerejestracją, bez strojenia e, czasu wyjścia, stopu, progu obrotu, poślizgu ani wielkości pozycji tej rundy.
