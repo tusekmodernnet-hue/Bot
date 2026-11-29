@@ -1635,3 +1635,137 @@ Nie liczyłem żadnej zmiany ceny, wyniku pary ani wyniku reguły.
 
 Razem 1 próba, więc N w programie wzrośnie z 232 do 233. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (234).
+
+## Runda 21 — short przed dużym odblokowaniem tokenów zespołu i inwestorów: 14 dni przed zaplanowanym odblokowaniem (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+Rundy 7–9 i 14 badały podaż: nowe tokeny i rozwodnienie. Jedynym tropem programu jest R9A (short nowych kontraktów).
+Hipoteza rundy 21: zaplanowane odblokowanie tokenów zespołu, doradców i inwestorów jest znane z góry. Odbiorcy i ich
+kontrahenci zabezpieczają się przed tym dniem, więc cena tokena spada względem rynku w tygodniach przed odblokowaniem.
+
+Źródło hipotezy i parametrów: Keyrock, „From Locked to Liquidity: What 16,000+ Token Unlocks Teach Us”
+(keyrock.com, 5.12.2024). Badanie objęło ponad 16 tys. odblokowań 40 tokenów, z cenami znormalizowanymi do ETH, 30 dni
+przed odblokowaniem i 30 dni po nim. Według niego:
+- w 30 dniach przed odblokowaniem zwykle widać spadki, które przyspieszają w ostatnim tygodniu;
+- po odblokowaniu cena wraca do neutralnej w około 14 dni;
+- najgorsze są odblokowania zespołu, inwestorów umiarkowane, a ekosystemu dodatnie;
+- przedziały wielkości to 1–5% podaży („medium”), 5–10% i ponad 10%;
+- „większość firm, w tym nasza, zaczyna zabezpieczać się 1–2 tygodnie, a nawet miesiąc wcześniej”.
+
+Keyrock jest animatorem rynku i sprzedaje te usługi. Badanie nie podaje testów statystycznych. Opublikowano je po
+większej części naszego okna, ale sama idea krążyła wcześniej.
+
+Z badania biorę cztery elementy:
+- kategorie odbiorców: zespół i inwestorzy;
+- próg 1% podaży, czyli dolną granicę przedziału „medium”;
+- okno 14 dni przed odblokowaniem, czyli 1–2 tygodnie zabezpieczania z przyspieszeniem w ostatnim tygodniu;
+- wyjście przed odblokowaniem, bo po nim cena się stabilizuje.
+
+Rozmiar, limit, koszyk zabezpieczający, stop i próg obrotu biorę z R9A. Żadnego parametru nie ustalałem na zwrotach.
+
+Co zrobiłem przed tym zapisem: odczytałem harmonogramy, przypisałem tokeny do kontraktów Binance i policzyłem
+liczności zdarzeń, ich wielkość względem podaży, płynność kontraktów w dniu decyzji i nakładanie się okien. Nie
+liczyłem żadnej zmiany ceny, wyniku zdarzenia ani wyniku reguły.
+- Harmonogramy: 311 plików adapterów, 305 odczytanych. Mapa tokenów obejmuje 136 protokołów, z czego 94 mają
+  odblokowania zespołu lub inwestorów typu cliff albo step (2884 dni).
+- W oknie (decyzja od 1.01.2022, odblokowanie najpóźniej 31.05.2025) jest 951 dni odblokowań 56 kontraktów:
+  - 54 bez podaży Coin Metrics w dniu decyzji;
+  - 379 o wielkości co najmniej 1% podaży;
+  - 262 dopuszczone, czyli płynne w dniu decyzji, dla 29 tokenów (2022: 35, 2023: 61, 2024: 118, 2025 do maja: 48).
+- Wielkość dopuszczonych zdarzeń: mediana 2,5% podaży, 10. percentyl 1,2%, 90. percentyl 6,0%.
+- Koncentracja: ENS 32, APE 27, GMT 26, OP 25, APT 19, CELO 18, IMX 17, ARB 15, STRK 14, SUI 13, AVAX 12. Pozostałe
+  18 tokenów ma razem 44 zdarzenia. Większość to miesięczne raty po pierwszym cliffie.
+- Okna się nakładają: średnio 2,9 okna naraz, najwyżej 8. Limit 20 shortów nie zadziała.
+- Kontrola danych: daty i wielkości kilku dużych odblokowań zgadzają się z powszechnie podawanymi. Przykłady:
+  - ARB 16.03.2024, 1,11 mld;
+  - OP 31.05.2023;
+  - TIA 30.10.2024;
+  - JTO 6/7.12.2024.
+
+### Dane rundy 21
+- Harmonogramy: adaptery DefiLlama (pliki TypeScript, jeden na protokół). API i repozytorium DefiLlama są z kontenera
+  niedostępne (proxy 403, repozytorium nie jest publiczne). Biorę więc publiczne lustro
+  Omni-Chain-Protocols/emissions-adapters, gałąź master, commit dab77cb (1.04.2026).
+- Odczyt adapterów:
+  - `tools/ts_ast_dump.js` tylko parsuje pliki parserem TypeScript, niczego z repozytorium nie uruchamia;
+  - `cqs.data.unlocks` liczy wartości ograniczonym ewaluatorem: arytmetyka, literały, tablice, obiekty i
+    udokumentowane funkcje harmonogramu z semantyką `adapters/manual.ts` i `utils/time.ts`. Krok i wypada w chwili
+    start + (i + 1) × okres;
+  - liczę tylko wpisy cliff i step. Strumienie liniowe nie są zdarzeniem, a sekcje oparte na danych z łańcucha
+    pomijam.
+- Odbiorcy: sekcje z kategorii „insiders” i „privateSale” (zespół, doradcy, współtwórcy, inwestorzy). Kwoty z tego
+  samego dnia UTC sumuję.
+- Mapa tokenów `research/data/unlock_token_map.csv`: protokół → ticker Binance, zapisana z samych nazw przed
+  jakimkolwiek zwrotem. Kontrakt to ticker + USDT albo z przedrostkiem 1000, 1000000 lub 1M (pierwsze dopasowanie).
+  Wynik budowy: `research/data/unlock_insider_days.csv` i `unlock_source.json`.
+- Podaż w obrocie: szacunek Coin Metrics jak w rundzie 14 (CapMrktEstUSD / PriceUSD), użyteczny dzień po znaczniku.
+  Biorę ostatnią wartość użyteczną na zamknięciu dnia decyzji, najwyżej 3 dni starszą.
+- Binance: dzienne świece i funding USDⓈ-M z archiwum, z kontraktami wycofanymi.
+- Koszyk: równoważony koszyk top 20 altów z rundy 8, jak w R9A.
+- Okno: decyzje od 1.01.2022, odblokowanie (dzień wyjścia) najpóźniej 31.05.2025, ostatni dzień danych rozwojowych.
+  Wynik liczę za wszystkie dni od 1.01.2022 do 31.05.2025, także bez pozycji.
+
+### R21A — reguła
+- Zdarzenie: dzień E, w którym harmonogram zespołu i inwestorów tokena uwalnia co najmniej 1% podaży S, znanej na
+  zamknięciu dnia decyzji d = E − 15 dni.
+- Decyzja na zamknięciu d, short na otwarciu E − 14. Pokrycie decyduję na zamknięciu E − 1 i wykonuję na otwarciu E
+  (00:00 UTC, przed godziną odblokowania). Pozycja trwa 14 świec dziennych.
+- Dopuszczenie w dniu d:
+  - kontrakt ma świecę w każdym z ostatnich 30 dni;
+  - średni obrót z 30 dni wynosi co najmniej 20 mln USDT (próg R9A).
+  - Wyłączam BTC, ETH, stablecoiny i kontrakty indeksowe.
+- Rozmiar: −0,05 kapitału na token, najwyżej 20 naraz.
+  - Nowe pozycje idą według większej wielkości zdarzenia, potem według nazwy. Zdarzenie bez wolnego miejsca przepada.
+  - Nakładające się okna tego samego tokena łączą się w jedną pozycję do późniejszego końca.
+- Zabezpieczenie: równoważony koszyk top 20 altów z rundy 8 na ten sam nominał. Token shortowany danego dnia wypada
+  z koszyka. Bez członków koszyka nie ma też shortów.
+- Stop R9A (k = 1):
+  - od świecy po wejściu pierwsze zamknięcie dnia na poziomie co najmniej 2 × otwarcie wejścia kończy pozycję
+    (pokrycie na następnym otwarciu);
+  - zdarzenia tego tokena z decyzją do tego zamknięcia włącznie przepadają, a późniejsze mogą wejść.
+- Brak świecy kończy pozycję. Przy wycofaniu kontraktu silnik zamyka ją z poślizgiem 2%.
+- Koszty: taker 0,05% i poślizg 10 pb (2 pb dla BTC i ETH) na każdej transakcji, rzeczywisty funding i test z kosztami
+  ×2. Silnik jak w rundach 7–20: pasmo rebalansu 20% wagi docelowej, a wejścia i wyjścia zawsze się wykonują. Runner
+  odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu.
+- Miara jak w rundach 7–20: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał.
+- **1 wariant**, bez walk-forward i bez PBO: żaden parametr nie jest wybierany, więc cały okres jest dla reguły poza
+  próbą. Kod: `cqs.data.unlocks`, `tools/ts_ast_dump.js`, `cqs.strategies.unlocks`, `cqs.research.run_round21`,
+  testy `tests/test_round21.py`.
+
+### Ocena rundy 21
+- Raport podaje:
+  - liczby zdarzeń, dopuszczeń, wejść, połączeń okien, zdarzeń bez miejsca i stopów oraz średnią liczbę shortów;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto na nogę shortów i nogę koszyka po latach, z fundingiem każdej nogi (diagnostyka);
+  - zwrot nadzwyczajny zdarzeń, czyli token minus koszyk od otwarcia E − 14 do otwarcia E (diagnostyka): średnia,
+    mediana i t, po latach, w przedziałach wielkości 1–5%, 5–10% i ponad 10% oraz dla pierwszego zdarzenia tokena
+    i dla późniejszych;
+  - korelację dziennych zwrotów z R9A i R14A.
+- R21A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 30 wejść;
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 234; wymaga to Sharpe około 2,1);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie.
+
+### Zastrzeżenia rundy 21
+- Dane nie są w pełni z chwili zdarzenia. Harmonogram zmieniony po fakcie (np. wydłużone vestingi albo przesunięty
+  cliff) ma w danych postać końcową z kwietnia 2026.
+- Adapter może też odbiegać od faktycznego odblokowania. Takich rozbieżności nie poprawiam ręcznie, bo poprawki
+  wybierane po fakcie byłyby dopasowaniem.
+- Źródło to lustro, nie oryginał DefiLlama. Pokrycie wybrało DefiLlama, więc martwe projekty są pewnie słabiej
+  reprezentowane. Dla shortów działa to raczej przeciw regule.
+- Wynik zależy od kilkunastu tokenów, a 11 z nich ma 83% zdarzeń.
+- Znam narracje o odblokowaniach z lat 2024–25, a badanie Keyrock opisuje ten sam okres. Część okna nie jest więc dla
+  mnie nieznana. Dlatego regułę ustalają badanie i parametry programu, a nie dane.
+- Ekspozycja jest mała (średnio około 3 shorty po 5%), więc zwroty kwotowo będą małe. Miarą jest Sharpe.
+
+Razem 1 próba, więc N w programie wzrośnie z 233 do 234. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(235).
