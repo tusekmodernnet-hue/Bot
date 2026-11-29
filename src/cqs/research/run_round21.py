@@ -231,7 +231,7 @@ def run(d: dict, log: bool = True) -> tuple[dict, pd.Series, pd.DataFrame]:
                                   "mean_shorts": float(n_short.loc[START:].mean()),
                                   "max_shorts": int(n_short.max()) if len(n_short) else 0,
                                   "days_with_shorts": float((n_short.loc[START:] > 0).mean())},
-           "stops": stops,
+           "stops": [s | {"decided": str(s["decided"].date()), "stopped": str(s["stopped"].date())} for s in stops],
            "excess": walkforward.summary(r) if len(r) else None,
            "excess_costs_x2": walkforward.summary(r2) if len(r2) else None,
            "by_year": R13.by_year(r) if len(r) else {}, "sharpe_halves": halves(r) if len(r) else [np.nan, np.nan],
@@ -262,21 +262,19 @@ def _done() -> bool:
     return registry.trial_count(FAMILY) > 0
 
 
-def main(argv=None) -> int:
-    argv = list(argv or [])
-    if argv[:1] == ["report"]:
-        print(json.dumps(registry._clean(facts(load_r21a())), indent=1))
-        return 0
-    if not preregistered():
-        raise SystemExit("round 21 is not pre-registered in a committed research/preregistration.md")
-    if _done():
-        print(FAMILY, "already in the registry: kept, not rerun", flush=True)
-        return 0
-    if not UL.days_path().exists():
-        raise SystemExit("no unlock data: run python -m cqs.data.unlocks build first")
-    t0 = time.time()
-    d = load_r21a()
-    out, r, er = run(d)
+def same_as_logged(out_metrics: dict, r: pd.Series) -> bool:
+    """The recomputed trial equals the one in the registry (same code path and data, `log=False`)."""
+    t = registry.trials(FAMILY)
+    if len(t) != 1:
+        return False
+    logged = t[0]
+    spp = stats.sharpe_per_period(r.to_numpy()) if len(r) > 2 else None
+    keys = ("sharpe_excess", "total_excess_return", "sharpe", "cagr", "max_drawdown", "costs_paid", "funding_paid")
+    return logged.get("sharpe_per_period") == registry._clean(spp) and \
+        all(logged["metrics"].get(k) == registry._clean(out_metrics.get(k)) for k in keys)
+
+
+def write_outputs(out: dict, r: pd.Series, er: pd.DataFrame) -> dict:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     r.rename(FAMILY).to_csv(RESULTS_DIR / f"{FAMILY}_daily.csv")
     er.to_csv(RESULTS_DIR / f"{FAMILY}_events.csv", index=False)
@@ -286,6 +284,41 @@ def main(argv=None) -> int:
             "dsr_program_null_variance": out["dsr_program_null_variance"], "n_trials_program": out["n_trials_program"],
             "entries": out["decisions"]["entries"], "candidates": [FAMILY] if out["candidate"] else []}
     (RESULTS_DIR / "R21_summary.json").write_text(json.dumps(registry._clean(summ), indent=1, ensure_ascii=False))
+    return summ
+
+
+def main(argv=None) -> int:
+    argv = list(argv or [])
+    if argv[:1] == ["report"]:
+        print(json.dumps(registry._clean(facts(load_r21a())), indent=1))
+        return 0
+    if not preregistered():
+        raise SystemExit("round 21 is not pre-registered in a committed research/preregistration.md")
+    if argv[:1] == ["write-results"]:
+        # The trial is in the registry but its report was not written (run of 2026-11-29: a stop date was not JSON
+        # serialisable). Recompute it without logging, check it equals the logged trial, then write the files.
+        if registry.trial_count(FAMILY) != 1:
+            raise SystemExit("write-results needs exactly one logged R21A trial")
+        d = load_r21a()
+        out, r, er = run(d, log=False)
+        if not same_as_logged(out["engine_metrics"] | {"sharpe_excess": walkforward.ann_sharpe(r),
+                                                       "total_excess_return": float((1 + r).prod() - 1)}, r):
+            raise SystemExit("recomputed R21A differs from the logged trial: nothing written")
+        out["report_note"] = "written by write-results after the logged run failed to serialise its stop dates"
+        summ = write_outputs(out, r, er)
+        registry.log_event("round21_summary", {"candidates": summ["candidates"], "n_trials_program": out["n_trials_program"],
+                                               "note": "report written by write-results; same metrics as the logged trial"})
+        print(FAMILY, "results written; candidate:", out["candidate"], "excess:", out["excess"], flush=True)
+        return 0
+    if _done():
+        print(FAMILY, "already in the registry: kept, not rerun", flush=True)
+        return 0
+    if not UL.days_path().exists():
+        raise SystemExit("no unlock data: run python -m cqs.data.unlocks build first")
+    t0 = time.time()
+    d = load_r21a()
+    out, r, er = run(d)
+    summ = write_outputs(out, r, er)
     registry.log_event("round21_summary", {"candidates": summ["candidates"], "n_trials_program": out["n_trials_program"]})
     print(FAMILY, f"{time.time() - t0:.0f}s", "candidate:", out["candidate"], "excess:", out["excess"], flush=True)
     return 0

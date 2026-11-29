@@ -345,3 +345,27 @@ def test_round21_refuses_to_run_without_preregistration(monkeypatch):
     monkeypatch.setattr(R21, "preregistered", lambda: False)
     with pytest.raises(SystemExit, match="not pre-registered"):
         R21.main([])
+
+
+def test_round21_report_with_stops_is_serialisable_and_write_results_rebuilds_it(monkeypatch, tmp_path):
+    from cqs.research import registry
+    monkeypatch.setattr(config, "REGISTRY_PATH", tmp_path / "registry.jsonl")
+    monkeypatch.setattr(R21, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(R21, "preregistered", lambda: True)
+    monkeypatch.setattr(metrics_window, "benchmarks_in_window", lambda *a, **k: {})
+    d = synthetic_d()
+    idx = d["p"].close.index
+    jump = d["p"].close.index >= idx[140]                               # inside the first window (d = idx[135])
+    for f in ("open", "high", "low", "close"):
+        getattr(d["p"], f).loc[jump, "AAAUSDT"] *= 3.0
+    out, r, er = R21.run(d)                                            # logs the trial
+    assert out["decisions"]["stops"] == 1 and out["stops"][0]["stopped"] == str(idx[140].date())
+    json.dumps(registry._clean(out))                                   # stop dates are plain strings
+    monkeypatch.setattr(R21, "load_r21a", lambda: d)
+    assert R21.main(["write-results"]) == 0                            # recomputed without logging, then written
+    assert registry.trial_count("R21A") == 1
+    saved = json.loads((tmp_path / "results" / "R21A.json").read_text())
+    assert saved["excess"]["sharpe"] == pytest.approx(out["excess"]["sharpe"])
+    events = [x for x in registry.read() if x.get("type") == "event"]
+    assert events[-1]["event"] == "round21_summary" and "write-results" in events[-1]["note"]
+    assert R21.main([]) == 0 and registry.trial_count("R21A") == 1      # never rerun
