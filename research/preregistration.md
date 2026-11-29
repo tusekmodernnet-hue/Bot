@@ -1052,3 +1052,86 @@ Razem 2 próby, więc N w programie wzrośnie z 210 do 212; runda 13, jeśli prz
 w chwili przebiegu (213). Jeśli R14A da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej
 kandydatem, a decyzję o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową
 prerejestracją, bez strojenia okna, kwintyli ani dnia rebalansu tej rundy.
+
+## Runda 15 — różnica fundingu między giełdami: short perpetuala z wyższym fundingiem i long tego samego aktywa na drugiej giełdzie (prerejestracja 2026-11-29, przed jakimkolwiek testem tej rundy)
+
+Runda 13 nadal czeka na dostęp do api.hyperliquid.xyz, runda 14 nie dała drugiego tropu, a właściciel polecił szukać
+dalej. Jedyny stabilny dochód po kosztach w rundach 1–2 dało carry (H4, R2A), ale odpadło w bessie, bo zależało od
+poziomu fundingu jednej giełdy. Runda 15 sprawdza inne źródło: różnicę fundingu dwóch giełd na tym samym aktywie,
+przy cenach związanych arbitrażem. Giełdy liczą funding według różnych, publicznych wzorów:
+- Binance USDⓈ-M: F = P + clamp(0,01% − P, −0,05%, +0,05%) na 8 godzin, gdzie P to indeks premii. Gdy P mieści się
+  w przedziale od −0,04% do +0,06%, F wynosi dokładnie 0,01% na 8 godzin, czyli 10,95% rocznie.
+- Deribit (według dokumentacji giełdy): F = max(0,05%, P) + min(−0,05%, P), naliczany w sposób ciągły i zapisywany
+  co godzinę. Przy małej premii F wynosi 0.
+
+W spokojnym rynku funding Binance jest więc o około 11% rocznie wyższy niż na Deribit, choć oba kontrakty śledzą tę
+samą cenę. Jeśli tej różnicy nie domykają koszty arbitrażu (depozyt na dwóch giełdach, kontrakt odwrotny wobec
+liniowego, ryzyko USDT), para short Binance / long Deribit zarabia ją jako zapłatę za kapitał, którego wymaga. Przy
+silnych ruchach premia na obu giełdach jest różna i różnica może mieć przeciwny znak, więc reguła działa w obie
+strony. Dotąd tego nie testowałem: R2A zbierała funding w parze spot / perpetual na jednej giełdzie, a runda 6
+porównywała bazę kontraktów kwartalnych z fundingiem.
+
+To hipoteza wynikająca z publicznych zasad obu giełd. Poziom fundingu BTC i ETH na Binance znam z rund 1–2 (H4,
+R2A), a funding Deribit widziałem tylko pośrednio, jako składnik potwierdzenia R6B na Deribit (wynik ujemny).
+Różnicy fundingu między giełdami nie liczyłem. Moja wiedza o rynku sięga połowy 2026 roku, więc obejmuje część
+holdoutu. DSR liczę z liczbą wszystkich prób programu.
+
+Przed tym zapisem sprawdziłem tylko kompletność danych, bez stawek fundingu, sygnałów i zwrotów:
+- Binance: świece dzienne BTCUSDT i ETHUSDT od 01.01.2020 do 31.05.2025 (1978 dni), w każdym dniu 3 rozliczenia
+  fundingu (po 5934).
+- Deribit: historię BTC-PERPETUAL i ETH-PERPETUAL pobrałem od 01.12.2019. Świece 1h są kompletne (48 216 na
+  kontrakt), a zbudowane z nich świece dzienne UTC mają każdy z 1978 dni. Funding godzinowy ma 48 213 rekordów od
+  01.12.2019 01:00 do 31.05.2025 23:00. Na obu kontraktach brakuje godzin 2020-08-27 06:00 i 07:00: tego dnia suma
+  Deribit obejmuje 22 godziny, a silnik nie nalicza dwóch brakujących. Niczego nie uzupełniam.
+- Sygnał ma pełne okno od 03.01.2020 na obu parach, bez przerw.
+
+### Wspólne zasady rundy 15
+- Dane badawcze do 31.05.2025, holdout zablokowany (także dla Deribit: pobieranie kończy się przed 01.06.2025).
+  Decyzja na zamknięciu dnia UTC i wykonanie na otwarciu następnego dnia na obu giełdach. Świece Binance pochodzą
+  z archiwum, świece dzienne Deribit z godzinowych (otwarcie pierwszej godziny dnia, zamknięcie ostatniej).
+- Stawka rozliczona w chwili t jest znana na pierwszym zamknięciu dnia nie wcześniej niż t + 5 min (opóźnienie
+  metryk giełdowych). Rozliczenia Binance z 00:00, 08:00 i 16:00 dnia d oraz godziny Deribit kończące się od 00:00
+  do 23:00 dnia d są więc znane na zamknięciu dnia d, a rozliczenie z 00:00 dnia d + 1 dopiero dzień później.
+  Sumuję stawki, a nie uśredniam, więc miara działa tak samo przy rozliczeniu co 8 godzin i co godzinę.
+- Koszty: taker 0,05% od każdej transakcji na obu giełdach i poślizg 2 pb, rzeczywisty funding obu nóg (Binance co 8
+  godzin, Deribit co godzinę), test z kosztami ×2.
+- Rebalans z pasmem 20% nominału docelowego każdej nogi. Wejścia, wyjścia i zmiany kierunku zawsze się wykonują.
+- Miara: zwrot ponad bony 3M (FRED DTB3, opóźnienie 1 dnia) od depozytu równego 50% nominału brutto, najwyżej cały
+  kapitał; przy obu parach w pozycji jest to cały kapitał.
+- Ocena jak w rundach 5–14: walk-forward 24/3 od 01.2020 (OOS 01.2022–05.2025), PBO (CSCV, 16 bloków), koszty ×2,
+  obsunięcie ≤ 25%, Sharpe ≥ 0 w hossie, bessie i konsolidacji (reżim bez pozycji liczę jako Sharpe 0), Sharpe OOS
+  ≥ 1 i wyższy niż benchmarki, DSR ≥ 0,95 z wariancją 1/T i N = wszystkie próby programu (po tej rundzie 215), co
+  wymaga Sharpe OOS ok. 2,1 rocznie.
+- Runner odmawia przebiegu, gdy któraś noga nie ma danych o fundingu.
+
+### R15A — różnica fundingu Binance i Deribit na BTC i ETH
+- Pary: BTCUSDT (Binance USDⓈ-M) z BTC-PERPETUAL (Deribit) oraz ETHUSDT z ETH-PERPETUAL.
+- Sygnał: s = średnia z 3 ostatnich dni różnicy (suma stawek Binance znanych na zamknięciu dnia − suma stawek Deribit
+  znanych na zamknięciu dnia), pomnożona przez 365. Dzień bez stawki którejkolwiek giełdy oznacza niepełne okno
+  i brak sygnału.
+- Stan pary: +1 = short Binance i long Deribit, gdy s − r > M; −1 = long Binance i short Deribit, gdy −s − r > M;
+  r to rentowność bonów 3M używalna tego dnia. Pozycję zamykam, gdy nadwyżka trzymanej strony spadnie poniżej M/2.
+  Sygnał przeciwnej strony od razu zmienia kierunek, a brak sygnału oznacza brak pozycji.
+- Wielkość: każda noga 0,5 kapitału (Binance −0,5 × stan, Deribit +0,5 × stan), czyli przy obu parach 1× long i 1×
+  short (dźwignia 2:1, jak w R6). Para jest bez pozycji w dniu bez świecy którejkolwiek nogi.
+- M ∈ {2,5%; 5%; 10%} rocznie, jak w R2A. **3 warianty.** Kod: `cqs.strategies.funding_spread`,
+  `cqs.research.run_round15`, testy `tests/test_round15.py`.
+- Diagnostyka tych samych przebiegów (nie próby): udział dni w każdym stanie (całość i OOS), liczba wejść, średni
+  nominał brutto w pozycji, przybliżony zysk brutto w OOS rozbity na cenę i funding każdej giełdy w latach (bez
+  kosztów), wyniki roczne oraz korelacja dziennych zwrotów OOS z R6B i R9A.
+
+### Przybliżenia i ryzyka poza backtestem
+- Kontrakty Deribit są odwrotne (nominał w USD, rozliczenie w monecie). Jak w rundzie 6 traktuję ich P&L liniowo
+  w USD, czyli zakładam depozyt zabezpieczony do USD; koszt tego zabezpieczenia pomijam.
+- Noga Binance jest w USDT, noga Deribit w USD. Traktuję je jako równe; odchyleń USDT od USD nie modeluję.
+- Depozyt musi leżeć na dwóch giełdach. Backtest zakłada jedną pulę kapitału i nie modeluje przesunięć środków między
+  giełdami, niewypłacalności giełdy ani przerw w jej działaniu.
+- Binance zawiesił większość usług w Polsce od 01.07.2026, a dostępność Deribit dla właściciela jest niepotwierdzona.
+  Dodatni wynik potwierdzi mechanizm, ale nie da strategii wykonalnej dla właściciela. Wersja na dostępnych giełdach
+  wymagałaby osobnej prerejestracji i własnych danych.
+
+Razem 3 próby, więc N w programie wzrośnie z 212 do 215; runda 13, jeśli przebiegnie później, policzy N z rejestru
+w chwili przebiegu (216). Jeśli R15A przejdzie wszystkie kryteria, będzie kandydatem, a holdout otworzę tylko za zgodą
+właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej kandydatem, a decyzję
+o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową prerejestracją, bez
+strojenia M, okna, wielkości nogi ani pasma rebalansu tej rundy.
