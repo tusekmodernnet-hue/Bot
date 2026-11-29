@@ -1,0 +1,117 @@
+{
+ "n_trials_program": 227,
+ "dsr_method": "null variance 1/T (as in rounds 5-6)",
+ "T_days": 1978,
+ "sr0_annual": 1.2056559266555296,
+ "oos_sharpe_for_dsr_0_95_annual_if_normal": 2.095911431643382,
+ "n_oos_days": 1247,
+ "families": {
+  "R17A": {
+   "oos": {
+    "start": "2022-01-01",
+    "end": "2025-05-31",
+    "days": 1247,
+    "sharpe": 5.450877232305497,
+    "sortino": 28.713229816159988,
+    "cagr": 0.21963585668325325,
+    "max_drawdown": -0.007539062439332556,
+    "calmar": 29.133046509520344,
+    "total_return": 0.9706073931655093
+   },
+   "oos_costs_x2": {
+    "start": "2022-01-01",
+    "end": "2025-05-31",
+    "days": 1247,
+    "sharpe": 2.196728014048252,
+    "sortino": 4.624888147716077,
+    "cagr": 0.06636637892254482,
+    "max_drawdown": -0.03521634149134589,
+    "calmar": 1.8845336032095719,
+    "total_return": 0.24549114830082241
+   },
+   "pbo": 0.0,
+   "dsr_program_null_variance": 1.0,
+   "regimes_oos": {
+    "bull": {
+     "days": 403,
+     "sharpe": 5.8451904548340705,
+     "total_return": 0.18556321511685692
+    },
+    "bear": {
+     "days": 208,
+     "sharpe": 3.5343569447266536,
+     "total_return": 0.09851697467569043
+    },
+    "range": {
+     "days": 636,
+     "sharpe": 6.258686439466301,
+     "total_return": 0.5131034440410267
+    },
+    "high_vol": {
+     "days": 83,
+     "sharpe": 6.035613453819487,
+     "total_return": 0.02059787045379191
+    }
+   },
+   "benchmarks_same_window": {
+    "BTCUSDT/buy_and_hold": {
+     "start": "2022-01-01",
+     "end": "2025-05-31",
+     "days": 1247,
+     "sharpe": 0.571577391939223,
+     "sortino": 0.8418997137568539,
+     "cagr": 0.17693809347662848,
+     "max_drawdown": -0.6812659366305567,
+     "calmar": 0.2597195661238236,
+     "total_return": 0.7447185566817172
+    },
+    "BTCUSDT/trend_sma200": {
+     "start": "2022-01-01",
+     "end": "2025-05-31",
+     "days": 1247,
+     "sharpe": 0.9145860702292894,
+     "sortino": 1.4563999109469283,
+     "cagr": 0.30951008164586624,
+     "max_drawdown": -0.325409618659281,
+     "calmar": 0.9511399291793452,
+     "total_return": 1.5124368489150952
+    },
+    "BTCUSDT+ETHUSDT/buy_and_hold": {
+     "start": "2022-01-01",
+     "end": "2025-05-31",
+     "days": 1247,
+     "sharpe": 0.311232459025787,
+     "sortino": 0.44940459030876795,
+     "cagr": 0.007877663840527571,
+     "max_drawdown": -0.6902472655681413,
+     "calmar": 0.011412814267425572,
+     "total_return": 0.027170668156070166
+    },
+    "BTCUSDT+ETHUSDT/trend_sma200": {
+     "start": "2022-01-01",
+     "end": "2025-05-31",
+     "days": 1247,
+     "sharpe": 0.7280025863369605,
+     "sortino": 1.1311347039540787,
+     "cagr": 0.21504481950494014,
+     "max_drawdown": -0.3022513552910251,
+     "calmar": 0.7114767750102644,
+     "total_return": 0.9453796649081758
+    }
+   },
+   "checks": {
+    "oos_sharpe_ge_1": true,
+    "dsr_ge_0_95": true,
+    "pbo_le_0_25": true,
+    "max_dd_within_25pct": true,
+    "positive_at_costs_x2": true,
+    "sharpe_ge_0_bull_bear_range": true,
+    "beats_benchmarks": true
+   },
+   "candidate": true
+  }
+ },
+ "candidates": [
+  "R17A"
+ ]
+}
