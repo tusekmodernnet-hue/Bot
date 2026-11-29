@@ -1,0 +1,415 @@
+{
+ "family": "R20A",
+ "variant": "r20a_binance_okx_funding_arb(m=0.001)",
+ "market": "Binance USDT-M perpetual vs OKX USDT swap of the same alt (BTC, ETH, stables excluded): short the higher funding, long the other while D - rf/365 > 0.1%/day on 3 days in a row, exit when its 3-day mean < 0.05%, 0.1 of equity per leg, max 10 pairs, 1d",
+ "data": "1a4c9429676e12c2",
+ "period": [
+  "2022-01-20",
+  "2025-05-30"
+ ],
+ "measure": "excess over T-bills on margin",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": 10.0
+ },
+ "rebalance": "band 20% of each target notional; entries and exits always trade",
+ "pairs": 257,
+ "pairs_ever_eligible": 231,
+ "eligible_pair_days": 95566,
+ "pairs_traded": [
+  "ACH-USDT-SWAP",
+  "AIXBT-USDT-SWAP",
+  "ALCH-USDT-SWAP",
+  "ALGO-USDT-SWAP",
+  "ALPHA-USDT-SWAP",
+  "ANIME-USDT-SWAP",
+  "API3-USDT-SWAP",
+  "APT-USDT-SWAP",
+  "ARC-USDT-SWAP",
+  "AUCTION-USDT-SWAP",
+  "AXS-USDT-SWAP",
+  "BABY-USDT-SWAP",
+  "BIGTIME-USDT-SWAP",
+  "BIO-USDT-SWAP",
+  "BONK-USDT-SWAP",
+  "CELO-USDT-SWAP",
+  "CETUS-USDT-SWAP",
+  "CHZ-USDT-SWAP",
+  "COMP-USDT-SWAP",
+  "CRV-USDT-SWAP",
+  "EGLD-USDT-SWAP",
+  "ETHW-USDT-SWAP",
+  "FARTCOIN-USDT-SWAP",
+  "FLM-USDT-SWAP",
+  "FLOKI-USDT-SWAP",
+  "GALA-USDT-SWAP",
+  "GAS-USDT-SWAP",
+  "GMT-USDT-SWAP",
+  "GOAT-USDT-SWAP",
+  "GRASS-USDT-SWAP",
+  "GRIFFAIN-USDT-SWAP",
+  "GRT-USDT-SWAP",
+  "IMX-USDT-SWAP",
+  "IOST-USDT-SWAP",
+  "IOTA-USDT-SWAP",
+  "IP-USDT-SWAP",
+  "JELLYJELLY-USDT-SWAP",
+  "KAITO-USDT-SWAP",
+  "KNC-USDT-SWAP",
+  "LAYER-USDT-SWAP",
+  "LPT-USDT-SWAP",
+  "LSK-USDT-SWAP",
+  "LUNC-USDT-SWAP",
+  "MAGIC-USDT-SWAP",
+  "MASK-USDT-SWAP",
+  "MEME-USDT-SWAP",
+  "MOVE-USDT-SWAP",
+  "NEIRO-USDT-SWAP",
+  "NEIROETH-USDT-SWAP",
+  "OM-USDT-SWAP",
+  "OMG-USDT-SWAP",
+  "ONDO-USDT-SWAP",
+  "ONT-USDT-SWAP",
+  "ORDI-USDT-SWAP",
+  "PEOPLE-USDT-SWAP",
+  "PEPE-USDT-SWAP",
+  "PIPPIN-USDT-SWAP",
+  "POPCAT-USDT-SWAP",
+  "QTUM-USDT-SWAP",
+  "REN-USDT-SWAP",
+  "RVN-USDT-SWAP",
+  "SWARMS-USDT-SWAP",
+  "THETA-USDT-SWAP",
+  "TON-USDT-SWAP",
+  "TRB-USDT-SWAP",
+  "UXLINK-USDT-SWAP",
+  "WAVES-USDT-SWAP",
+  "XMR-USDT-SWAP",
+  "XTZ-USDT-SWAP",
+  "ZEC-USDT-SWAP",
+  "ZEN-USDT-SWAP",
+  "ZETA-USDT-SWAP",
+  "ZRO-USDT-SWAP",
+  "ZRX-USDT-SWAP"
+ ],
+ "decisions": {
+  "entries": 119,
+  "entries_by_year": {
+   "short_binance": {
+    "2022": 34,
+    "2023": 6,
+    "2024": 11,
+    "2025": 14
+   },
+   "short_okx": {
+    "2022": 5,
+    "2023": 6,
+    "2024": 13,
+    "2025": 30
+   }
+  },
+  "pairs_ever_held": 74,
+  "exits": 118,
+  "switches": 0,
+  "exits_leg_without_bar": 0,
+  "mean_days_held": 5.228813559322034,
+  "median_days_held": 4.0,
+  "mean_pairs_held": 0.508557457212714,
+  "max_pairs_held": 10,
+  "days_at_capacity": 4
+ },
+ "unmatched_okx_settlements": 201,
+ "binance_without_funding": [],
+ "ctval": {
+  "format_switch": "2023-08-20",
+  "from_files": 300,
+  "inconsistent": [
+   "1INCH-USD-SWAP",
+   "ADA-USD-SWAP",
+   "ALGO-USD-SWAP",
+   "ATOM-USD-SWAP",
+   "AVAX-USD-SWAP",
+   "BCH-USD-SWAP",
+   "BSV-USD-SWAP",
+   "BTC-USD-SWAP",
+   "CRV-USD-SWAP",
+   "DASH-USD-SWAP",
+   "DOGE-USD-SWAP",
+   "DOT-USD-SWAP",
+   "EOS-USD-SWAP",
+   "ETC-USD-SWAP",
+   "ETH-USD-SWAP",
+   "FIL-USD-SWAP",
+   "GRT-USD-SWAP",
+   "KSM-USD-SWAP",
+   "LINK-USD-SWAP",
+   "LTC-USD-SWAP",
+   "MANA-USD-SWAP",
+   "NEO-USD-SWAP",
+   "OP-USD-SWAP",
+   "SAND-USD-SWAP",
+   "SOL-USD-SWAP",
+   "SUI-USD-SWAP",
+   "SUSHI-USD-SWAP",
+   "THETA-USD-SWAP",
+   "TON-USD-SWAP",
+   "TRX-USD-SWAP",
+   "UNI-USD-SWAP",
+   "XLM-USD-SWAP",
+   "XMR-USD-SWAP",
+   "XRP-USD-SWAP",
+   "YFI-USD-SWAP",
+   "ZEC-USD-SWAP"
+  ],
+  "max_day_deviation": 0.01083913242560941,
+  "quote_volume_abs_error_median": 7.802188960015499e-05,
+  "quote_volume_abs_error_p99": 0.0010561681648758804,
+  "imputation": {
+   "log10_venue_ratio": -0.6855912776200224,
+   "venue_ratio": 0.20625701221345286,
+   "checked_on_known": 107,
+   "accuracy_on_known": 0.9252336448598131,
+   "imputed": {
+    "ANC-USDT-SWAP": 1.0,
+    "LUNA-USDT-SWAP": 0.1,
+    "SC-USDT-SWAP": 100.0,
+    "SRM-USDT-SWAP": 1.0,
+    "XEM-USDT-SWAP": 10.0
+   },
+   "without_value": [
+    "ASTR-USDT-SWAP",
+    "BABYDOGE-USDT-SWAP",
+    "BTM-USDT-SWAP",
+    "BTT-USDT-SWAP",
+    "BTTOLD-USDT-SWAP",
+    "BZZ-USDT-SWAP",
+    "CONV-USDT-SWAP",
+    "CQT-USDT-SWAP",
+    "DOME-USDT-SWAP",
+    "EFI-USDT-SWAP",
+    "ELON-USDT-SWAP",
+    "GLMR-USDT-SWAP",
+    "KDA-USDT-SWAP",
+    "LAT-USDT-SWAP",
+    "LON-USDT-SWAP",
+    "MIR-USDT-SWAP",
+    "NYM-USDT-SWAP",
+    "RSS3-USDT-SWAP",
+    "SOS-USDT-SWAP",
+    "SWRV-USDT-SWAP",
+    "TESTD-USDT-SWAP",
+    "TONCOIN-USDT-SWAP",
+    "TORN-USDT-SWAP",
+    "UMEE-USDT-SWAP",
+    "WEMIX-USDT-SWAP",
+    "WNCG-USDT-SWAP",
+    "WNXM-USDT-SWAP"
+   ]
+  }
+ },
+ "download": {
+  "file_days": [
+   "2021-09-01",
+   "2025-05-31"
+  ],
+  "complete_utc_days": [
+   "2021-09-01",
+   "2025-05-30"
+  ],
+  "candle_files": 1369,
+  "funding_files": 1261,
+  "conflicting_minutes": {},
+  "daily_rows": 263946,
+  "instruments": 443,
+  "funding_rows": 767435,
+  "end": "2025-05-31 23:59:59.999999+00:00"
+ },
+ "excess": {
+  "start": "2022-01-20",
+  "end": "2025-05-30",
+  "days": 1227,
+  "sharpe": -1.4991490149719753,
+  "sortino": -2.32864011091631,
+  "cagr": -0.011555799311585901,
+  "max_drawdown": -0.044518783035089826,
+  "calmar": -0.2595713207721242,
+  "total_return": -0.03831918533611134
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-20",
+  "end": "2025-05-30",
+  "days": 1227,
+  "sharpe": -3.4566116600816033,
+  "sortino": -4.3132796058393685,
+  "cagr": -0.031809674589288184,
+  "max_drawdown": -0.10325074432799708,
+  "calmar": -0.30808179443470407,
+  "total_return": -0.10297405667527582
+ },
+ "by_year": {
+  "2022": -0.0014786199522385246,
+  "2023": -0.015213296963072387,
+  "2024": -0.0036683676714791558,
+  "2025": -0.018415958775845453
+ },
+ "sharpe_halves": [
+  -0.7128018373203757,
+  -2.066365395206015
+ ],
+ "regimes": {
+  "bull": {
+   "days": 402,
+   "sharpe": -1.0041560717435702,
+   "total_return": -0.011136561303613512
+  },
+  "bear": {
+   "days": 195,
+   "sharpe": -0.029953795688678893,
+   "total_return": -0.00017984608611520958
+  },
+  "range": {
+   "days": 630,
+   "sharpe": -3.3618773880003388,
+   "total_return": -0.02731382042671837
+  },
+  "high_vol": {
+   "days": 83,
+   "sharpe": -5.11442378263569,
+   "total_return": -0.0035518901891277155
+  }
+ },
+ "psr_vs_0": 0.023653071661442655,
+ "dsr_program_null_variance": 0.0001694755600251827,
+ "dsr_null_variance_1_over_window": 2.9719505307851136e-05,
+ "n_trials_program": 233,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2022-01-20",
+   "end": "2025-05-30",
+   "days": 1227,
+   "sharpe": 0.6326720991854339,
+   "sortino": 0.9341804430779949,
+   "cagr": 0.21651186889022833,
+   "max_drawdown": -0.6755593114080569,
+   "calmar": 0.32049276093753526,
+   "total_return": 0.9325505155392129
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2022-01-20",
+   "end": "2025-05-30",
+   "days": 1227,
+   "sharpe": 0.9176240420712223,
+   "sortino": 1.4611881887921478,
+   "cagr": 0.3131291794945026,
+   "max_drawdown": -0.325409618659281,
+   "calmar": 0.9622615975047849,
+   "total_return": 1.498662027829667
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2022-01-20",
+   "end": "2025-05-30",
+   "days": 1227,
+   "sharpe": 0.3820264713214615,
+   "sortino": 0.5531766833176941,
+   "cagr": 0.050993967665028395,
+   "max_drawdown": -0.6715254353368565,
+   "calmar": 0.07593750732531576,
+   "total_return": 0.1819857960025315
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2022-01-20",
+   "end": "2025-05-30",
+   "days": 1227,
+   "sharpe": 0.7647992530004086,
+   "sortino": 1.1909307485610798,
+   "cagr": 0.23195618109296356,
+   "max_drawdown": -0.3022513552910252,
+   "calmar": 0.7674280926536216,
+   "total_return": 1.0162714481972452
+  }
+ },
+ "venue_stress": {
+  "binance": {
+   "max": 0.2685907861118267,
+   "day": "2024-12-09",
+   "p99": 0.10143293659515577
+  },
+  "okx": {
+   "max": 0.36603773584905663,
+   "day": "2023-12-31",
+   "p99": 0.0770129371488166
+  }
+ },
+ "gross_split": {
+  "price_binance": {
+   "total": -0.4256867057982994,
+   "by_year": {
+    "2022": 0.03876604371451225,
+    "2023": -0.13160279892221233,
+    "2024": -0.09129547693549862,
+    "2025": -0.24155447365510074
+   }
+  },
+  "price_okx": {
+   "total": 0.4228964210493564,
+   "by_year": {
+    "2022": -0.04242091217208326,
+    "2023": 0.1288340870407932,
+    "2024": 0.09618887778698837,
+    "2025": 0.24029436839365803
+   }
+  },
+  "funding_binance": {
+   "total": 0.04558363700000001,
+   "by_year": {
+    "2022": -0.009478684999999999,
+    "2023": -0.006525612,
+    "2024": 0.017617536,
+    "2025": 0.043970398
+   }
+  },
+  "funding_okx": {
+   "total": 3.221863761058291e-05,
+   "by_year": {
+    "2022": 0.035660227048585263,
+    "2023": 0.006814292805530721,
+    "2024": -0.011921028198325141,
+    "2025": -0.03052127301818026
+   }
+  }
+ },
+ "engine_metrics": {
+  "sharpe": -1.2209860467552713,
+  "cagr": -0.008937459682688442,
+  "max_drawdown": -0.03957718712938252,
+  "n_trades": 238,
+  "win_rate": 0.49159663865546216,
+  "profit_factor": 0.9791175779848837,
+  "exposure": 0.23464912280701755,
+  "turnover_per_year": 12.864360756928402,
+  "costs_paid": 0.07222004580994297,
+  "funding_paid": -0.04295189994911612
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 1227,
+   "correlation": 0.006997970676150895
+  },
+  "R15A": {
+   "common_days": 1227,
+   "correlation": -0.05766390264329468
+  }
+ },
+ "checks": {
+  "entries_ge_30": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false,
+  "venue_stress_le_50pct": true
+ },
+ "candidate": false
+}

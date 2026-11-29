@@ -1,0 +1,42 @@
+{
+ "family": "R20A",
+ "candidate": false,
+ "checks": {
+  "entries_ge_30": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false,
+  "venue_stress_le_50pct": true
+ },
+ "excess": {
+  "start": "2022-01-20",
+  "end": "2025-05-30",
+  "days": 1227,
+  "sharpe": -1.4991490149719753,
+  "sortino": -2.32864011091631,
+  "cagr": -0.011555799311585901,
+  "max_drawdown": -0.044518783035089826,
+  "calmar": -0.2595713207721242,
+  "total_return": -0.03831918533611134
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-20",
+  "end": "2025-05-30",
+  "days": 1227,
+  "sharpe": -3.4566116600816033,
+  "sortino": -4.3132796058393685,
+  "cagr": -0.031809674589288184,
+  "max_drawdown": -0.10325074432799708,
+  "calmar": -0.30808179443470407,
+  "total_return": -0.10297405667527582
+ },
+ "psr_vs_0": 0.023653071661442655,
+ "dsr_program_null_variance": 0.0001694755600251827,
+ "n_trials_program": 233,
+ "entries": 119,
+ "candidates": []
+}
