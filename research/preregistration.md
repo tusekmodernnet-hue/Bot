@@ -1404,3 +1404,120 @@ w chwili przebiegu (232). Jeśli R18A przejdzie wszystkie kryteria, będzie kand
 tylko za zgodą właściciela. Jeśli da Sharpe OOS ≥ 1 i obsunięcie do 25%, ale nie przejdzie DSR, nie nazwę jej
 kandydatem, a decyzję o potwierdzeniu przedstawię właścicielowi. W przeciwnym razie przejdę do kolejnej rundy z nową
 prerejestracją, bez strojenia e, czasu wyjścia, stopu, progu obrotu, poślizgu ani wielkości pozycji tej rundy.
+
+## Runda 19 — replikacja R9A na OKX: ta sama reguła na nowych kontraktach USDT drugiej giełdy (prerejestracja 2026-11-29, przed jakimkolwiek przebiegiem reguły na danych OKX)
+
+R9A pozostaje jedynym tropem programu (Sharpe OOS 1,30, obsunięcie −24,5%, bez przejścia DSR i PBO). Runda 13
+(replikacja na Hyperliquid) nadal czeka, bo proxy środowiska blokuje api.hyperliquid.xyz. OKX publikuje za to
+archiwum dzienne wszystkich kontraktów swap, także wycofanych, osiągalne z tego środowiska. To runda potwierdzająca,
+nie szukanie kandydata: jedna próba, reguła R9A przeniesiona bez strojenia, z dwiema zmianami wymuszonymi przez rynek
+(próg obrotu i koszty), ustalonymi z faktów o danych, bez żadnych zwrotów.
+
+Co zrobiłem przed tym zapisem: pobrałem archiwum (niżej) i policzyłem wyłącznie liczności, pokrycie, nazwy i wartości
+kontraktów, wolumeny (stosunek wolumenu OKX do Binance, wolumen dnia D0 + 1 zdarzeń, już po ustaleniu progu), zgodność
+dnia D0 z datą notowania z API OKX, liczbę członków koszyka oraz poziom ceny w dniu debiutu (do sprawdzenia wartości
+kontraktu). Nie liczyłem żadnej zmiany ceny po zdarzeniach ani wyniku żadnej reguły na danych OKX.
+
+### Dane i ich kontrola
+- Źródło: pliki dzienne OKX z www.okx.com/cdn/okex/traderecords (świece 1m `allswap-candlesticks` i rozliczenia
+  `allswap-fundingrates`). API historii (api/v5/public/market-data-history) wskazuje adresy static.okx.com, które proxy
+  blokuje, a te same ścieżki pod www.okx.com/cdn działają. OKX nie publikuje sum kontrolnych, więc SHA-256 każdego pliku
+  zapisuję w manifeście. Klient: `cqs.data.okx`.
+- Plik z datą D obejmuje doby UTC+8, czyli [D − 8 h, D + 16 h) UTC, więc dzień UTC składam z dwóch plików. Ostatni plik
+  bez godzin holdoutu to 31.05.2025, a plik z 01.06.2025 zawiera już holdout i nie został pobrany. Pełne dni UTC:
+  01.09.2021–30.05.2025. Pobrane: 1369 plików świec (żadnego braku) i 1261 plików fundingu; brakuje 108 plików fundingu
+  z okresu 01.10.2021–16.01.2022, więc zdarzenia zaczynają się 17.01.2022.
+- Nazwy: pliki do 20.08.2023 włącznie mają inny format niż późniejsze. Podają wolumen tylko w kontraktach, a swapy
+  później wycofane oznaczają przyrostkiem „#OLD#<ms>” (stara LUNA: „-OLD”). Pliki od 21.08.2023 podają też wolumen
+  w walucie bazowej i kwotowanej, a nazwy bez przyrostka. Kontrakt to więc okres notowań rodziny (nazwa bez
+  przyrostka): 41 swapów zmienia nazwę na granicy formatu i łączę je w jeden kontrakt. Przerwa dłuższa niż 7 dni bez
+  świec zaczyna nowy okres notowań, który nigdy nie jest zdarzeniem. Są trzy takie przypadki: ENJ (ponowne notowanie),
+  LUNA (nowa LUNA po starej) i ZK (kontrakt przedrynkowy, potem zwykły swap).
+- Obrót w USDT = ctVal × Σ wolumen × (O + H + L + C) / 4 świec 1m, jednym wzorem dla całego okresu. Wartość kontraktu
+  ctVal biorę z ilorazu wolumenu w walucie bazowej przez wolumen w kontraktach po zmianie formatu. Mam ją dla 300
+  kontraktów USDT, każda jest potęgą dziesięciu, a największe dzienne odchylenie wynosi 1,1%. Wzór różni się od obrotu
+  podanego w plikach o 0,008% (mediana) i o 0,11% (99. percentyl).
+- Kontrakty zakończone przed zmianą formatu nie mają ctVal w plikach, a API OKX podaje tylko kontrakty notowane dziś.
+  Ich ctVal szacuję jako potęgę dziesięciu najbliższą ilorazowi ρ / mediana(wolumen kontraktowy × cena / obrót tokena
+  na Binance). Tu ρ = 0,206 to mediana stosunku obrotu OKX do Binance przed zmianą formatu, wyznaczona dla kontraktów ze
+  znanym ctVal. Na 107 takich kontraktach oszacowanie trafia w 92,5%. Szacuję tak 5 kontraktów: starą LUNA (0,1), ANC
+  (1), SRM (1), SC (100) i XEM (10). Żaden z nich nie jest zdarzeniem, ale stara LUNA wchodzi do koszyka. Pozostałe 27
+  kontraktów bez ctVal nie ma odpowiednika w danych Binance. Ich obrót jest nieznany, więc nie wchodzą do koszyka i nie
+  są handlowane.
+- Funding: rozliczenie rodziny przypisuję kontraktowi notowanemu w tej chwili. Znaczniki czasu wypadają 0–8 s po
+  pełnej godzinie, więc zaokrąglam je do godziny i dodaję sekundę, jak w rundzie 13. Dodatnia stawka oznacza, że long
+  płaci shortowi. 201 rozliczeń bez notowanego kontraktu pomijam. Wszystkie 160 kontraktów zdarzeń ma funding.
+- Zgodność dat: dla 104 ze 108 rodzin notowanych dziś i debiutujących w oknie D0 jest dniem listTime z API. Różnice to
+  FET, OL i PIPPIN (kontrakt założony na nowo po oknie, dane ciągłe) oraz ZK (okres przedrynkowy).
+
+### Wspólne zasady rundy 19
+- Decyzja na zamknięciu dnia UTC i wykonanie na otwarciu następnego dnia. Silnik jak w rundach 7–13: pasmo rebalansu 20%
+  wagi docelowej, wejścia i wyjścia zawsze się wykonują, a brak świecy wymusza wyjście z poślizgiem 2%.
+- Koszty: taker 0,05% za stronę (podstawowy próg OKX dla swapów USDT) i poślizg 20 pb na każdym kontrakcie, czyli dwa
+  razy więcej niż dla altcoinów na Binance, jak w rundzie 13. Do tego rzeczywisty funding OKX i test z kosztami ×2.
+  Runner odmawia przebiegu, gdy któryś handlowany kontrakt nie ma fundingu.
+- Miara jak w rundach 7–13: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał.
+
+### R19A — reguła R9A na nowych kontraktach USDT OKX
+- Zdarzenie: pierwszy dzień UTC D0 z transakcją w pierwszym okresie notowań rodziny swapów USDT, gdy
+  17.01.2022 ≤ D0 ≤ 28.05.2025. Decyzja zapada na zamknięciu D0 + 1, a wejście na otwarciu D0 + 2, jeszcze w danych.
+- Wyłączenia: rodzina ze świecą w pierwszym pełnym dniu plików (mogła być notowana wcześniej), BTC, stablecoiny oraz
+  stare tokeny. Stary token to taki, dla którego swap OKX z depozytem USD lub USDC albo kontrakt USDⓈ-M USDT na Binance
+  był notowany wcześniej niż 30 dni przed D0, albo którego kontrakt Binance jest nową nazwą starego tokena (RENAMES).
+  Mapowanie nazw: token + USDT, a także z przedrostkiem 1000, 1000000 lub 1M; liczy się najwcześniejsze dopasowanie.
+  Liczby: 331 rodzin. Wyłączam 105 notowanych od pierwszego dnia (w tym BTC), 16 sprzed okna, 2 po oknie, 2 stablecoiny,
+  1 z wcześniejszym swapem USD, 4 nowe nazwy starych tokenów i 37 starych tokenów. Zostaje 160 zdarzeń: 18 w 2022 r.,
+  34 w 2023 r., 69 w 2024 r. i 39 w 2025 r. Nazwy bez dokładnego odpowiednika, dla których Binance ma kontrakt
+  o podobnej nazwie, wypisuję w raporcie, ale reguły nie zmieniam.
+- Wejście: na zamknięciu D0 + 1, gdy obrót dnia D0 + 1 wynosi co najmniej 6 mln USDT, z wykonaniem na otwarciu D0 + 2.
+  To próg R9A (20 mln USDT) pomnożony przez 0,318 i zaokrąglony do miliona. 0,318 to mediana stosunku dziennego obrotu
+  OKX do obrotu tego samego tokena na Binance w latach 2022–2025 dla 234 kontraktów ze znanym ctVal i odpowiednikiem na
+  Binance (rozstęp międzykwartylowy 0,23–0,44). Liczbę zdarzeń z progiem policzyłem dopiero po jego ustaleniu: obrót
+  znam dla 152 zdarzeń, jego mediana to 83 mln USDT, a próg przechodzi 128 (8 w 2022 r., 22 w 2023 r., 59 w 2024 r.
+  i 39 w 2025 r.). Jednego dnia zapadają najwyżej 3 decyzje.
+- Rozmiar, limity i wyjście jak w wariancie R9A z testu końcowego. Short ma −0,05 kapitału, najwyżej 20 naraz.
+  Pierwszeństwo ma większy obrót, a zdarzenie bez wolnego miejsca przepada. Pozycja trwa 30 dni. Stop działa przy
+  zamknięciu dnia co najmniej 2 × cena wejścia (k = 1,0), z zamknięciem na następnym otwarciu, bez ponownego shortu
+  tego kontraktu.
+- Zabezpieczenie: koszyk równoważony o tym samym nominale co shorty, z 20 największych kontraktów USDT OKX według
+  średniego obrotu z 30 dni (co najmniej 6 mln USDT, co najmniej 90 dni notowań). BTC i stablecoiny usuwam po
+  rankingu, jak w koszyku rundy 8 użytym przez R9A. Członek koszyka shortowany danego dnia z niego wypada, a bez
+  członków koszyka nie ma shortów. Od 17.01.2022 koszyk ma medianowo 19 członków, najmniej 18.
+- **1 wariant**, bez walk-forward: reguła została ustalona w rundzie 9 na danych Binance, więc cały okres OKX jest dla
+  niej poza próbą. Kod: `cqs.data.okx`, `cqs.strategies.okx_listings`, `cqs.research.run_round19`, testy
+  `tests/test_round19.py`.
+
+### Ocena rundy 19
+- Najpierw podaję liczby kontraktów, zdarzeń, wyłączeń, przejść filtra obrotu i braków danych.
+- Potem podaję:
+  - Sharpe zwrotu ponad bony od pierwszego dnia z pozycją, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne oraz reżimy z dziennego zamknięcia BTC-USDT-SWAP (definicje jak w poprzednich rundach);
+  - PSR względem zera oraz DSR z wariancją 1/T i N = wszystkie próby programu (dla porządku);
+  - korelację dziennych zwrotów z R9A (research/results/R9A_oos.csv) we wspólnym okresie;
+  - liczbę stopów;
+  - podział transakcji na zdarzenia, przy których kontrakt Binance był już notowany w chwili decyzji, i pozostałe
+    (diagnostyka tego samego przebiegu).
+- Przebieg kontrolny (diagnostyka, nie próba): ten sam przebieg, w którym 27 kontraktów bez ctVal dostaje górne
+  oszacowanie. Jest to największa potęga dziesięciu, przy której wartość kontraktu w dniu debiutu nie przekracza
+  największej takiej wartości wśród kontraktów ze znanym ctVal (10^1,216 ≈ 16 USD). Wtedy 8 zdarzeń bez ctVal może
+  wejść w grę, próg przechodzi 131 zdarzeń, a SWRV (48 dni) i TORN (78 dni) wchodzą do koszyka w 2022 r.
+- Reguła rozstrzygnięcia, w tej kolejności:
+  1. Brak plików w oknie zdarzeń albo więcej niż 10% zdarzeń bez ctVal (teraz 8 ze 160, czyli 5%) oznacza ryzyko
+     danych. Zdarzenia bez ctVal to swapy wycofane od 2 tygodni do 12 miesięcy po debiucie. Ich pominięcie
+     prawdopodobnie działa przeciw shortom.
+  2. Mniej niż 30 shortów to wynik za mały na wniosek.
+  3. Sharpe ponad bony ≤ 0 oznacza brak replikacji.
+  4. Sharpe > 0 z PSR(0) ≥ 0,90 i dodatnim Sharpe przy kosztach ×2 oznacza replikację.
+  5. Pozostałe przypadki są nierozstrzygnięte.
+
+  Jeśli przebieg kontrolny daje inny werdykt, ostateczny werdykt to ryzyko danych.
+- Zdarzenia OKX w dużej części dotyczą tych samych tokenów co zdarzenia R9A na Binance, w tych samych dniach. Replikacja
+  sprawdza więc przede wszystkim inną giełdę (ceny, koszty i funding OKX), a nie całkiem inne tokeny. Podział transakcji
+  pokaże część bez kontraktu Binance w chwili decyzji.
+- R19A nie jest kandydatem, niezależnie od wyniku. Replikacja wzmocni argument za testem końcowym R9A i za handlem
+  papierowym tej reguły na OKX, a jej brak osłabi trop R9A. W obu przypadkach decyzję o R9A podejmuje właściciel.
+  Wspólna strategia Binance + OKX wymagałaby osobnej prerejestracji. Czy i na jakich warunkach OKX oferuje swapy
+  klientom z Polski, sprawdzę przed jakimkolwiek handlem papierowym na tej giełdzie.
+
+Razem 1 próba, więc N w programie wzrośnie z 231 do 232. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(233).
