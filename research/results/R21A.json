@@ -1,0 +1,342 @@
+{
+ "family": "R21A",
+ "variant": "r21a_pre_unlock_shorts(hold=14, min_size=0.01)",
+ "market": "insider (team, advisors, investors) cliff/step unlocks >= 1% of estimated circulating supply, DefiLlama adapters: short the Binance USDT perp from the open of E-14 to the open of E, 30 bars and 20M USDT, -0.05 each, max 20, top20 alt basket hedge, close stop at 2x the entry open, 1d",
+ "data": "f11ffac1bbc80c73+unlocks:f8fce0c83fbb5913",
+ "period": [
+  "2022-01-01",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin",
+ "source": {
+  "repository": "https://github.com/Omni-Chain-Protocols/emissions-adapters",
+  "mirror_of": "DefiLlama/emissions-adapters",
+  "branch": "master",
+  "commit": "dab77cb4af43dd51a3dbbda393fd8e8e2a072f84",
+  "commit_date": "2026-04-01T08:02:08-04:00"
+ },
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": 10.0
+ },
+ "rebalance": "band 20% of each target notional; entries and exits always trade",
+ "facts": {
+  "events": 951,
+  "tokens": 56,
+  "without_supply": 54,
+  "size_ge_min": 379,
+  "eligible": 262,
+  "eligible_tokens": 29,
+  "eligible_by_year": {
+   "2022": 35,
+   "2023": 61,
+   "2024": 118,
+   "2025": 48
+  },
+  "eligible_by_token": {
+   "ENSUSDT": 32,
+   "APEUSDT": 27,
+   "GMTUSDT": 26,
+   "OPUSDT": 25,
+   "APTUSDT": 19,
+   "CELOUSDT": 18,
+   "IMXUSDT": 17,
+   "ARBUSDT": 15,
+   "STRKUSDT": 14,
+   "SUIUSDT": 13,
+   "AVAXUSDT": 12,
+   "CYBERUSDT": 9,
+   "AXLUSDT": 6,
+   "ICPUSDT": 5,
+   "INJUSDT": 4,
+   "CETUSUSDT": 3,
+   "VANAUSDT": 3,
+   "MATICUSDT": 2,
+   "REZUSDT": 2,
+   "BNBUSDT": 1,
+   "BLURUSDT": 1,
+   "MANTAUSDT": 1,
+   "MEMEUSDT": 1,
+   "PYTHUSDT": 1,
+   "TIAUSDT": 1,
+   "JTOUSDT": 1,
+   "ONDOUSDT": 1,
+   "SAGAUSDT": 1,
+   "TRUMPUSDT": 1
+  },
+  "eligible_size_quantiles": {
+   "0.1": 0.012157736607122934,
+   "0.5": 0.02484084247211417,
+   "0.9": 0.05990372423509498
+  },
+  "concurrent_windows_mean": 2.9414595028067363,
+  "concurrent_windows_max": 8,
+  "unmapped_supply": [],
+  "missing_funding": []
+ },
+ "decisions": {
+  "entries": 262,
+  "merged": 0,
+  "skipped_capacity": 0,
+  "ended_no_bar": 0,
+  "dropped_after_stop": 0,
+  "stops": 1,
+  "tokens_traded": 29,
+  "mean_shorts": 2.9366479550922215,
+  "max_shorts": 8,
+  "days_with_shorts": 0.9238171611868484
+ },
+ "stops": [
+  {
+   "contract": "ENSUSDT",
+   "decided": "2024-11-23",
+   "stopped": "2024-12-01",
+   "entry_open": 20.645,
+   "stop_close": 41.318,
+   "days_in_position": 8
+  }
+ ],
+ "excess": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 0.8986926546251163,
+  "sortino": 1.3398863672541588,
+  "cagr": 0.07668319555551406,
+  "max_drawdown": -0.100885647539395,
+  "calmar": 0.7601001473036084,
+  "total_return": 0.28714196887328547
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 0.6080954573849459,
+  "sortino": 0.8965761168254572,
+  "cagr": 0.05001009757568342,
+  "max_drawdown": -0.10911656606764597,
+  "calmar": 0.4583181030887652,
+  "total_return": 0.18142512535868582
+ },
+ "by_year": {
+  "2022": -0.041145412832886974,
+  "2023": 0.02875253182331483,
+  "2024": 0.13279018390003783,
+  "2025": 0.15189609748218968
+ },
+ "sharpe_halves": [
+  -0.1812688013147381,
+  1.469354391930558
+ ],
+ "regimes": {
+  "bull": {
+   "days": 403,
+   "sharpe": 1.2862977642904956,
+   "total_return": 0.15001958721946296
+  },
+  "bear": {
+   "days": 208,
+   "sharpe": -0.5026086949681903,
+   "total_return": -0.012113561351692725
+  },
+  "range": {
+   "days": 636,
+   "sharpe": 0.874432674424191,
+   "total_return": 0.13295899100754882
+  },
+  "high_vol": {
+   "days": 83,
+   "sharpe": -1.3386325060414326,
+   "total_return": -0.014605699624355206
+  }
+ },
+ "psr_vs_0": 0.9559065271880024,
+ "dsr_program_null_variance": 0.2774732073325499,
+ "dsr_null_variance_1_over_window": 0.11783084335057742,
+ "n_trials_program": 234,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.571577391939223,
+   "sortino": 0.8418997137568539,
+   "cagr": 0.17693809347662848,
+   "max_drawdown": -0.6812659366305567,
+   "calmar": 0.2597195661238236,
+   "total_return": 0.7447185566817172
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.9145860702292894,
+   "sortino": 1.4563999109469283,
+   "cagr": 0.30951008164586624,
+   "max_drawdown": -0.325409618659281,
+   "calmar": 0.9511399291793452,
+   "total_return": 1.5124368489150952
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.311232459025787,
+   "sortino": 0.44940459030876795,
+   "cagr": 0.007877663840527571,
+   "max_drawdown": -0.6902472655681413,
+   "calmar": 0.011412814267425572,
+   "total_return": 0.027170668156070166
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.7280025863369605,
+   "sortino": 1.1311347039540787,
+   "cagr": 0.21504481950494014,
+   "max_drawdown": -0.3022513552910251,
+   "calmar": 0.7114767750102644,
+   "total_return": 0.9453796649081758
+  }
+ },
+ "gross_split": {
+  "short": {
+   "price_total": 0.3058492798154828,
+   "price_by_year": {
+    "2022": -0.02644588127275996,
+    "2023": -0.05982824231895305,
+    "2024": 0.16230861073523348,
+    "2025": 0.22981479267196234
+   },
+   "funding_received": 0.021373798500000003
+  },
+  "basket": {
+   "price_total": -0.05463865808603729,
+   "price_by_year": {
+    "2022": -0.011780179062558387,
+    "2023": 0.08945989997545668,
+    "2024": 0.00238935260878396,
+    "2025": -0.1347077316077195
+   },
+   "funding_received": 0.013196972394833589
+  }
+ },
+ "event_abnormal_returns": {
+  "all": {
+   "n": 262,
+   "mean": -0.021142376296728382,
+   "median": -0.04347123921800718,
+   "t": -2.4238750686887194,
+   "share_negative": 0.6755725190839694
+  },
+  "shorted": {
+   "n": 262,
+   "mean": -0.021142376296728382,
+   "median": -0.04347123921800718,
+   "t": -2.4238750686887194,
+   "share_negative": 0.6755725190839694
+  },
+  "by_year": {
+   "2022": {
+    "n": 35,
+    "mean": 0.00895240355344436,
+    "median": -0.017226750966721008,
+    "t": 0.38569135938109556,
+    "share_negative": 0.5428571428571428
+   },
+   "2023": {
+    "n": 61,
+    "mean": -0.011519720446332853,
+    "median": -0.03829523792984124,
+    "t": -0.6204437601931154,
+    "share_negative": 0.6885245901639344
+   },
+   "2024": {
+    "n": 118,
+    "mean": -0.02876330577411151,
+    "median": -0.04866285842936964,
+    "t": -2.083262914682773,
+    "share_negative": 0.7033898305084746
+   },
+   "2025": {
+    "n": 48,
+    "mean": -0.036580493448790156,
+    "median": -0.05287495003857282,
+    "t": -2.2202630817208897,
+    "share_negative": 0.6875
+   }
+  },
+  "by_size": {
+   "0.01-0.05": {
+    "n": 227,
+    "mean": -0.012136534701531681,
+    "median": -0.04156503310543447,
+    "t": -1.27787165255414,
+    "share_negative": 0.6431718061674009
+   },
+   "0.05-0.10": {
+    "n": 21,
+    "mean": -0.0373347375337845,
+    "median": -0.04037112052077735,
+    "t": -1.5199226577301141,
+    "share_negative": 0.8095238095238095
+   },
+   "0.10-inf": {
+    "n": 14,
+    "mean": -0.14287712316326212,
+    "median": -0.1350160679436621,
+    "t": -6.411927876224823,
+    "share_negative": 1.0
+   }
+  },
+  "first_event_of_token": {
+   "n": 29,
+   "mean": -0.08906042427558297,
+   "median": -0.0729916507727867,
+   "t": -5.301105780590938,
+   "share_negative": 0.8275862068965517
+  },
+  "later_events": {
+   "n": 233,
+   "mean": -0.012689057020390257,
+   "median": -0.04102271070915431,
+   "t": -1.343348188908058,
+   "share_negative": 0.6566523605150214
+  }
+ },
+ "engine_metrics": {
+  "sharpe": 0.7725136958832769,
+  "cagr": 0.052013735536743155,
+  "max_drawdown": -0.09989579506252833,
+  "n_trades": 1009,
+  "win_rate": 0.4707631318136769,
+  "profit_factor": 1.2048923248500285,
+  "exposure": 0.5824064711830131,
+  "turnover_per_year": 10.891279877084637,
+  "costs_paid": 0.09154971818131305,
+  "funding_paid": -0.03765662637015433
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 1247,
+   "correlation": 0.22213133495353188
+  },
+  "R14A": {
+   "common_days": 1247,
+   "correlation": 0.3785531516835339
+  }
+ },
+ "checks": {
+  "entries_ge_30": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "candidate": false,
+ "report_note": "written by write-results after the logged run failed to serialise its stop dates"
+}
