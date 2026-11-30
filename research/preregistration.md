@@ -3199,3 +3199,161 @@ wartość wariancji. Nie liczyłem wielkości wariancji, jej rozkładu, żadnego
 
 Razem 1 próba, więc N w programie wzrośnie z 243 do 244. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (245).
+
+## Runda 32 — trend z kanałem Donchiana (Zarattini, Pagani i Barbon 2025): codziennie tylko long, średnia dziewięciu modeli wybicia z kanału na 20 najpłynniejszych perpach, wagi odwrotne do zmienności, lata 2021–2025 (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 29–31 sprawdziły czynniki przekrojowe (NET, VAL, wariancję śróddzienną); żaden nie dał dodatniego wyniku po
+kosztach. Właściciel dopuścił swing trading. Program testował już trend w czasie: H1 (znak zwrotu z L dni; Sharpe poza
+próbą 0,34 na BTC i ETH, −0,61 na całym universe), R3D (BOS na 4h, trend bez przewagi nad SMA200) i R23A (CTREND,
+przekrój, wynik ujemny). Nie testował konstrukcji typowej dla funduszy trendowych: wybicia z kanału Donchiana
+z kroczącym stopem, zespołu wielu horyzontów naraz i wag odwrotnych do zmienności na płynnym universe, które zmienia
+się co miesiąc.
+
+Przegląd przed wyborem (prace z lat 2025–2026 i GitHub):
+- AdaptiveTrend (arXiv 2602.11708, „Systematic Trend-Following with Adaptive Portfolio Construction”, 2026):
+  odrzucona. Reguła jest niedookreślona, parametry dobierano na okresie nazwanym testowym, a universe pomija
+  kontrakty wycofane.
+- Ponowna analiza CTREND (Pang i Wang, arXiv 2611.01951, opisana w rundzie 23): po poprawkach Sharpe spada z 2,08
+  do 0,01. To niezależne potwierdzenie ujemnego wyniku R23A, a nie nowa reguła do testu.
+- Zarattini, Pagani i Barbon: wybrana. Reguła jest w pełni opisana, ma jeden zestaw parametrów i jest prosta do
+  wykonania na perpach.
+
+Źródło: Carlo Zarattini, Alberto Pagani, Andrea Barbon, „Catching Crypto Trends: A Tactical Approach for Bitcoin and
+Altcoins”, Swiss Finance Institute Research Paper 25-80 (wersja z 9.04.2025). Tekst odczytałem automatycznie: około
+60% dosłownie (do rysunku 5), resztę w streszczeniu maszynowym. Według pracy:
+- dane: dzienne OHLCV z CoinMarketCap (agregat giełd), 21 616 kryptowalut, bez stablecoinów, tokenów opakowanych
+  i NFT; próba od 1.01.2015 do 19.03.2025, bez podziału na próbę i test;
+- universe (sekcja 7.1), co miesiąc: notowanie od co najmniej 365 dni kalendarzowych i mediana dziennego obrotu
+  z 30 dni co najmniej 2 mln USD; ranking według tej mediany, B = 20 największych. Wyjście, gdy mediana obrotu
+  spadnie poniżej 1 mln USD albo gdy „mediana dziennej zmiany ceny” z tego okresu jest mniejsza niż 0,5%;
+- modele: kanał Donchiana z zamknięć (góra, dół, środek) dla n ∈ {5, 10, 20, 30, 60, 90, 150, 250, 360} dni.
+  Wejście long, gdy zamknięcie dotyka górnej granicy. Stop: TS(t+1) = max(TS(t), środek(t)), na start środek kanału
+  z dnia wejścia. Wyjście na zamknięciu poniżej stopu. Bez ATR i mnożników;
+- zespół: średnia wag dziewięciu modeli z wagą równą; w tekście głównym tylko long;
+- wielkość pozycji: min(25% / σ, 200%) dla modelu w pozycji, σ to roczna zmienność z 90 dni (sekcja 4.2; sekcja
+  4.3 i podpis rysunku 1 mówią o 3 miesiącach). Kapitał równy dla B aktywów, rebalans miesięczny, próg 20% tylko dla
+  zmian wynikających ze zmienności;
+- koszty 10 pb na transakcję od sekcji 5.1;
+- wynik (tabela 4: top 20, 10 pb, próg 20%, tylko long): CAGR 18%, zmienność 9%, Sharpe 1,57, Sortino 1,97,
+  maksymalne obsunięcie −11%, beta 0,08, alfa 10,8% rocznie. Sam BTC (tabela 3, 10 pb): CAGR 30%, Sharpe 1,56,
+  obsunięcie −19%. Wyników rocznych ani okresu 2022–2025 osobno w odczytanym tekście nie ma;
+- pozycje są przesunięte o dzień (zwrot t liczony z wagi t−1). Streszczenie deklaruje brak błędu przeżywalności,
+  ale sposobu traktowania wycofanych tokenów praca nie opisuje.
+
+Hipoteza rundy 32: zespół dziewięciu modeli wybicia z kanału Donchiana z kroczącym stopem, z wagami odwrotnymi do
+zmienności, na 20 najpłynniejszych perpach USDT Binance, zarabia ponad bony po kosztach i fundingu przy małym
+obsunięciu, tak jak w pracy na danych spot.
+
+Co zrobiłem przed tym zapisem: napisałem kod i testy, a potem policzyłem fakty o danych: brakujące dni świec, liczbę
+kontraktów spełniających filtry na końcach miesięcy i skład universe. Nie liczyłem stanów modeli, zespołu, wag,
+zmienności portfela ani żadnego zwrotu po decyzji. Żeby wyjaśnić, dlaczego BTC nie jest członkiem w trzech
+miesiącach, policzyłem medianę |zmiany dziennej| BTC na końcach miesięcy (to wejście filtra universe, nie wynik).
+- Kandydaci: 473 perpy USDT od 1.01.2020 z wycofanymi, bez indeksów, stablecoinów i znanych zmian nazwy; wszystkie
+  mają świece dzienne i każdy członek ma funding.
+- W zapisanych plikach dziennych brakuje 323 dni w 52 kontraktach: 26–28.02.2022 w 48 kontraktach i 1–2.04.2022
+  w 49, TLMUSDT 29 dni w 03.2023, BNXUSDT 26 dni (17.04, 9.06 i 10–12.08.2022 oraz 1–21.02.2023) i ICPUSDT 26 dni
+  w 09.2022. Pliki 15-minutowe mają 318 z nich w komplecie (96 świec). Takie dni odbudowuję w pamięci: otwarcie pierwszej świecy, maksimum, minimum,
+  zamknięcie ostatniej, sumy obrotu. Plików nie zmieniam. 5 dni ICPUSDT (22–26.09.2022) zostaje bez świecy; ICPUSDT
+  nie jest członkiem w żadnym miesiącu okna. Po odbudowie żaden członek nie ma luki.
+- Kontrakty spełniające filtry na końcu miesiąca: 31.12.2020 3, 31.01.2021 11, 28.02.2021 24 (pierwszy koniec
+  miesiąca z co najmniej 20), 30.06.2021 30, 31.12.2021 76, 31.12.2022 118, 31.12.2023 137, 31.12.2024 201,
+  31.05.2025 226. Wcześniej warunek 365 świec od początku archiwum (1.01.2020) wyklucza wszystkie kontrakty.
+- 52 końce miesięcy decyzji od 28.02.2021 do 31.05.2025; skład z 31.05.2025 dotyczy już czerwca, więc nie wpływa na
+  wynik. Każdy koniec miesiąca ma 20 członków; razem 107 różnych kontraktów. Najdłużej w universe (miesięcy z 52):
+  ETH, ADA, BNB i XRP 52, BTC 49, LINK i DOGE 47, SOL 45, AVAX 41, LTC 40.
+- BTC wypada w decyzjach z 31.07, 31.08 i 30.09.2023, bo mediana jego |zmiany dziennej| z 30 dni wynosi 0,41–0,43%,
+  poniżej progu pracy 0,5%. Stosuję filtr tak, jak go zapisano, i nie robię wyjątku dla BTC.
+
+### Dane rundy 32
+- Binance USDⓈ-M z archiwum, z kontraktami wycofanymi: świece dzienne i funding od 1.01.2020 do 31.05.2025, świece
+  15-minutowe tylko do odbudowy brakujących dni (do 31.05.2025). Holdout pozostaje zamknięty. Innych danych runda nie
+  używa.
+- Decyzja na dziennym zamknięciu (00:00 UTC) używa świec zamkniętych najpóźniej w tej chwili; wykonanie na otwarciu
+  kolejnego dnia.
+
+### R32A — reguła
+- Universe: na zamknięciu ostatniego dnia każdego miesiąca kwalifikują się perpy USDT (z wycofanymi, bez indeksów,
+  stablecoinów i zmian nazwy), które tego dnia mają świecę i niezerowy wolumen, mają co najmniej 365 świec dziennych
+  od 1.01.2020, medianę dziennego obrotu z 30 dni (co najmniej 25 dni z danymi) co najmniej 2 mln USDT i medianę
+  bezwzględnej dziennej zmiany zamknięcia z 30 dni (co najmniej 25 zmian) co najmniej 0,5%. 20 kontraktów o
+  najwyższej medianie obrotu tworzy universe od decyzji z tego zamknięcia do decyzji z ostatniego dnia następnego
+  miesiąca. BTC i ETH są w universe, gdy spełniają te same warunki.
+- Modele: dla każdego kontraktu i n ∈ {5, 10, 20, 30, 60, 90, 150, 250, 360} kanał z ostatnich n zamknięć dziennych
+  (z dzisiejszym): góra = maksimum, dół = minimum, środek = (góra + dół) / 2. Model wchodzi, gdy zamknięcie jest
+  równe górze (najwyższe zamknięcie z n dni). Stop od wejścia to środek kanału z dnia wejścia, potem
+  stop(t+1) = max(stop(t), środek(t)). Wyjście, gdy zamknięcie spadnie poniżej stopu; ponowne wejście przy kolejnym
+  nowym maksimum z n dni. Model ma wartość 1 w pozycji i 0 poza nią. Stany liczę na całej historii kontraktu od
+  1.01.2020, także poza członkostwem, więc nowy członek może przejąć trwający trend.
+- Zespół E = średnia dziewięciu modeli (0, 1/9, …, 1).
+- σ: odchylenie standardowe ostatnich 90 dziennych zwrotów zamknięcie–zamknięcie (co najmniej 60) razy √365.
+- Waga decydowana na zamknięciu t: w = (1/20) × min(0,25 / σ, 2) × E dla członka, 0 dla pozostałych. Tylko long;
+  nominał brutto najwyżej 2 kapitały (20 × 0,1).
+- Wykonanie i koszty jak w rundach 7–31: taker 0,05% i poślizg 10 pb (2 pb dla BTC i ETH) na każdej transakcji;
+  rzeczywisty funding i test z kosztami ×2; pasmo rebalansu 20% wagi docelowej dla każdej zmiany poza wejściem
+  i wyjściem, które zawsze się wykonują; brak świecy kończy pozycję, a przy wycofaniu kontraktu silnik zamyka ją
+  z poślizgiem 2%.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał, od 1.03.2021 do
+  31.05.2025 (1553 dni, 51 miesięcy wyniku z 52 decyzji miesięcznych).
+- **1 wariant**, bez walk-forward i bez PBO. Wszystkie parametry modelu, wag i universe pochodzą z pracy. Ode mnie
+  pochodzą: odczytanie „mediany dziennej zmiany ceny” jako zmiany bezwzględnej (zmiana ze znakiem wykluczyłaby
+  prawie wszystkie monety, a filtr ma usuwać monety o stałej cenie) i wymóg 25 z 30 dni w medianach, ustalony po
+  wykryciu luk w świecach dziennych (fakt o licznościach), przed jakimkolwiek zwrotem. Początek okna wynika tylko
+  z liczby kontraktów spełniających filtry. Kod: `cqs.strategies.donchian_trend`, `cqs.research.run_round32`,
+  testy `tests/test_round32.py`. Testy obejmują przypadki ze znanym wynikiem (wejście, stop, wyjście, remis z górą
+  kanału, skład universe, odbudowę dni) i warunek, że wagi do dnia t się nie zmieniają, gdy zmienić ceny po t.
+- Runner odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu.
+
+### Odstępstwa od pracy (o ile znam jej metodę)
+1. Rynek: perpy USDT Binance zamiast agregatu spot z CoinMarketCap, z fundingiem.
+2. Wiek: co najmniej 365 świec dziennych perpa od początku archiwum (1.01.2020) zamiast 365 dni od notowania monety.
+   Dlatego pierwsza decyzja przypada na 28.02.2021.
+3. Warunki wyjścia pracy (mediana obrotu poniżej 1 mln USD, mediana zmiany poniżej 0,5%) sprawdzam tylko na końcu
+   miesiąca, jako część kwalifikacji z progiem obrotu 2 mln.
+4. Kapitał członka to codziennie 1/20 bieżącego kapitału; praca wyrównuje kapitał między aktywami co miesiąc.
+5. Pasmo 20% obejmuje każdą zmianę poza wejściem i wyjściem: dryf cen, zmianę σ i zmianę zespołu. W pracy próg
+   dotyczy tylko zmian σ. Gdy w pozycji jest co najmniej 5 z 9 modeli, zmiana o jeden model (mniej niż 20% wagi
+   docelowej) może więc poczekać do kolejnej zmiany.
+6. Koszty: 15 pb na stronę dla altcoinów i 7 pb dla BTC i ETH zamiast 10 pb, plus funding.
+7. Dzienne zamknięcie Binance o 00:00 UTC; brakujące dni odbudowane ze świec 15-minutowych.
+
+### Ocena rundy 32
+- Raport podaje:
+  - fakty o danych (jak wyżej) oraz decyzje: liczbę wejść kontraktów z pozycji zerowej, udział dni z pozycją,
+    średnią liczbę pozycji, średni i maksymalny nominał brutto, średnią wartość zespołu u członków, liczbę epizodów
+    pozycji i ich średnią długość (diagnostyka);
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto: ceny i funding, BTC i ETH wobec pozostałych kontraktów po latach, najlepsze i najgorsze
+    kontrakty, betę względem BTC oraz wynik pracy dla porównania (diagnostyka);
+  - korelację dziennych zwrotów z R9A, R14A, R21A, R22A, R23A, R24A, R26A, R28A, R29A, R30A i R31A.
+- R32A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 100 wejść kontraktów z pozycji zerowej w oknie;
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 245; przy 1553 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,0);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie.
+
+### Zastrzeżenia rundy 32
+- Próba pracy (2015 – 03.2025) obejmuje prawie całe nasze okno. To powtórzenie na innym rynku i innych danych, nie
+  test na nowym okresie. Nowe dane dałby dopiero holdout.
+- Praca podaje Sharpe 1,57 przy 10 pb i bez fundingu, poniżej progu DSR (około 2,0). Nawet wierne powtórzenie
+  najpewniej nie przejdzie warunku 3. Wynik dodatni, ale poniżej progu, będzie tropem, nie kandydatem.
+- Long na perpach płaci funding w hossach (w 2021 r. często 0,03–0,1% na 8 godzin). Praca na spocie tego kosztu nie
+  ma i może on zjeść dużą część zysku z trendów.
+- Moja wiedza o rynku obejmuje to okno: wiem, że 2021 r. był hossą altcoinów, 2022 r. bessą, a lata 2023–2024
+  odbiciem. Trend tylko long zwykle zarabia w hossie i stoi z boku w bessie. Wyniku tej reguły po kosztach na tym
+  universe nie znam.
+- Okno ma 4,25 roku. Błąd standardowy rocznego Sharpe wynosi około 0,49.
+- Binance zawiesił większość usług w Polsce od 1.07.2026. Wykonanie wymagałoby innej giełdy. Sprawdzę to dopiero
+  przy kandydacie.
+
+Razem 1 próba, więc N w programie wzrośnie z 244 do 245. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(246).
