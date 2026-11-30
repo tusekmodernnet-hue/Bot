@@ -2954,3 +2954,114 @@ zwrotu, portfela ani korelacji sygnału ze zwrotami.
 
 Razem 1 próba, więc N w programie wzrośnie z 241 do 242. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (243).
+
+## Runda 30 — długoterminowe odwrócenie (czynnik wartości VAL, Cong, Karolyi, Tang i Zhao 2022): co tydzień long 30% kontraktów o najgorszym zwrocie z 52 tygodni, short 30% o najlepszym, lata 2021–2025 (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Runda 29 sprawdziła czynnik NET z pracy Conga, Karolyiego, Tanga i Zhao (wynik ujemny). Ta sama praca nazywa głównym
+czynnikiem wartości kryptowalut ujemny zwrot z ostatnich 52 tygodni (NPast52): monety, które najbardziej straciły
+w ostatnim roku, mają zarabiać więcej niż te, które najbardziej zyskały. Program nie testował dotąd tak długiego
+horyzontu: rundy 1–4 sprawdzały momentum z 7–90 dni (H2a) i odwrócenie z 1–3 dni (H2b), runda 23 wskaźniki do 200
+dni. Sygnał z 52 tygodni zmienia się powoli, więc rotacja nóg i koszty powinny być niskie, a koszty zjadły większość
+wcześniejszych portfeli przekrojowych (runda 29: 22% kapitału przy obrocie 26× rocznie).
+
+Hipoteza rundy 30: ranking ujemnego zwrotu z 52 tygodni porządkuje przekrój płynnych perpów Binance także po próbie
+autorów. Źródło jak w rundzie 29 (wersja robocza z lipca 2022, odczytana automatycznie; liczby z tekstu
+dosłownego, tabel aneksu nie widziałem). Według niej:
+- czynnik VAL: co tydzień monety są dzielone na 30% najniższej, 40% środkowej i 30% najwyższej wartości oraz na
+  połowę mniejszą i większą; sześć portfeli ważonych kapitalizacją, VAL to średnia wysokiej wartości (małe i duże)
+  minus średnia niskiej (s. 17). Średnio 4,00% tygodniowo, t = 5,63 (tabela 6), próba 1.01.2014–4.01.2021
+  (4007 monet z CoinMarketCap, bez stablecoinów);
+- portfel long-short skrajnych decyli: 5,7% tygodniowo (t = 2,71, tabela 4). W próbie monet o kapitalizacji
+  ≥ 1 mln USD różnica wynosi 1,7% tygodniowo (t = 1,44, nieistotne). Różnica maleje niemal monotonicznie z wielkością
+  monety: od 15,1% tygodniowo w najmniejszym kwintylu do 0,8% w największym (s. 15);
+- wkład VAL do maksymalnego kwadratu Sharpe spadł po połowie 2017 r. z ponad 30% do poniżej 5% i odbił po końcu 2019
+  (rysunek 2, bez stóp zwrotu dla lat).
+
+Co zrobiłem przed tym zapisem: napisałem kod i testy, a potem policzyłem fakty o danych. Faktem jest tylko liczba
+członków universe, którzy mają zamknięcie sprzed 364 dni. Nie liczyłem wartości sygnału, jego rozkładu, żadnego
+zwrotu po decyzji ani portfela.
+- Universe w oknie: 364 kontrakty z wycofanymi, wszystkie z fundingiem. Wartość sygnału ma w jakiejś niedzieli
+  243 z nich.
+- Pierwsza niedziela z co najmniej 30 członkami z wartością to 11.07.2021 (wcześniej większość perpów nie ma roku
+  historii). Od niej każda z 203 niedziel do 25.05.2025 ma co najmniej 30 takich członków.
+- Średnio członków z wartością na niedzielę (najmniej–najwięcej): 2021 (od lipca) 54,6 (30–75), 2022 75,4 (47–99),
+  2023 83,8 (58–109), 2024 100,4 (67–161), 2025 95,6 (76–119). Całe universe liczy wtedy średnio 95–145 członków.
+  Noga ma więc od 9 do 49 nazw.
+
+### Dane rundy 30
+- Binance: dzienne świece i funding USDⓈ-M z archiwum, z kontraktami wycofanymi, od 1.01.2020 do 31.05.2025.
+  Holdout pozostaje zamknięty. Innych danych runda nie używa.
+- Sygnał niedzieli t używa zamknięć do zamknięcia t. Decyzja na zamknięciu niedzieli, wykonanie na otwarciu
+  poniedziałku.
+
+### R30A — reguła
+- Wartość kontraktu na zamknięciu niedzieli t: −(C(t) / C(t − 364 dni) − 1), z dziennych zamknięć tego kontraktu.
+  Brak wartości, gdy któreś zamknięcie nie istnieje.
+- Rynek: płynne universe point-in-time z R14A (wiek ≥ 90 dni, średni obrót z 30 dni ≥ 20 mln USDT, z kontraktami
+  wycofanymi, bez BTC, indeksów, stablecoinów i znanych zmian nazwy), zawężone do członków z wartością.
+- Portfel: na zamknięciu każdej niedzieli od 11.07.2021 do 25.05.2025, gdy co najmniej 30 członków ma wartość,
+  liczę ich rangi percentylowe (przy remisach ranga średnia).
+  - Long: ranga powyżej 0,7 (30% największych przegranych roku). Short: ranga do 0,3 (30% największych
+    zwycięzców).
+  - Wagi równe w nodze, +0,5 i −0,5 kapitału. Skład trzymam do następnej niedzieli.
+  - Kontrakt bez świecy ma wagę 0, a reszta jego nogi przejmuje nominał. Gdy którakolwiek noga ma mniej niż 5 nazw
+    ze świecą, nie mam pozycji.
+- Wykonanie i koszty jak w rundach 7–29: taker 0,05% i poślizg 10 pb (2 pb dla ETH) na każdej transakcji;
+  rzeczywisty funding i test z kosztami ×2; pasmo rebalansu 20% wagi docelowej, a wejścia i wyjścia zawsze się
+  wykonują; brak świecy kończy pozycję, a przy wycofaniu kontraktu silnik zamyka ją z poślizgiem 2%.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał, od 12.07.2021 do
+  31.05.2025 (1420 dni, 203 niedziele decyzji). Pierwsza decyzja przypada po końcu próby autorów.
+- **1 wariant**, bez walk-forward i bez PBO. Żaden parametr nie jest wybierany na danych; początek okna wynika tylko
+  z liczby członków z wartością. Kod: `cqs.strategies.lt_reversal`, `cqs.research.run_round30`, testy
+  `tests/test_round30.py`. Testy obejmują warunek, że wagi do dnia t się nie zmieniają, gdy zmienić ceny po t.
+- Runner odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu.
+
+### Odstępstwa od pracy (o ile znam jej metodę)
+1. Rynek: płynne perpy Binance (55–100 nazw z wartością) zamiast wszystkich monet CoinMarketCap.
+2. Jedno sortowanie i wagi równe, jak w całym programie, zamiast podwójnego sortowania z wielkością i wag według
+   kapitalizacji. Kapitalizacji point-in-time dla wszystkich perpów nie mam w tej formie.
+3. Zwrot z 52 tygodni z zamknięć kontraktu perpetual, a nie z cen spot CoinMarketCap. Token z perpem krótszym niż rok
+   nie ma wartości, nawet gdy jego spot jest starszy.
+4. Wykonanie na otwarciu poniedziałku, z kosztami i fundingiem. Praca liczy zwroty tygodniowe bez kosztów.
+
+### Ocena rundy 30
+- Raport podaje:
+  - fakty o danych (jak wyżej), niedziele z pozycjami, średnie liczby nazw w nogach i udział tygodni w nodze long
+    i short dla każdego kontraktu (diagnostyka);
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto na nogę long i short po latach, z fundingiem każdej nogi (diagnostyka);
+  - tygodniową korelację rang wartości ze zwrotem następnego tygodnia (od otwarcia poniedziałku do otwarcia
+    kolejnego poniedziałku): średnią, t, udział dodatnich i lata (diagnostyka);
+  - korelację dziennych zwrotów z R9A, R14A, R21A, R22A, R23A, R24A, R26A, R28A i R29A.
+- R30A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 180 niedziel z pozycjami (z 203 w oknie);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 243; przy 1420 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,06);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie.
+
+### Zastrzeżenia rundy 30
+- Dowody pracy pochodzą głównie z małych monet: wśród największych różnica wynosi 0,8% tygodniowo, a w próbie
+  monet ≥ 1 mln USD jest nieistotna. Wynik ujemny nie będzie więc zaskoczeniem.
+- Tę samą pracę wykorzystała runda 29 (NET, wynik ujemny). Wybrałem VAL po tym wyniku, bo to główny czynnik pracy,
+  a nie z powodu jakiegokolwiek zwrotu VAL na naszych danych.
+- Moja wiedza o rynku obejmuje to okno. Wiem z niej ogólnie, że wielu zwycięzców hossy 2021 r. mocno straciło w 2022,
+  a część przegranych 2022 r. odbiła w 2023. Nie wiem, jak wypada ta reguła po kosztach na tym universe, ale ta
+  wiedza mogła wpłynąć na wybór hipotezy. Zgodnie z protokołem wynik oceniam bez taryfy ulgowej.
+- Shorty największych zwycięzców to często monety w silnym trendzie wzrostowym. Krótka noga jest więc narażona na
+  dalsze wzrosty i squeeze'y, a długa na monety w trwałym upadku.
+- Okno ma 3,9 roku. Błąd standardowy rocznego Sharpe wynosi około 0,5.
+- Binance zawiesił większość usług w Polsce od 1.07.2026. Wykonanie wymagałoby innej giełdy. Sprawdzę to dopiero
+  przy kandydacie.
+
+Razem 1 próba, więc N w programie wzrośnie z 242 do 243. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(244).
