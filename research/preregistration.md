@@ -2077,3 +2077,145 @@ Wybór wskaźników w oknie testu zależy od zwrotów tego okna, więc też był
 
 Razem 1 próba, więc N w programie wzrośnie z 235 do 236. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (237).
+
+## Runda 24 — cash-and-carry na najbliższym kontrakcie kwartalnym: long spot BTC i ETH, short kontraktu kwartalnego na tę samą liczbę monet, gdy zablokowana baza bije bony 3M (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–23 (236 prób) nie dały kandydata. Jedyny wynik z Sharpe powyżej progu DSR dało carry spot/perpetual z progiem
+bonów (R2A: Sharpe ponad bony 3,04 w OOS, CAGR 1,75%, przy kosztach ×2 0,78). Odpadło w bessie (Sharpe −3,05,
+−0,6%), bo funding zmienia się po wejściu. Kontrakt kwartalny ustala cenę dźwigni do dnia dostawy. Para long spot /
+short kwartalny blokuje więc bazę, która w dniu dostawy zbiega do zera. To klasyczny cash-and-carry, czyli „basis
+trade”, jak handel bazą CME w latach 2024–2025. Runda 6 badała różnicę między kontraktem kwartalnym a perpetualem
+(premii terminowej nie było). Pary spot / kontrakt kwartalny wobec bonów program jeszcze nie testował.
+
+Hipoteza rundy 24: baza kontraktów kwartalnych wynagradza popyt na dźwignię i ograniczony kapitał arbitrażystów.
+Kupujący spot i sprzedający kontrakt na tę samą liczbę monet zarabia bazę bez ekspozycji na kierunek. Gdy baza po
+kosztach przekracza bony 3M, para powinna dawać dodatni zwrot ponad bony, także w bessie.
+
+Źródła:
+- Schmeling, Schrimpf, Todorov, „Crypto carry” (BIS Working Paper 1087, 2023; Management Science):
+  - baza futures wobec spot (stałe zapadalności 1 i 3 miesiące, Binance, OKEx, FTX, Huobi, BitMEX, Deribit, CME)
+    wynosiła w latach 2019–2022 średnio około 10% rocznie, chwilami 40–60%;
+  - wyjaśnienie: popyt drobnych inwestorów na dźwignię i rzadki kapitał arbitrażowy;
+  - wysoka baza zapowiada spadki cen i likwidacje;
+  - cash-and-carry na miesięcznych kontraktach CME miał Sharpe około 0,6 przed kosztami (finansowanie LIBOR).
+- Christin, Routledge, Soska, Zetlin-Jones, „The Crypto Carry Trade” (2022): carry na perpetualach Binance
+  2020-08..2022-06, Sharpe 7–10 w próbie przed kosztami. Zwrot to „gotowość strony długiej do płacenia za dźwignię”.
+- Borri, Liu, Tsyvinski, Wu, przegląd w Annual Review of Financial Economics (2026): carry spot/perpetual miał Sharpe
+  6,45 w całej próbie, 4,06 od 2024 i ujemny w 2025 (odczyt ze streszczenia).
+- CME OpenMarkets (11.2025): handel bazą ETF spot / najbliższy kontrakt CME. Baza CME na krótko spadła poniżej zera
+  w lutym 2025.
+- Odczyty prac są częściowe: około 40% tekstu dosłownie, reszta ze streszczeń.
+
+Co wiem przed testem (runda jest częściowo zainspirowana danymi):
+- Z diagnostyki rundy 6: średnia roczna baza kontraktu frontowego Binance w latach 2022-01..2025-05 wynosiła 7,5%
+  (BTC) i 6,4% (ETH). Średnia bonów 3M w tym oknie to 4,04%, a w 2021 baza wynosiła 18–19%. Wiem więc, że stała
+  para zarabiała przed kosztami średnio kilka punktów ponad bony. Nie znam rozkładu bazy w czasie wobec bonów ani
+  dziennego szumu wyceny tej pary.
+- Z rundy 2 znam wynik R2A (wyżej). Z wiedzy ogólnej wiem, że baza była wysoka na początku 2024 (ETF spot).
+- Reguła nie ma wolnych parametrów: progi wynikają z modelu kosztów i z bonów, a kontrakt frontowy i roll z rundy 6.
+  Wybór rodziny jest jednak oparty na rundach 2 i 6, więc ostatecznym testem pozostaje holdout.
+
+Co zrobiłem przed tym zapisem:
+- Odrzuciłem replikację R21A na latach 2020–2021 (przed oknem rundy 21). Policzyłem tylko liczności, bez zwrotów:
+  139 dni odblokowań 26 kontraktów, 22 dopuszczone zdarzenia w 9 tokenach (2020: 1, 2021: 21). To poniżej progu 30
+  wejść.
+- Przeczytałem prace z lat 2025–2026, m.in. Kim i Hansen (2026, „The Quarter-Hour Effect”). Przewidywalny ruch na
+  początku kwadransa wynosi tam około 0,5 pb na zdarzenie, czyli mniej niż jedna opłata takera. Tego nie testuję.
+- Napisałem kod i testy na danych syntetycznych. Policzyłem pokrycie danych (fakty niżej). Nie liczyłem bazy, nie
+  porównywałem cen kontraktów ze spotem i nie liczyłem żadnego zwrotu tej reguły.
+- Fakty:
+  - Binance: 1248 dni decyzji (zamknięcia od 31.12.2021 do 31.05.2025). Na monetę 14 kontraktów pełni rolę
+    frontowego (od BTCUSDT_220325 do BTCUSDT_250627; dla ETH tak samo). Przez 1230 dni jest wyceniony kontrakt
+    frontowy, a przez 18 dni na monetę żaden kontrakt nie spełnia warunku. Do 08.2023 Binance wystawiał następny
+    kontrakt 3–9 dni przed dostawą bieżącego.
+  - Brak luk: każdy dzień życia użytych kontraktów (poza dniem notowania i dniem dostawy) ma świecę 00:00 i 23:00,
+    a spot ma wszystkie dni. Bony mają wartość na każdy dzień decyzji.
+  - Deribit: 1248 dni z wycenionym kontraktem frontowym, po 14 kontraktów na monetę (od 25MAR22 do 27JUN25), bez luk.
+
+### Dane rundy 24
+- Binance spot BTCUSDT i ETHUSDT, świece dzienne z archiwum.
+- Binance USDⓈ-M: kontrakty kwartalne BTCUSDT_RRMMDD i ETHUSDT_RRMMDD, świece godzinowe z archiwum (magazyn rundy 6),
+  ucięte w chwili dostawy (08:00 UTC w dniu z symbolu).
+  - Świecę dzienną buduję z godzinowych: otwarcie to otwarcie świecy 00:00, zamknięcie to zamknięcie świecy 23:00.
+    F i S są więc cenami z tej samej chwili.
+  - Dzień bez świecy 00:00 (23:00) nie ma otwarcia (zamknięcia).
+- Bony 3M: FRED DTB3 z opóźnieniem 1 dnia, jak w całym programie.
+- Deribit: kontrakty kwartalne BTC i ETH (dostawa 08:00 UTC w ostatni piątek kwartału), świece godzinowe z magazynu
+  rundy 6.
+- Okno: decyzje od zamknięcia 31.12.2021, wynik za wszystkie dni od 1.01.2022 do 31.05.2025, także bez pozycji.
+
+### R24A — reguła (każda moneta osobno)
+- Decyzja na zamknięciu dnia (00:00 UTC), wykonanie na otwarciu następnego dnia (silnik).
+- Kontrakt frontowy: reguła rundy 6. Spośród kontraktów notowanych co najmniej dobę przed chwilą decyzji, z co
+  najmniej 7 dniami do dostawy i z zamknięciem w dniu decyzji, wybieram ten z najbliższą dostawą.
+- Baza roczna b = (F/S − 1) · 365/D. F to zamknięcie kontraktu, S zamknięcie spotu, a D liczba dni od chwili decyzji
+  do dostawy. rf to rentowność bonów 3M znana w chwili decyzji.
+- Wejście (moneta bez pozycji): gdy (b − rf) · (D − 7)/365 > 0,40%. Baza zarobiona do rollu ma więc przewyższać bony
+  o więcej niż pełny obrót obu nóg: 2 × 12 pb na spocie i 2 × 8 pb na kontrakcie.
+- Roll: na pierwszej decyzji z mniej niż 7 dniami do dostawy trzymanego kontraktu.
+  - Shortuję nowy kontrakt frontowy, gdy (b′ − rf) · (D′ − 7)/365 > 0,16%, czyli obrót samej nogi kontraktu.
+  - W przeciwnym razie, także bez wycenionego nowego kontraktu, zamykam obie nogi.
+- Wyjście poza rollem: gdy b trzymanego kontraktu spadnie poniżej rf, zamykam obie nogi, bo dalsze trzymanie zarabia
+  mniej niż bony. Ponowne wejście wymaga warunku wejścia.
+- Brak zamknięcia spotu albo trzymanego kontraktu oznacza, że tego dnia nic się nie zmienia. Wyjątek to roll: bez
+  ceny spotu albo nowego kontraktu zamykam pozycję.
+- Rozmiar:
+  - spot +0,5 kapitału, kontrakt −0,5 · F/S, czyli ta sama liczba monet;
+  - przy rollu obie nogi ustawiam od nowa, a między zmianami silnik trzyma ilości;
+  - przy obu monetach w pozycji: spot 1× kapitału, kontrakty około −1×, dźwignia brutto 2:1.
+- Wymaga konta z łącznym depozytem (portfolio margin), w którym spot zabezpiecza kontrakt. Likwidacji nogi kontraktu
+  nie modeluję.
+- Koszty: taker 0,05% od każdej transakcji. Poślizg 7 pb na spocie (razem 12 pb, opłata spot Binance to 0,10%) i 3 pb
+  na kontrakcie (jak w rundzie 6). Test z kosztami ×2. Żadna noga nie płaci fundingu.
+- Miara jak w rundach 7–23: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał. Tu
+  depozyt to kapitał w nodze spot.
+- **1 wariant**, bez walk-forward i bez PBO: progi wynikają z kosztów, a kontrakt frontowy i roll z rundy 6. Kod:
+  `cqs.strategies.cash_carry`, `cqs.research.run_round24`, testy `tests/test_round24.py`. Testy obejmują warunek,
+  że decyzja z dnia t się nie zmienia, gdy zmienić dane po t.
+
+### Potwierdzenie na Deribit (zdarzenie w rejestrze, nie próba, nie wlicza się do N)
+- Ta sama reguła na kontraktach kwartalnych Deribit wobec spotu Binance, z tymi samymi kosztami (taker 0,05% i 3 pb na
+  kontrakcie).
+- Kontrakty Deribit są odwrotne: P&L traktuję liniowo w USD, jak w rundzie 6. USDT traktuję jak USD.
+- Warunek kandydata: dodatni łączny zwrot ponad bony przy kosztach bazowych.
+
+### Ocena rundy 24
+- Raport podaje:
+  - fakty o danych (jak wyżej);
+  - liczbę wejść, rolli i wyjść (z powodem), udział dni w pozycji i liczbę epizodów;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku na nogi spot i kontraktów oraz koszty (diagnostyka);
+  - średnią bazę i bony przy wejściach oraz epizody (diagnostyka po przebiegu);
+  - korelację dziennych zwrotów z R9A, R14A, R21A, R22A i R23A;
+  - wynik potwierdzenia na Deribit i jego korelację z Binance.
+- R24A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 10 wejść (obie monety razem);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 237; przy 1247 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,1, a przy grubych ogonach więcej);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie;
+  9. dodatni łączny zwrot ponad bony w potwierdzeniu na Deribit.
+
+### Zastrzeżenia rundy 24
+- Runda jest częściowo zainspirowana danymi (rundy 2 i 6, opis wyżej).
+- Wycena pary zmienia się codziennie razem z bazą. Gdy baza rośnie w hossie, short kontraktu traci na wycenie, choć
+  zysk do dostawy jest zablokowany. Schmeling i in. podają dla CME Sharpe około 0,6 przed kosztami. Próg DSR (około
+  2,1) jest więc a priori mało prawdopodobny.
+- Zwroty kwotowo będą małe (kilka procent rocznie przy dźwigni 2:1). Miarą jest Sharpe, a dźwignia konta skaluje zwrot,
+  nie Sharpe.
+- Nie modeluję ryzyka kontrahenta (upadek giełdy, jak FTX), kursu USDT/USD ani likwidacji nogi kontraktu.
+- Binance zawiesił większość usług w Polsce od 1.07.2026. Wykonanie wymagałoby innej giełdy z kontraktami
+  terminowymi i spotem (np. OKX albo Deribit), co sprawdzę dopiero przy kandydacie.
+- Moja wiedza o rynku obejmuje to okno (np. wysoka baza w 2024), choć wyniku tej reguły nie znam.
+
+Razem 1 próba, więc N w programie wzrośnie z 236 do 237. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(238).
