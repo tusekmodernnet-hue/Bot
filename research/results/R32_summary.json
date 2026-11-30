@@ -1,0 +1,41 @@
+{
+ "family": "R32A",
+ "candidate": false,
+ "checks": {
+  "entries_ge_100": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "excess": {
+  "start": "2021-03-01",
+  "end": "2025-05-31",
+  "days": 1553,
+  "sharpe": 0.4600267352629629,
+  "sortino": 0.6362470671487742,
+  "cagr": 0.03149868749241502,
+  "max_drawdown": -0.1527617826284723,
+  "calmar": 0.20619481489700936,
+  "total_return": 0.14105470110294305
+ },
+ "excess_costs_x2": {
+  "start": "2021-03-01",
+  "end": "2025-05-31",
+  "days": 1553,
+  "sharpe": 0.39006650369111284,
+  "sortino": 0.5381955479039308,
+  "cagr": 0.026218660994527854,
+  "max_drawdown": -0.1618871066913421,
+  "calmar": 0.16195644934538853,
+  "total_return": 0.11640943386065383
+ },
+ "psr_vs_0": 0.8259056699364582,
+ "dsr_program_null_variance": 0.06153372153173599,
+ "n_trials_program": 245,
+ "entries": 1569,
+ "candidates": []
+}

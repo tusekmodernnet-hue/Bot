@@ -2,8 +2,8 @@
 
 System bada, testuje i waliduje strategie na kontraktach perpetual. Handel realny jest wyłączony.
 
-**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Trzydzieści
-prerejestrowanych rund (244 próby) nie dało strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
+**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Trzydzieści jeden
+prerejestrowanych rund (245 prób) nie dało strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
 i godzinowe, SMC/ICT i day trading na 15m, scalping na zleceniach limit na 1m, przepływ zleceń i likwidacje, otwarcie
 sesji NY, baza i funding (carry, rozliczenia, różnice między giełdami, cash-and-carry na kontraktach kwartalnych),
 arbitraż statystyczny, short nowych tokenów i kontraktów (Binance i OKX), rozwodnienie podaży, odblokowania tokenów,
@@ -13,7 +13,9 @@ opcji (runda 26), cotygodniowa sprzedaż straddle'a opcji miesięcznych z dzienn
 Sharpe −0,55, strata w każdym roku 2020–2025) oraz cash-and-carry na kontraktach kwartalnych 12 altcoinów Binance
 COIN-M (runda 28: Sharpe 0,63, DSR 0,10, korelacja z R24A 0,67), a także czynnik adopcji sieci z danych on-chain
 Coin Metrics (runda 29: Sharpe −0,11, obsunięcie −56,6%), długoterminowe odwrócenie z 52 tygodni (runda 30:
-Sharpe −0,00) i wariancja śróddzienna z 15-minutowych zwrotów (runda 31: Sharpe −0,41, obsunięcie −55,9%).
+Sharpe −0,00), wariancja śróddzienna z 15-minutowych zwrotów (runda 31: Sharpe −0,41, obsunięcie −55,9%) i trend
+z kanału Donchiana tylko long na 20 najpłynniejszych perpach (runda 32: Sharpe 0,46, obsunięcie −15,3%, słabiej niż
+SMA200 na BTC i ETH).
 Najlepsze tropy:
 - R9A (wspólna pula shortów nowych kontraktów z koszykiem altcoinów): Sharpe OOS 1,30 i obsunięcie −24,5%, ale DSR
   0,59 i PBO 0,51 nie spełniają kryteriów, a większość zysku OOS przypada na styczeń–maj 2025. Ta sama reguła na OKX
@@ -37,8 +39,8 @@ Pełny opis danych, architektury, protokołu badawczego i limitów ryzyka znajdu
 | Etap | Stan |
 | --- | --- |
 | 1. Research danych, architektura, protokół | Gotowe |
-| 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 446 testów przechodzi |
-| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–31) | W toku: 244 próby w trzydziestu rundach, brak kandydata |
+| 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 463 testy przechodzą |
+| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–32) | W toku: 245 prób w trzydziestu jeden rundach, brak kandydata |
 | 4. Paper trading i raport końcowy | Nie startuje: brak strategii, która przeszła walidację |
 
 ## Szybki start
@@ -82,11 +84,11 @@ Dane trafiają do `data/` i nie są commitowane. Każdy plik z archiwum jest wer
 | `cqs.research.benchmarks` | Benchmarki, które musi pobić każda strategia |
 | `cqs.research.run_family`, `run_ext` | Pełna ocena rodziny: warianty, walk-forward, PBO, DSR, reżimy, koszty ×2 |
 | `cqs.research.ml_meta` | Meta-model LightGBM z purgingiem i embargo oraz jego punkt odniesienia |
-| `cqs.research.run_round3` … `run_round31` | Rundy 3–31 (od rundy 5: DSR z wariancją estymatora 1/T; od rundy 6: zwrot ponad bony od depozytu; runda 6: potwierdzenie na Deribit; runda 13: replikacja R9A na Hyperliquid; runda 14: rozwodnienie podaży; runda 15: różnica fundingu Binance i Deribit; runda 16: przechwycenie fundingu wokół rozliczenia; runda 17: ruch ceny w sekundach po rozliczeniu; runda 18: short w godzinach po debiucie; runda 19: replikacja R9A na OKX; runda 20: arbitraż fundingu altów Binance i OKX; runda 21: short przed odblokowaniem tokenów zespołu i inwestorów; runda 22: podążanie za pozycjami top traderów Binance; runda 23: CTREND, kombinacja 28 wskaźników technicznych w przekroju; runda 24: cash-and-carry spot / kontrakt kwartalny wobec bonów; runda 25: sprzedaż jednodniowych straddle'i ATM na Deribit; runda 26: weekendowy kalendarz tych opcji na danych 2020–2021; runda 27: cotygodniowa sprzedaż straddle'a opcji miesięcznych z dziennym zabezpieczeniem delty perpetualem; runda 28: cash-and-carry rundy 24 na kontraktach kwartalnych 12 altcoinów Binance COIN-M; runda 29: czynnik adopcji sieci NET, tygodniowy wzrost liczby adresów z saldem z Coin Metrics; runda 30: długoterminowe odwrócenie, ujemny zwrot z 52 tygodni; runda 31: wariancja zrealizowana z 15-minutowych zwrotów z 28 dni, long najniższej i short najwyższej tercyli) |
+| `cqs.research.run_round3` … `run_round32` | Rundy 3–32 (od rundy 5: DSR z wariancją estymatora 1/T; od rundy 6: zwrot ponad bony od depozytu; runda 6: potwierdzenie na Deribit; runda 13: replikacja R9A na Hyperliquid; runda 14: rozwodnienie podaży; runda 15: różnica fundingu Binance i Deribit; runda 16: przechwycenie fundingu wokół rozliczenia; runda 17: ruch ceny w sekundach po rozliczeniu; runda 18: short w godzinach po debiucie; runda 19: replikacja R9A na OKX; runda 20: arbitraż fundingu altów Binance i OKX; runda 21: short przed odblokowaniem tokenów zespołu i inwestorów; runda 22: podążanie za pozycjami top traderów Binance; runda 23: CTREND, kombinacja 28 wskaźników technicznych w przekroju; runda 24: cash-and-carry spot / kontrakt kwartalny wobec bonów; runda 25: sprzedaż jednodniowych straddle'i ATM na Deribit; runda 26: weekendowy kalendarz tych opcji na danych 2020–2021; runda 27: cotygodniowa sprzedaż straddle'a opcji miesięcznych z dziennym zabezpieczeniem delty perpetualem; runda 28: cash-and-carry rundy 24 na kontraktach kwartalnych 12 altcoinów Binance COIN-M; runda 29: czynnik adopcji sieci NET, tygodniowy wzrost liczby adresów z saldem z Coin Metrics; runda 30: długoterminowe odwrócenie, ujemny zwrot z 52 tygodni; runda 31: wariancja zrealizowana z 15-minutowych zwrotów z 28 dni, long najniższej i short najwyższej tercyli; runda 32: trend z kanału Donchiana według Zarattiniego, Paganiego i Barbona, tylko long, co miesiąc 20 najpłynniejszych perpów) |
 | `cqs.research.final_r9a` | Test końcowy R9A na holdoucie: gotowy, uruchamiany tylko za zgodą właściciela (blokada holdoutu, cytat zgody, jednorazowo) |
 | `cqs.research.diag_gross`, `diag_gross_round5`, `diag_round25` | Diagnostyka wyników przed kosztami rund 3, 5 i 25 (nie jest próbą) |
 | `cqs.research.diag_capacity_r9a` | Diagnostyka pojemności R9A: wpływ na cenę z modelu pierwiastkowego wobec poślizgu z backtestu (nie jest próbą) |
-| `cqs.strategies` | Prerejestrowane rodziny H1–H7, rundy 2–6 (`intraday`: SMC/ICT, ORB, VWAP; `scalping`: plany zleceń limit; `orderflow`: przepływ agresora, OI, ORB NY z filtrem; `basis`: kontrakt frontowy, baza, funding; `carry_multi`, `statarb`, `listings`: runda 7; `supply`: runda 8; `listing_risk`: rundy 9, 12, 13 i 19; `pumps`: runda 10; `short_demand`: runda 11; `hl_listings`: runda 13; `dilution`: runda 14; `funding_spread`: runda 15; `funding_capture`: runda 16; `ex_funding`: runda 17; `listing_day`: runda 18; `okx_listings`: runda 19; `funding_arb`: runda 20; `unlocks`: runda 21; `top_traders`: runda 22; `ctrend`: runda 23; `cash_carry`: rundy 24 i 28; `short_straddle`: runda 25; `weekend_straddle`: runda 26; `hedged_straddle`: runda 27; `network`: runda 29; `lt_reversal`: runda 30; `realized_var`: runda 31) |
+| `cqs.strategies` | Prerejestrowane rodziny H1–H7, rundy 2–6 (`intraday`: SMC/ICT, ORB, VWAP; `scalping`: plany zleceń limit; `orderflow`: przepływ agresora, OI, ORB NY z filtrem; `basis`: kontrakt frontowy, baza, funding; `carry_multi`, `statarb`, `listings`: runda 7; `supply`: runda 8; `listing_risk`: rundy 9, 12, 13 i 19; `pumps`: runda 10; `short_demand`: runda 11; `hl_listings`: runda 13; `dilution`: runda 14; `funding_spread`: runda 15; `funding_capture`: runda 16; `ex_funding`: runda 17; `listing_day`: runda 18; `okx_listings`: runda 19; `funding_arb`: runda 20; `unlocks`: runda 21; `top_traders`: runda 22; `ctrend`: runda 23; `cash_carry`: rundy 24 i 28; `short_straddle`: runda 25; `weekend_straddle`: runda 26; `hedged_straddle`: runda 27; `network`: runda 29; `lt_reversal`: runda 30; `realized_var`: runda 31; `donchian_trend`: runda 32) |
 
 ## Zasady czasu (brak look-ahead)
 
