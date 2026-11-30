@@ -1,0 +1,281 @@
+{
+ "family": "R23A",
+ "variant": "r23a_ctrend(window=52, q=0.2)",
+ "market": "R14A liquid universe (age >= 90d, 20M, no BTC): weekly CTREND (28 technical indicators, 52-week Fama-MacBeth slopes, non-negative elastic net 0.5 with AICc) top quintile long, bottom quintile short, equal weights +0.5/-0.5, 1d",
+ "data": "25ca11f1c81090f5",
+ "period": [
+  "2022-06-06",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": 10.0
+ },
+ "rebalance": "band 20% of each target notional",
+ "facts": {
+  "contracts_loaded": 366,
+  "missing_funding": [],
+  "sundays_in_window": 156,
+  "member_sundays_in_window": 18728,
+  "mean_members_per_sunday": 120.05128205128206,
+  "min_members_per_sunday": 65,
+  "first_sunday_with_min_obs": "2020-12-06",
+  "first_sunday_model_estimable": "2021-11-28",
+  "weeks_in_window_without_regression": 0,
+  "indicator_coverage_in_window": {
+   "rsi": 1.0,
+   "stoch_k": 1.0,
+   "stoch_d": 1.0,
+   "stoch_rsi": 0.9998932080307561,
+   "cci": 1.0,
+   "sma_3": 1.0,
+   "sma_5": 1.0,
+   "sma_10": 1.0,
+   "sma_20": 1.0,
+   "sma_50": 0.9995194361384024,
+   "sma_100": 0.971860316104229,
+   "sma_200": 0.8400790260572405,
+   "macd": 1.0,
+   "macd_diff_signal": 1.0,
+   "volsma_3": 1.0,
+   "volsma_5": 1.0,
+   "volsma_10": 1.0,
+   "volsma_20": 1.0,
+   "volsma_50": 0.9995194361384024,
+   "volsma_100": 0.971860316104229,
+   "volsma_200": 0.8400790260572405,
+   "volmacd": 1.0,
+   "volmacd_diff_signal": 1.0,
+   "chaikin": 1.0,
+   "boll_low": 1.0,
+   "boll_mid": 1.0,
+   "boll_high": 1.0,
+   "boll_width": 1.0
+  },
+  "share_of_members_with_all_28": 0.8399722340879966
+ },
+ "decisions": {
+  "rebalances_with_positions": 146,
+  "decision_sundays": 156,
+  "days_with_positions": 0.9358386801099908,
+  "contracts_traded": 353,
+  "mean_long_names": 24.712047012732615,
+  "mean_short_names": 23.907933398628796,
+  "sundays_in_measured_window": 155
+ },
+ "selection": {
+  "decision_weeks": 156,
+  "weeks_with_empty_selection": 10,
+  "mean_selected": 6.423076923076923,
+  "share_selected": {
+   "sma_100": 0.7371794871794872,
+   "sma_3": 0.6153846153846154,
+   "volsma_3": 0.44871794871794873,
+   "macd_diff_signal": 0.4358974358974359,
+   "volmacd": 0.391025641025641,
+   "volsma_200": 0.3525641025641026,
+   "chaikin": 0.3076923076923077,
+   "volsma_5": 0.27564102564102566,
+   "stoch_rsi": 0.25,
+   "stoch_k": 0.24358974358974358,
+   "boll_width": 0.23717948717948717,
+   "volsma_20": 0.21153846153846154,
+   "boll_low": 0.19230769230769232,
+   "sma_200": 0.19230769230769232,
+   "sma_5": 0.19230769230769232,
+   "stoch_d": 0.1858974358974359,
+   "rsi": 0.16666666666666666,
+   "volmacd_diff_signal": 0.16666666666666666,
+   "volsma_10": 0.15384615384615385,
+   "boll_high": 0.14102564102564102,
+   "volsma_100": 0.12179487179487179,
+   "cci": 0.12179487179487179,
+   "sma_50": 0.10897435897435898,
+   "macd": 0.10256410256410256,
+   "sma_10": 0.038461538461538464,
+   "volsma_50": 0.019230769230769232,
+   "sma_20": 0.00641025641025641,
+   "boll_mid": 0.00641025641025641
+  }
+ },
+ "excess": {
+  "start": "2022-06-06",
+  "end": "2025-05-31",
+  "days": 1091,
+  "sharpe": -0.7551586523913985,
+  "sortino": -1.0509220278096632,
+  "cagr": -0.14254220583530797,
+  "max_drawdown": -0.5273103250353152,
+  "calmar": -0.270319390817469,
+  "total_return": -0.3685046279316744
+ },
+ "excess_costs_x2": {
+  "start": "2022-06-06",
+  "end": "2025-05-31",
+  "days": 1091,
+  "sharpe": -1.3035229550612366,
+  "sortino": -1.7723818766102277,
+  "cagr": -0.22526102087724387,
+  "max_drawdown": -0.6175844132239816,
+  "calmar": -0.3647453142499366,
+  "total_return": -0.5336833136176046
+ },
+ "by_year": {
+  "2022": 0.03886775788701935,
+  "2023": -0.09970849823680739,
+  "2024": -0.2651512214838798,
+  "2025": -0.08118351802955703
+ },
+ "sharpe_halves": [
+  -0.22564940373612757,
+  -1.1955671410033302
+ ],
+ "regimes": {
+  "bull": {
+   "days": 403,
+   "sharpe": -0.4209066895668468,
+   "total_return": -0.0938264304574038
+  },
+  "bear": {
+   "days": 117,
+   "sharpe": 1.836756623726119,
+   "total_return": 0.1077401210812039
+  },
+  "range": {
+   "days": 571,
+   "sharpe": -1.5022336830513603,
+   "total_return": -0.3708982466419968
+  },
+  "high_vol": {
+   "days": 52,
+   "sharpe": 2.5844284221960985,
+   "total_return": 0.06009779097567902
+  }
+ },
+ "psr_vs_0": 0.09928143201303719,
+ "dsr_program_null_variance": 0.0004077960104862226,
+ "dsr_null_variance_1_over_window": 2.4345462353345237e-05,
+ "n_trials_program": 236,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2022-06-06",
+   "end": "2025-05-31",
+   "days": 1091,
+   "sharpe": 0.9132522172027769,
+   "sortino": 1.3745305617468888,
+   "cagr": 0.4030002609836938,
+   "max_drawdown": -0.5051357380329466,
+   "calmar": 0.7978058779864211,
+   "total_return": 1.751450244089984
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2022-06-06",
+   "end": "2025-05-31",
+   "days": 1091,
+   "sharpe": 0.9778939016931569,
+   "sortino": 1.5570461863570682,
+   "cagr": 0.36098712228092267,
+   "max_drawdown": -0.325409618659281,
+   "calmar": 1.1093314443753213,
+   "total_return": 1.5124368489150952
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2022-06-06",
+   "end": "2025-05-31",
+   "days": 1091,
+   "sharpe": 0.643254168204784,
+   "sortino": 0.9496180251689632,
+   "cagr": 0.22732906864233127,
+   "max_drawdown": -0.4894963644537912,
+   "calmar": 0.4644142125468049,
+   "total_return": 0.8446252359376731
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2022-06-06",
+   "end": "2025-05-31",
+   "days": 1091,
+   "sharpe": 0.8293293296461983,
+   "sortino": 1.291895237450257,
+   "cagr": 0.2730094457486172,
+   "max_drawdown": -0.3022513552910252,
+   "calmar": 0.9032530077019764,
+   "total_return": 1.0575293484446453
+  }
+ },
+ "gross_split": {
+  "long": {
+   "price_total": 0.31136991262581737,
+   "price_by_year": {
+    "2022": -0.10183508649196929,
+    "2023": 0.5623601608404586,
+    "2024": 0.1539050010281504,
+    "2025": -0.30306016275082237
+   },
+   "funding_received": -0.011341206408134248
+  },
+  "short": {
+   "price_total": -0.43275141090446784,
+   "price_by_year": {
+    "2022": 0.18842802285630725,
+    "2023": -0.5201933373764028,
+    "2024": -0.2711349188562616,
+    "2025": 0.1701488224718893
+   },
+   "funding_received": -0.01797460279612355
+  }
+ },
+ "information_coefficient": {
+  "weeks": 145,
+  "mean": 0.02519035270516684,
+  "t": 1.8275549848854027,
+  "share_positive": 0.5724137931034483,
+  "by_year": {
+   "2022": 0.03651603913187021,
+   "2023": 0.06796793017702457,
+   "2024": 0.004795658890174656,
+   "2025": -0.030743764580402667
+  }
+ },
+ "engine_metrics": {
+  "sharpe": -0.47585028385873823,
+  "cagr": -0.0707895912595844,
+  "max_drawdown": -0.5054118403460903,
+  "n_trades": 4790,
+  "win_rate": 0.5,
+  "profit_factor": 0.9478035934127795,
+  "exposure": 0.5161779575328614,
+  "turnover_per_year": 34.68318243456918,
+  "costs_paid": 0.28534419792857196,
+  "funding_paid": 0.04117338317879011
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 1091,
+   "correlation": 0.15479544539640352
+  },
+  "R14A": {
+   "common_days": 1091,
+   "correlation": 0.16268593743668064
+  },
+  "R21A": {
+   "common_days": 1091,
+   "correlation": 0.08350587315033173
+  },
+  "R22A": {
+   "common_days": 811,
+   "correlation": -0.15351402320494542
+  }
+ },
+ "checks": {
+  "rebalances_ge_130": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "candidate": false
+}

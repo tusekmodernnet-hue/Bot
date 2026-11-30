@@ -2,11 +2,12 @@
 
 System bada, testuje i waliduje strategie na kontraktach perpetual. Handel realny jest wyłączony.
 
-**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Dwadzieścia jeden
-prerejestrowanych rund (235 prób) nie dało strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
+**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Dwadzieścia dwie
+prerejestrowane rundy (236 prób) nie dały strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
 i godzinowe, SMC/ICT i day trading na 15m, scalping na zleceniach limit na 1m, przepływ zleceń i likwidacje, otwarcie
 sesji NY, baza i funding (carry, rozliczenia, różnice między giełdami), arbitraż statystyczny, short nowych tokenów
-i kontraktów (Binance i OKX), rozwodnienie podaży, odblokowania tokenów oraz pozycje top traderów. Najlepsze tropy:
+i kontraktów (Binance i OKX), rozwodnienie podaży, odblokowania tokenów, pozycje top traderów oraz kombinacja
+28 wskaźników technicznych w przekroju (CTREND z pracy w JFQA, runda 23: Sharpe −0,76). Najlepsze tropy:
 - R9A (wspólna pula shortów nowych kontraktów z koszykiem altcoinów): Sharpe OOS 1,30 i obsunięcie −24,5%, ale DSR
   0,59 i PBO 0,51 nie spełniają kryteriów, a większość zysku OOS przypada na styczeń–maj 2025. Ta sama reguła na OKX
   (R19A) dała Sharpe 0,24, co osłabia trop.
@@ -24,7 +25,7 @@ Pełny opis danych, architektury, protokołu badawczego i limitów ryzyka znajdu
 | --- | --- |
 | 1. Research danych, architektura, protokół | Gotowe |
 | 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 319 testów przechodzi |
-| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–22) | W toku: 235 prób w dwudziestu jeden rundach, brak kandydata |
+| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–23) | W toku: 236 prób w dwudziestu dwóch rundach, brak kandydata |
 | 4. Paper trading i raport końcowy | Nie startuje: brak strategii, która przeszła walidację |
 
 ## Szybki start
