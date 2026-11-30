@@ -1,0 +1,42 @@
+{
+ "family": "R25A",
+ "candidate": false,
+ "checks": {
+  "straddles_ge_1000": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false,
+  "both_coins_positive": false
+ },
+ "excess": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": -1.8485388929454638,
+  "sortino": -2.0805451764612775,
+  "cagr": -0.30163172181878495,
+  "max_drawdown": -0.7221616072380579,
+  "calmar": -0.4176789776631717,
+  "total_return": -0.7066917220376454
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": -3.240884423112206,
+  "sortino": -3.5140819209635206,
+  "cagr": -0.46040487173088795,
+  "max_drawdown": -0.8833694292757333,
+  "calmar": -0.5211917647052489,
+  "total_return": -0.8784858350749315
+ },
+ "psr_vs_0": 8.158311436710366e-05,
+ "dsr_program_null_variance": 2.1540766797528543e-10,
+ "n_trials_program": 238,
+ "straddles": 2290,
+ "candidates": []
+}

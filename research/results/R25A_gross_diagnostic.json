@@ -1,0 +1,188 @@
+{
+ "note": "diagnostic after the R25A trial, not a trial; premiums at traded prices, before the one-tick haircut and the fees",
+ "coins": {
+  "BTC": {
+   "all": {
+    "straddles": 1134,
+    "payoff_over_traded_premium": 0.9842993102509096,
+    "premium_frac_mean": 0.020537247203751146,
+    "payoff_frac_mean": 0.020228121741344668,
+    "tick_over_traded_premium": 0.04685439732895245
+   },
+   "by_year": {
+    "2022": {
+     "straddles": 336,
+     "payoff_over_traded_premium": 0.9646858461234986,
+     "premium_frac_mean": 0.025994060998696097,
+     "payoff_frac_mean": 0.024737043796657907,
+     "tick_over_traded_premium": 0.03794611063286277
+    },
+    "2023": {
+     "straddles": 311,
+     "payoff_over_traded_premium": 0.9999760210984425,
+     "premium_frac_mean": 0.0163886765257038,
+     "payoff_frac_mean": 0.016716179874658125,
+     "tick_over_traded_premium": 0.052203256473974724
+    },
+    "2024": {
+     "straddles": 349,
+     "payoff_over_traded_premium": 0.9805403831283005,
+     "premium_frac_mean": 0.01981382683454739,
+     "payoff_frac_mean": 0.01967228648606316,
+     "tick_over_traded_premium": 0.047644557588916496
+    },
+    "2025": {
+     "straddles": 138,
+     "payoff_over_traded_premium": 1.0024565201660087,
+     "premium_frac_mean": 0.018429926585079616,
+     "payoff_frac_mean": 0.018570169669225187,
+     "tick_over_traded_premium": 0.05138420620543687
+    }
+   },
+   "by_expiry_weekday": {
+    "Mon": {
+     "straddles": 156,
+     "payoff_over_traded_premium": 1.2846654414162448,
+     "premium_frac_mean": 0.017241767174972472,
+     "payoff_frac_mean": 0.021126095029322778,
+     "tick_over_traded_premium": 0.05459198738606987
+    },
+    "Tue": {
+     "straddles": 158,
+     "payoff_over_traded_premium": 1.1269684865319984,
+     "premium_frac_mean": 0.021691701700760208,
+     "payoff_frac_mean": 0.02512619456809917,
+     "tick_over_traded_premium": 0.04493405764209202
+    },
+    "Wed": {
+     "straddles": 160,
+     "payoff_over_traded_premium": 0.9061781699181596,
+     "premium_frac_mean": 0.022212098359658865,
+     "payoff_frac_mean": 0.021068236455537667,
+     "tick_over_traded_premium": 0.04480917329214741
+    },
+    "Thu": {
+     "straddles": 162,
+     "payoff_over_traded_premium": 0.9877227014953608,
+     "premium_frac_mean": 0.023314041674031935,
+     "payoff_frac_mean": 0.022578126892392678,
+     "tick_over_traded_premium": 0.0438169522972541
+    },
+    "Fri": {
+     "straddles": 170,
+     "payoff_over_traded_premium": 0.9993641327229735,
+     "premium_frac_mean": 0.022272732345991662,
+     "payoff_frac_mean": 0.022371808698200418,
+     "tick_over_traded_premium": 0.045635576723310464
+    },
+    "Sat": {
+     "straddles": 173,
+     "payoff_over_traded_premium": 0.838466035110822,
+     "premium_frac_mean": 0.021775411482262235,
+     "payoff_frac_mean": 0.019191117377341877,
+     "tick_over_traded_premium": 0.04576195716899148
+    },
+    "Sun": {
+     "straddles": 155,
+     "payoff_over_traded_premium": 0.7225123114592981,
+     "premium_frac_mean": 0.014760726497093141,
+     "payoff_frac_mean": 0.009814421380148234,
+     "tick_over_traded_premium": 0.05342791758784291
+    }
+   }
+  },
+  "ETH": {
+   "all": {
+    "straddles": 1156,
+    "payoff_over_traded_premium": 1.047710243267238,
+    "premium_frac_mean": 0.024572716686532596,
+    "payoff_frac_mean": 0.025649848131809688,
+    "tick_over_traded_premium": 0.039553935198990024
+   },
+   "by_year": {
+    "2022": {
+     "straddles": 349,
+     "payoff_over_traded_premium": 1.0607461324906866,
+     "premium_frac_mean": 0.0325508938630831,
+     "payoff_frac_mean": 0.03370964533784867,
+     "tick_over_traded_premium": 0.031915929052988554
+    },
+    "2023": {
+     "straddles": 349,
+     "payoff_over_traded_premium": 1.023963585106108,
+     "premium_frac_mean": 0.016996346223015518,
+     "payoff_frac_mean": 0.01748635139888017,
+     "tick_over_traded_premium": 0.05134472082300476
+    },
+    "2024": {
+     "straddles": 320,
+     "payoff_over_traded_premium": 1.007971875364865,
+     "premium_frac_mean": 0.023080976165332084,
+     "payoff_frac_mean": 0.02351113539775372,
+     "tick_over_traded_premium": 0.04214821120578415
+    },
+    "2025": {
+     "straddles": 138,
+     "payoff_over_traded_premium": 1.1471797515530573,
+     "premium_frac_mean": 0.027015661787514425,
+     "payoff_frac_mean": 0.030871436608495954,
+     "tick_over_traded_premium": 0.03733667018641662
+    }
+   },
+   "by_expiry_weekday": {
+    "Mon": {
+     "straddles": 162,
+     "payoff_over_traded_premium": 1.2751794232601776,
+     "premium_frac_mean": 0.021032091122195357,
+     "payoff_frac_mean": 0.026860389391303155,
+     "tick_over_traded_premium": 0.04520273894517145
+    },
+    "Tue": {
+     "straddles": 166,
+     "payoff_over_traded_premium": 1.1372564621977592,
+     "premium_frac_mean": 0.025843746213684158,
+     "payoff_frac_mean": 0.028877712056794628,
+     "tick_over_traded_premium": 0.03786489092652551
+    },
+    "Wed": {
+     "straddles": 166,
+     "payoff_over_traded_premium": 0.9728173336499546,
+     "premium_frac_mean": 0.026360635967656705,
+     "payoff_frac_mean": 0.02661507165077032,
+     "tick_over_traded_premium": 0.03728380766904335
+    },
+    "Thu": {
+     "straddles": 167,
+     "payoff_over_traded_premium": 1.0697335189653752,
+     "premium_frac_mean": 0.027416322184366928,
+     "payoff_frac_mean": 0.028908289828584233,
+     "tick_over_traded_premium": 0.03620727449627534
+    },
+    "Fri": {
+     "straddles": 167,
+     "payoff_over_traded_premium": 1.1134492977365757,
+     "premium_frac_mean": 0.026812791033818437,
+     "payoff_frac_mean": 0.029816660777527156,
+     "tick_over_traded_premium": 0.037162963586065176
+    },
+    "Sat": {
+     "straddles": 167,
+     "payoff_over_traded_premium": 0.8969493040501875,
+     "premium_frac_mean": 0.026114732701344658,
+     "payoff_frac_mean": 0.0233124706202342,
+     "tick_over_traded_premium": 0.03741843248514615
+    },
+    "Sun": {
+     "straddles": 161,
+     "payoff_over_traded_premium": 0.8584175890773502,
+     "premium_frac_mean": 0.018108770292993404,
+     "payoff_frac_mean": 0.014830993284008649,
+     "tick_over_traded_premium": 0.05099692027928754
+    }
+   }
+  }
+ },
+ "days_payoff_above_3x_premium": 102,
+ "share_of_payoff_on_those_days": 0.1501943426916648,
+ "premium_minus_payoff_without_those_days_over_premium": 0.12867743486455702
+}
