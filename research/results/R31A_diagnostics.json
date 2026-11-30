@@ -1,0 +1,61 @@
+{
+ "family": "R31A",
+ "note": "post-run diagnostic, not a trial: equal-weight leg returns from Monday open to the next Monday open, before costs and funding",
+ "leg_tails": {
+  "weeks": 233,
+  "mean_weekly_spread_long_minus_short": 0.0015876603601963765,
+  "mean_weekly_spread_of_leg_medians": 0.014564073454433318,
+  "share_weeks_mean_spread_positive": 0.5278969957081545,
+  "share_weeks_median_spread_positive": 0.6094420600858369,
+  "by_year_mean_spread": {
+   "2020": 0.040419848715484145,
+   "2021": -0.004889626686575091,
+   "2022": 0.008596877190208572,
+   "2023": -0.0036824080911833468,
+   "2024": 0.002934544152384966,
+   "2025": 0.0029019887891788506
+  },
+  "by_year_median_spread": {
+   "2020": 0.045740920312653394,
+   "2021": 0.01359095302497754,
+   "2022": 0.012947185584257738,
+   "2023": 0.008056928174184179,
+   "2024": 0.01538705923827609,
+   "2025": 0.03016689761649982
+  },
+  "short_leg_name_weeks": 8376,
+  "short_leg_mean_return": 0.00236168557538297,
+  "short_leg_median_return": -0.01696834750561449,
+  "short_leg_weighted_sum_all": 2.212990877835818,
+  "short_leg_top_name_weeks": 84,
+  "short_leg_top_min_return": 0.688945201140323,
+  "short_leg_weighted_sum_top": 2.8243255828130818,
+  "short_leg_top5": [
+   [
+    "2025-05-04",
+    "MOODENGUSDT",
+    4.833245798319327
+   ],
+   [
+    "2024-02-25",
+    "1000PEPEUSDT",
+    3.3028521663400827
+   ],
+   [
+    "2021-01-24",
+    "DOGEUSDT",
+    3.2270121531758766
+   ],
+   [
+    "2021-10-03",
+    "1000SHIBUSDT",
+    2.0601662179562212
+   ],
+   [
+    "2023-12-17",
+    "BAKEUSDT",
+    1.9861668897813476
+   ]
+  ]
+ }
+}

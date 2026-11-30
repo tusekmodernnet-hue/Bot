@@ -13,6 +13,7 @@ engine: next-day open, taker fee, 10 bp slippage (2 bp BTC and ETH), actual fund
 Run: python -m cqs.research.run_round31 download  (15-minute archive bars of the members, months up to 2025-05)
      python -m cqs.research.run_round31 report    (facts checked before the pre-registration: counts only)
      python -m cqs.research.run_round31           -> research/results/R31A.json, R31A_daily.csv, R31_summary.json
+     python -m cqs.research.run_round31 diagnostics -> research/results/R31A_diagnostics.json (after the trial)
 The family is never rerun once in the registry. The runner refuses to start unless the round-31 section of the
 pre-registration is committed and refuses traded contracts without funding data. The report is checked to
 serialise before the trial is logged.
@@ -283,6 +284,60 @@ def run(d: dict, log: bool = True) -> tuple[dict, pd.Series]:
     return out, r
 
 
+# ------------------------------------------------------------------ post-run diagnostics (not a trial)
+def leg_tails(long_: pd.DataFrame, short: pd.DataFrame, fwd: pd.DataFrame, sundays, top_share: float = 0.01) -> dict:
+    """Mean versus median of the legs' next-week returns at the given Sundays (equal weights inside a leg, no costs
+    or funding), and how much of the short leg's equal-weight sum comes from its largest name-weeks (the top
+    `top_share` of them). A rank signal can order the typical contract while a few large winners decide the
+    dollar result; this separates the two."""
+    rows, names = [], []
+    for t in sundays:
+        lo = [c for c in long_.columns if bool(long_.at[t, c]) and c in fwd.columns]
+        sh = [c for c in short.columns if bool(short.at[t, c]) and c in fwd.columns]
+        fl, fs = fwd.loc[t, lo].dropna(), fwd.loc[t, sh].dropna()
+        if len(fl) and len(fs):
+            rows.append((t, fl.mean(), fs.mean(), fl.median(), fs.median()))
+            names += [(t, c, float(x), 1.0 / len(fs)) for c, x in fs.items()]
+    if not rows:
+        return {"weeks": 0}
+    df = pd.DataFrame(rows, columns=["t", "mean_l", "mean_s", "med_l", "med_s"]).set_index("t")
+    sp_mean, sp_med = df.mean_l - df.mean_s, df.med_l - df.med_s
+    s = pd.DataFrame(names, columns=["t", "contract", "r", "w"]).sort_values(["r", "t", "contract"],
+                                                                           ascending=[False, True, True])
+    k = max(1, int(round(top_share * len(s))))
+    yr = sp_mean.index.year
+    return {
+        "weeks": int(len(df)),
+        "mean_weekly_spread_long_minus_short": float(sp_mean.mean()),
+        "mean_weekly_spread_of_leg_medians": float(sp_med.mean()),
+        "share_weeks_mean_spread_positive": float((sp_mean > 0).mean()),
+        "share_weeks_median_spread_positive": float((sp_med > 0).mean()),
+        "by_year_mean_spread": {str(y): float(v) for y, v in sp_mean.groupby(yr).mean().items()},
+        "by_year_median_spread": {str(y): float(v) for y, v in sp_med.groupby(yr).mean().items()},
+        "short_leg_name_weeks": int(len(s)),
+        "short_leg_mean_return": float(s["r"].mean()),
+        "short_leg_median_return": float(s["r"].median()),
+        "short_leg_weighted_sum_all": float((s["r"] * s["w"]).sum()),
+        "short_leg_top_name_weeks": k,
+        "short_leg_top_min_return": float(s["r"].iloc[k - 1]),
+        "short_leg_weighted_sum_top": float((s["r"] * s["w"]).iloc[:k].sum()),
+        "short_leg_top5": [[str(t.date()), c, float(r)] for t, c, r in s[["t", "contract", "r"]].iloc[:5].itertuples(
+            index=False)],
+    }
+
+
+def diagnostics(d: dict) -> dict:
+    """Post-run diagnostic of the logged trial (not a trial): `leg_tails` on the legs of R31A, with the next-week
+    return measured as the information coefficient measures it (Monday open to the next Monday open)."""
+    p = d["p"]
+    long_, short = RVM.legs(d["variance"], d["universe"], p.close.index)
+    fwd = p.open.shift(-8) / p.open.shift(-1) - 1.0
+    sundays = [t for t in long_.index if t.dayofweek == 6 and FIRST_DECISION <= t <= LAST_DAY]
+    return {"family": FAMILY, "note": "post-run diagnostic, not a trial: equal-weight leg returns from Monday open to "
+                                      "the next Monday open, before costs and funding",
+            "leg_tails": leg_tails(long_, short, fwd, sundays)}
+
+
 # ------------------------------------------------------------------ main
 def preregistered() -> bool:
     path = RESULTS_DIR.parent / "preregistration.md"
@@ -314,6 +369,13 @@ def main(argv=None) -> int:
         return 0
     if argv[:1] == ["report"]:
         print(json.dumps(registry._clean(facts(load_r31a())), indent=1))
+        return 0
+    if argv[:1] == ["diagnostics"]:
+        if not _done():
+            raise SystemExit("diagnostics come after the trial: R31A is not in the registry")
+        diag = registry._clean(diagnostics(load_r31a()))
+        (RESULTS_DIR / f"{FAMILY}_diagnostics.json").write_text(json.dumps(diag, indent=1, ensure_ascii=False))
+        print(json.dumps(diag, indent=1))
         return 0
     if not preregistered():
         raise SystemExit("round 31 is not pre-registered in a committed research/preregistration.md")

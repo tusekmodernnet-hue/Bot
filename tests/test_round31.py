@@ -237,3 +237,28 @@ def test_round31_refuses_to_run_without_preregistration_and_is_never_rerun(monke
     monkeypatch.setattr(R31, "_done", lambda: True)
     monkeypatch.setattr(R31, "load_r31a", lambda: pytest.fail("a logged family must not load or run again"))
     assert R31.main([]) == 0
+
+
+def test_leg_tails_separate_the_typical_contract_from_the_largest_winners():
+    t1, t2 = ts("2024-03-03"), ts("2024-03-10")
+    idx = pd.DatetimeIndex([t1, t2])
+    cols = ["L1", "L2", "S1", "S2", "S3"]
+    long_ = pd.DataFrame(False, index=idx, columns=cols)
+    short = pd.DataFrame(False, index=idx, columns=cols)
+    long_[["L1", "L2"]] = True
+    short[["S1", "S2", "S3"]] = True
+    fwd = pd.DataFrame({"L1": [0.01, 0.00], "L2": [0.03, 0.02], "S1": [-0.02, -0.04], "S2": [-0.02, -0.04],
+                        "S3": [1.00, -0.04]}, index=idx)
+    out = R31.leg_tails(long_, short, fwd, [t1, t2], top_share=1 / 6)
+    assert out["weeks"] == 2
+    # week 1: long mean 0.02, short mean 0.32, medians 0.02 and -0.02; week 2: 0.01 vs -0.04 both ways
+    assert out["mean_weekly_spread_long_minus_short"] == pytest.approx(((0.02 - 0.32) + 0.05) / 2)
+    assert out["mean_weekly_spread_of_leg_medians"] == pytest.approx((0.04 + 0.05) / 2)
+    assert out["share_weeks_mean_spread_positive"] == pytest.approx(0.5)
+    assert out["share_weeks_median_spread_positive"] == pytest.approx(1.0)
+    assert out["short_leg_name_weeks"] == 6 and out["short_leg_top_name_weeks"] == 1
+    assert out["short_leg_top_min_return"] == pytest.approx(1.0)
+    assert out["short_leg_weighted_sum_top"] == pytest.approx(1.0 / 3)
+    assert out["short_leg_weighted_sum_all"] == pytest.approx((0.96 / 3) + (-0.12 / 3))
+    assert out["short_leg_top5"][0] == ["2024-03-03", "S3", 1.0]
+    assert out["by_year_median_spread"] == {"2024": pytest.approx(0.045)}
