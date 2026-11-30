@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import duckdb
@@ -41,10 +42,52 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(market: str, dataset: str, symbol: str, interval: str | None = None, workers: int = 16) -> Path:
-    """Download (cached) every archive file for one symbol and write a single sorted Parquet file."""
+def _file_month(key: str) -> str:
+    """YYYY-MM of an archive file (monthly ...-YYYY-MM.zip or daily ...-YYYY-MM-DD.zip)."""
+    m = re.search(r"-(\d{4}-\d{2})(?:-\d{2})?\.zip$", key)
+    if not m:
+        raise ValueError(f"no date in archive key {key}")
+    return m.group(1)
+
+
+def _bars_per_day(interval: str) -> int:
+    m = re.fullmatch(r"(\d+)([mhd])", interval or "")
+    step = pd.Timedelta(int(m.group(1)), unit={"m": "min", "h": "h", "d": "D"}[m.group(2)]) if m else None
+    if step is None or step > pd.Timedelta(days=1) or pd.Timedelta(days=1) % step != pd.Timedelta(0):
+        raise ValueError(f"filling days needs an interval that divides a day, not {interval}")
+    return int(pd.Timedelta(days=1) / step)
+
+
+def _incomplete_day_keys(spec: archive.DatasetSpec, symbol: str, times: pd.Series, until: str | None,
+                         have: list[str]) -> list[str]:
+    """Daily archive files (of `until` or earlier) of the days that the files in `have` leave without their full
+    count of bars. Some monthly files lack days that the daily files hold (the COIN-M quarterlies miss
+    2023-08-28..31 in their 2023-08 file)."""
+    per_day = _bars_per_day(spec.interval)
+    counts = pd.DatetimeIndex(pd.to_datetime(times, utc=True)).floor("D").value_counts()
+    have_set = set(have)
+    out = []
+    for k in archive.list_files(spec, symbol, "daily"):
+        m = re.search(r"-(\d{4}-\d{2}-\d{2})\.zip$", k)
+        if k in have_set or not m or (until is not None and m.group(1)[:7] > until):
+            continue
+        if counts.get(pd.Timestamp(m.group(1), tz="UTC"), 0) < per_day:
+            out.append(k)
+    return out
+
+
+def build(market: str, dataset: str, symbol: str, interval: str | None = None, workers: int = 16,
+          until: str | None = None, fill_days: bool = False) -> Path:
+    """Download (cached) every archive file for one symbol and write a single sorted Parquet file.
+
+    `until` ("YYYY-MM"): only files of that month or earlier are downloaded, so data of later months (e.g. the
+    holdout) never reaches the disk.
+    `fill_days` (kline datasets): also download the daily files of the days the monthly files leave incomplete,
+    and add their bars at times the other files lack (a bar already present is never replaced)."""
     spec = archive.DatasetSpec(market, dataset, interval)
     keys = archive.files_for_symbol(spec, symbol)
+    if until is not None:
+        keys = [k for k in keys if _file_month(k) <= until]
     if not keys:
         raise FileNotFoundError(f"no archive files for {market}/{dataset}/{symbol}/{interval}")
     paths = archive.download_many(keys, workers=workers)
@@ -52,6 +95,18 @@ def build(market: str, dataset: str, symbol: str, interval: str | None = None, w
     frames = [parse(p) for p in paths]
     df = pd.concat([f for f in frames if not f.empty], ignore_index=True)
     tcol = _TIME_COL.get(dataset, "open_time")
+    filled_days, filled_rows = 0, 0
+    if fill_days:
+        if interval is None:
+            raise ValueError("fill_days needs a kline dataset with an interval")
+        extra = _incomplete_day_keys(spec, symbol, df[tcol], until, keys)
+        if extra:
+            extra_paths = archive.download_many(extra, workers=workers)
+            add = pd.concat([parse(p) for p in extra_paths], ignore_index=True)
+            add = add[~add[tcol].isin(df[tcol])].drop_duplicates(tcol)
+            filled_days, filled_rows = len(extra), len(add)
+            df = pd.concat([df, add], ignore_index=True)
+            keys, paths = keys + extra, list(paths) + list(extra_paths)
     n_before = len(df)
     df = df.sort_values(tcol).drop_duplicates(tcol, keep="last").reset_index(drop=True)
     out = parquet_path(market, dataset, symbol, interval)
@@ -62,6 +117,8 @@ def build(market: str, dataset: str, symbol: str, interval: str | None = None, w
         "dataset": dataset,
         "symbol": symbol,
         "interval": interval,
+        "until": until,
+        **({"fill_days": {"daily_files": filled_days, "rows_added": filled_rows}} if fill_days else {}),
         "rows": len(df),
         "duplicates_dropped": n_before - len(df),
         "first": str(df[tcol].iloc[0]),

@@ -2669,3 +2669,150 @@ Co zrobiłem przed tym zapisem:
 
 Razem 1 próba, więc N w programie wzrośnie z 239 do 240. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (241).
+
+## Runda 28 — cash-and-carry na kontraktach kwartalnych altcoinów Binance COIN-M: long spot, short najbliższego kontraktu kwartalnego na tę samą liczbę monet, gdy zablokowana baza po kosztach bije bony 3M, 12 monet, lata 2020–2025 (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–27 (240 prób) nie dały kandydata. Wśród reguł neutralnych rynkowo najbliżej progu była R24A: long spot BTC i
+ETH, short najbliższego kontraktu kwartalnego na tę samą liczbę monet, gdy zablokowana baza bije bony 3M. W latach
+2022-01..2025-05 dała Sharpe ponad bony 1,19, obsunięcie −3,7% i DSR 0,49, ale miała tylko 9 wejść. Odpadła na
+liczbie niezależnych zakładów i na progu DSR (około 2,1). Runda 28 stosuje tę samą regułę do kontraktów kwartalnych
+altcoinów na Binance COIN-M, na dłuższym oknie (od 09.2020).
+
+Hipoteza rundy 28: na rynkach altcoinów kapitał arbitrażowy jest mniejszy, a popyt na dźwignię względnie większy niż
+na BTC i ETH. Baza kontraktów altcoinów powinna więc być wyższa i częściej przekraczać koszty i bony. Dwanaście monet
+daje wiele częściowo niezależnych epizodów. Para spot/kontrakt na tę samą liczbę monet zarabia bazę bez ekspozycji na
+kierunek.
+
+Źródła (cytowane z pamięci, bez ponownej lektury):
+- Shleifer i Vishny, „The Limits of Arbitrage” (Journal of Finance, 1997): arbitraż wymaga kapitału, a jego brak
+  pozwala odchyleniom cen trwać.
+- Makarov i Schoar, „Trading and arbitrage in cryptocurrency markets” (Journal of Financial Economics, 2020): duże i
+  trwałe różnice cen kryptowalut między rynkami tam, gdzie kapitał nie przepływa swobodnie.
+- Schmeling, Schrimpf, Todorov, „Crypto carry” (BIS Working Paper 1087, 2023): baza futures BTC i ETH średnio około
+  10% rocznie w latach 2019–2022, wyjaśniana popytem na dźwignię i rzadkim kapitałem arbitrażowym (opis w rundzie 24).
+- Pracy o bazie kontraktów kwartalnych altcoinów nie znam. Tę lukę runda sprawdza.
+
+Co wiem przed testem (runda jest częściowo zainspirowana danymi):
+- Wynik R24A (wyżej) i diagnostyki rundy 6: średnia baza roczna BTC i ETH 7,5% i 6,4% w latach 2022-01..2025-05,
+  18–19% w 2021.
+- R7A (carry spot/perpetual na 50 monetach): w pierwszym oknie treningowym (2020–2021) Sharpe 9,8, w OOS 0,14. Wiem
+  więc, że w latach 2020–2021 altcoiny płaciły bardzo wysoki funding, a baza ich kontraktów kwartalnych była zapewne
+  też wysoka. Dlatego warunek 10 wymaga dodatniego wyniku także bez lat 2020–2021.
+- Z wiedzy ogólnej: hossa 2021, bessa 2022 (Terra/Luna, FTX), rajd 2024 (ETF spot). Dzienne świece spotu tych monet
+  program już wczytywał (rundy 7 i późniejsze). Cen kontraktów COIN-M altcoinów nie wczytał żaden wcześniejszy test.
+- Nie policzyłem żadnej bazy kontraktów COIN-M, nie porównałem ich cen ze spotem i nie policzyłem żadnego zwrotu.
+
+Co zrobiłem przed tym zapisem:
+- `store.build` dostał odcięcie `until` („RRRR-MM”): pobiera tylko pliki archiwum z tego miesiąca i wcześniejszych.
+  Dane od 06.2025 (holdout) nie trafiają na dysk.
+- `cqs.data.quarterly` obsługuje kontrakty COIN-M (`build_cm`, `archive_symbols`, `cm_contract_usd`). Archiwum ma 170
+  kontraktów kwartalnych 12 baz altcoinów. 155 ma pliki do 05.2025 i te pobrałem (świece godzinowe), 15 zaczyna się
+  później.
+- Fakty pokazały dwie wady danych. Obie usunąłem przed jakimkolwiek wynikiem:
+  1. Miesięczne pliki 2023-08 kontraktów COIN-M nie mają dni 28–31.08.2023, choć pliki dzienne je mają.
+     `store.build(fill_days=True)` dociąga pliki dzienne dni niepełnych w plikach miesięcznych (tylko do 05.2025) i
+     dodaje świece z godzin, których brakuje. Istniejącej świecy nie zastępuje. Ponowne pobranie dociągnęło 349
+     plików dziennych, w większości dni notowania i dostawy, które z natury są niepełne. Nowe świece dały tylko
+     pliki dni 28–31.08.2023: po 96 w 14 kontraktach notowanych wtedy, razem 1344. Magazyn ma teraz 598 901 świec
+     godzinowych.
+  2. Kontrakty EOSUSD_210326, ETCUSD_210326 i TRXUSD_210326 przestały być notowane 12.01.2021 o 06:00 UTC, przed
+     dostawą 26.03.2021 (pliki dzienne archiwum też się tam kończą), i nie mają następców. Silnik zamyka nogę bez
+     świecy po jej ostatnim zamknięciu z poślizgiem wymuszonym 2%, a reguła R24A trzymałaby wtedy spot bez
+     zabezpieczenia aż do rollu. Dlatego reguła rundy 28 zamyka pozycję, gdy spot albo trzymany kontrakt nie ma
+     pełnej świecy dziennej (punkt 4 reguły).
+- Licznik luk rundy 24 (`R24._gaps`) pomijał dni bez żadnej świecy godzinowej. Kontrakty USDⓈ-M rundy 24 (32
+  sprawdzone) nie mają takich dni w jej oknie, więc R24A to nie dotyczy. Runda 28 liczy luki nowym licznikiem.
+- Napisałem `cqs.research.run_round28` i 19 testów na danych syntetycznych i ręcznych: progi z kosztów, każda moneta
+  ze swoim spotem, podział wyniku na monety zgodny z silnikiem, zysk z bazy moneta za monetę, brak wejścia poniżej
+  bonów, wyjście przy brakującej świecy kontraktu i spotu, licznik luk, uzupełnianie dni i odcięcie miesiąca w
+  magazynie, brak zaglądania w przyszłość, warunki kandydata i przebieg z rejestrem.
+- Fakty (po ponownym pobraniu; żadna cena nie jest porównana z inną, bez bazy, bez zwrotów):
+  - 1735 dni decyzji (zamknięcia od 31.08.2020 do 31.05.2025). Bony mają wartość w każdym z nich.
+  - Wyceniony kontrakt frontowy (z pełną świecą dzienną): ADA i LINK (notowane od 20 i 22.07.2020) we wszystkich
+    1735 dniach; BNB i DOT (od 4.11.2020) w 1669; XRP w 1643, LTC w 1642 i BCH w 1640 (notowane od 30.11–3.12.2020);
+    SOL w 290 (od 14.08.2024); FIL w 99, EOS w 40, TRX w 35 i ETC w 34 (tylko kontrakty 201225 i 210326, od
+    12.2020). Poza dniami bez notowanego kontraktu (przed pierwszym notowaniem i po ostatnim kontrakcie EOS, ETC,
+    TRX i FIL) wycenionego kontraktu brakuje tylko EOS, ETC i TRX po 12.01.2021 (po 66 dni, do terminu rollu).
+  - Monety z wycenionym kontraktem frontowym: średnio 4,4 w 2020, 7,3 w 2021, 7,0 w 2022 i 2023, 7,4 w 2024 i 8,0 w
+    2025; najwyżej 11 naraz.
+  - Luki: po uzupełnieniu każdy dzień życia użytych kontraktów (poza dniem notowania i dniem dostawy) ma pełną
+    świecę, z wyjątkiem EOS, ETC i TRX 210326 od 12.01.2021 (po 73 dni). Spot ma pełną świecę w każdym dniu z
+    kontraktem frontowym.
+  - Obrót: mediana dziennego obrotu kontraktu frontowego w USD spadła z 3,2–33 mln w 2021 do 1,2–5,4 mln w 2022,
+    0,33–1,6 mln w 2023, 0,14–0,94 mln w 2024 i 0,03–1,1 mln w 2025 (BCH 30 tys., DOT 70 tys.).
+  - Świeca 23:00 bez transakcji (zamknięcie sprzed tej godziny): poniżej 0,6% dni z kontraktem frontowym u BNB,
+    XRP, ADA, LINK, LTC, SOL i FIL, 2,5–5,7% u EOS, ETC, DOT, TRX i BCH. Świeca 00:00 następnego dnia bez transakcji
+    (wykonanie po starej cenie): poniżej 0,4% dni poza BCH (4,4%), ETC i TRX (2,9%), EOS (2,5%) i DOT (2,1%).
+
+### Dane rundy 28
+- Binance spot XXXUSDT (BNB, XRP, ADA, LINK, BCH, DOT, LTC, SOL, EOS, ETC, FIL, TRX), świece dzienne z archiwum.
+- Binance COIN-M: kontrakty kwartalne XXXUSD_RRMMDD, świece godzinowe z archiwum (pliki do 05.2025, dni uzupełnione z
+  plików dziennych), ucięte w chwili dostawy (08:00 UTC w dniu z symbolu). Świeca dzienna jak w rundzie 24: otwarcie
+  świecy 00:00 i zamknięcie świecy 23:00.
+- Kontrakt COIN-M jest odwrotny (10 USD w monecie na kontrakt). Traktuję go liniowo w USD, moneta za monetę, jak
+  kontrakty Deribit w rundach 6 i 24. USDT traktuję jak USD.
+- Bony 3M: FRED DTB3 z opóźnieniem 1 dnia.
+- Okno: decyzje od zamknięcia 31.08.2020, wynik za wszystkie dni od 1.09.2020 do 31.05.2025 (1734 dni), także bez
+  pozycji. Moneta wchodzi do gry, gdy ma notowany kontrakt (punkt w czasie, także kontrakty zdjęte).
+
+### R28A — reguła (każda moneta osobno)
+- Reguła R24A bez zmian: kontrakt frontowy z rundy 6, baza roczna b = (F/S − 1) · 365/D, wejście, roll 7 dni przed
+  dostawą, wyjście, gdy b spadnie poniżej bonów. Decyzja na zamknięciu dnia, wykonanie na otwarciu następnego. Cztery
+  różnice:
+  1. Rozmiar: spot +0,08 kapitału na monetę, kontrakt −0,08 · F/S (ta sama liczba monet). Najwięcej monet z
+     wycenionym kontraktem naraz: 11, czyli najwyżej 0,88 kapitału w spocie i około tyle samo w kontraktach.
+  2. Koszty: taker 0,05% od każdej transakcji. Poślizg 7 pb na spocie (razem 12 pb) i 15 pb na kontrakcie (razem 20
+     pb, wobec 8 pb w rundzie 24), bo kontrakty altcoinów są cieńsze (fakty wyżej). Test z kosztami ×2.
+  3. Progi wynikają z tych kosztów, jak w rundzie 24: wejście, gdy (b − rf) · (D − 7)/365 > 0,64% (pełny obrót obu
+     nóg); roll, gdy (b′ − rf) · (D′ − 7)/365 > 0,40% (obrót samej nogi kontraktu).
+  4. Pełna świeca: kontrakt frontowy musi mieć w dniu decyzji otwarcie i zamknięcie (inaczej go pomijam), a wejście
+     wymaga też pełnej świecy spotu. Pozycja, której spot albo trzymany kontrakt nie ma w dniu decyzji pełnej
+     świecy dziennej (awaria albo zdjęcie kontraktu przed dostawą), jest zamykana tego dnia („exit_missing”). Nogę
+     bez świecy silnik zamknął już po jej ostatnim zamknięciu z poślizgiem 2%. Drugą nogę sprzedaję na następnym
+     otwarciu. Ponowne wejście wymaga warunku wejścia.
+- Żadna noga nie płaci fundingu. Wymaga konta, w którym monety ze spotu zabezpieczają kontrakt COIN-M. Likwidacji nie
+  modeluję.
+- Miara jak w rundach 7–27: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał.
+- **1 wariant**, bez walk-forward i bez PBO: rozmiar i koszty ustalone wyżej, progi z kosztów. Kod:
+  `cqs.strategies.cash_carry` (opcja rundy 28 w `plan`), `cqs.research.run_round28`, testy `tests/test_round28.py`.
+
+### Ocena rundy 28
+- Raport podaje:
+  - fakty o danych (jak wyżej);
+  - liczby wejść, rolli i wyjść z powodem (także „exit_missing”), udział dni w pozycji i epizody na monetę;
+  - wkład netto i koszty każdej monety, podział na nogi spot i kontraktów;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne, reżimy z dziennego zamknięcia BTCUSDT, połowy okna i podokno 2022-01..2025-05;
+  - PSR(0) i DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie i ekspozycję brutto;
+  - zlecenia, których silnik nie mógł wykonać, i wyjścia wymuszone;
+  - korelację dziennych zwrotów z R9A, R21A, R24A i R26A.
+- R28A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 20 wejść (wszystkie monety razem);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 241; przy 1734 dniach i zwrotach normalnych
+     wymaga to Sharpe około 1,97, a przy grubych ogonach więcej);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie;
+  9. dodatni wynik netto (po kosztach, przed bonami) u więcej niż połowy monet, które miały wejście;
+  10. dodatni Sharpe ponad bony w podoknie 1.01.2022–31.05.2025 (okno rundy 24, bez hossy bazy z lat 2020–2021).
+
+### Zastrzeżenia rundy 28
+- Runda jest częściowo zainspirowana danymi (R24A i R7A, opis wyżej). Ostatecznym testem pozostaje holdout.
+- Płynność: mediana dziennego obrotu kontraktu frontowego spadła z milionów USD w 2021 do setek tysięcy w latach
+  2024–2025, a u BCH i DOT w 2025 do 30–70 tys. USD. Koszt 20 pb może być za niski przy większym kapitale, a
+  pojemność strategii jest mała.
+- Ceny nieświeże: świeca 23:00 bez transakcji powtarza wcześniejsze zamknięcie, więc F może być starsze niż S, a
+  świeca 00:00 bez transakcji daje wykonanie po starej cenie. Takich dni jest do 5,7% (BCH, TRX). Szum bazy może
+  wywołać zbędne wejścia i wyjścia.
+- Odwrotność kontraktu oraz USD wobec USDT traktuję w przybliżeniu (wyżej).
+- Ryzyko kontrahenta (upadek giełdy), zdjęcia kontraktów przed dostawą (jak EOS, ETC i TRX) i zmiany zasad giełdy.
+- Binance zawiesił większość usług w Polsce od 1.07.2026. Wykonanie wymagałoby innej giełdy z kontraktami
+  kwartalnymi altcoinów. Sprawdzę to dopiero przy kandydacie.
+
+Razem 1 próba, więc N w programie wzrośnie z 240 do 241. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(242).

@@ -22,6 +22,11 @@ by the engine at the next day's open.
   day, except that a roll with no priced front closes the position.
 - Weights at a change: spot +LEG of equity and the held contract -LEG * F / S (the same number of coins); an exit
   sets both to 0; NaN (hold) in between, so both legs drift with their prices.
+- Round 28 option (`spot_open` and `q_open` given): a leg needs a full daily bar (open and close) on the decision
+  day. The front must have one (a contract without it is skipped), an entry needs the spot's, and a position whose
+  spot or held contract lacks one (an outage, or a contract delisted before delivery) is closed that day:
+  "exit_missing". The engine has already closed the leg without a bar at its last close; the other leg is sold at
+  the next open. Without these arguments the rule is round 24's, unchanged.
 """
 
 from __future__ import annotations
@@ -43,6 +48,7 @@ C_RT = 2 * (SPOT_SIDE + FUTURES_SIDE)                    # 0.0040: both legs in 
 C_ROLL = 2 * FUTURES_SIDE                                # 0.0016: one futures leg in and out
 DAY = pd.Timedelta(days=1)
 ACTIONS = ("enter", "roll", "exit_yield", "exit_roll")
+EXITS = ("exit_yield", "exit_roll", "exit_missing")      # exit_missing: round 28 option only
 
 
 def daily_from_hourly(h: pd.DataFrame) -> pd.DataFrame:
@@ -63,10 +69,12 @@ def daily_from_hourly(h: pd.DataFrame) -> pd.DataFrame:
 
 
 def front(days: pd.DatetimeIndex, q_close: pd.DataFrame, contracts: list[Contract], min_days: float = MIN_DAYS,
-          warmup: pd.Timedelta = WARMUP) -> pd.DataFrame:
-    """Front contract at the close of each day: symbol, its close F and the days D from tau = day + 1 to delivery."""
+          warmup: pd.Timedelta = WARMUP, q_open: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Front contract at the close of each day: symbol, its close F and the days D from tau = day + 1 to delivery.
+    With `q_open` (round 28) a contract also needs that day's open (a full daily bar)."""
     order = sorted(contracts, key=lambda c: c.delivery)
     Q = q_close.reindex(index=days)
+    QO = q_open.reindex(index=days) if q_open is not None else None
     sym, F, D = [None] * len(days), np.full(len(days), np.nan), np.full(len(days), np.nan)
     for k, t in enumerate(days):
         tau = t + DAY
@@ -75,6 +83,8 @@ def front(days: pd.DatetimeIndex, q_close: pd.DataFrame, contracts: list[Contrac
             if dd < min_days or c.listed > tau - warmup:
                 continue
             f = Q.at[t, c.symbol] if c.symbol in Q.columns else np.nan
+            if QO is not None and not (c.symbol in QO.columns and np.isfinite(QO.at[t, c.symbol])):
+                continue
             if np.isfinite(f):        # round 6: a contract without a close that day is skipped
                 sym[k], F[k], D[k] = c.symbol, float(f), float(dd)
                 break
@@ -87,13 +97,20 @@ def annual_basis(F, S, D):
 
 
 def plan(days: pd.DatetimeIndex, spot_close: pd.Series, q_close: pd.DataFrame, contracts: list[Contract],
-         rf: pd.Series, c_rt: float = C_RT, c_roll: float = C_ROLL, min_days: float = MIN_DAYS) -> pd.DataFrame:
+         rf: pd.Series, c_rt: float = C_RT, c_roll: float = C_ROLL, min_days: float = MIN_DAYS,
+         spot_open: pd.Series | None = None, q_open: pd.DataFrame | None = None) -> pd.DataFrame:
     """One row per day: the front, the held contract after the decision, its basis and the action taken.
-    `rf` is the T-bill yield usable at each decision (indexed by the day whose close is the decision)."""
-    fr = front(days, q_close, contracts, min_days)
+    `rf` is the T-bill yield usable at each decision (indexed by the day whose close is the decision).
+    `spot_open` and `q_open` (both or neither) switch on the round 28 option (module docstring)."""
+    if (spot_open is None) != (q_open is None):
+        raise ValueError("pass both spot_open and q_open, or neither")
+    full = q_open is not None
+    fr = front(days, q_close, contracts, min_days, q_open=q_open)
     S = spot_close.reindex(days).to_numpy(dtype=float)
     R = rf.reindex(days).to_numpy(dtype=float)
     Q = q_close.reindex(index=days)
+    SO = spot_open.reindex(days).to_numpy(dtype=float) if full else None
+    QO = q_open.reindex(index=days) if full else None
     deliv = {c.symbol: c.delivery for c in contracts}
     held: str | None = None
     rows = []
@@ -104,8 +121,12 @@ def plan(days: pd.DatetimeIndex, spot_close: pd.Series, q_close: pd.DataFrame, c
         s, r = S[k], R[k]
         action, b_used, D_used, F_used = "", np.nan, np.nan, np.nan
         ok_sr = np.isfinite(s) and s > 0 and np.isfinite(r)
-        if held is None:
-            if ok_sr and f is not None and np.isfinite(Ff) and Df > min_days:
+        spot_bar = not full or (np.isfinite(SO[k]) and np.isfinite(s))
+        if held is not None and full and not (spot_bar and held in QO.columns and np.isfinite(QO.at[t, held])
+                                              and np.isfinite(Q.at[t, held])):
+            held, action = None, "exit_missing"               # round 28: a leg without a full bar today
+        elif held is None:
+            if ok_sr and spot_bar and f is not None and np.isfinite(Ff) and Df > min_days:
                 b = float(annual_basis(Ff, s, Df))
                 if (b - r) * (Df - min_days) / 365.0 > c_rt:
                     held, action = f, "enter"
@@ -146,7 +167,7 @@ def weights(days: pd.DatetimeIndex, pl: pd.DataFrame, spot_col: str, contract_co
         a = row["action"]
         if not a:
             continue
-        if a in ("exit_yield", "exit_roll"):
+        if a in EXITS:
             W.at[t, spot_col] = 0.0
             if prev is not None:
                 W.at[t, prev] = 0.0
@@ -172,7 +193,7 @@ def episodes(pl: pd.DataFrame) -> pd.DataFrame:
         elif a == "roll" and cur is not None:
             cur["contracts"].append(row["held"])
             cur["rolls"] += 1
-        elif a in ("exit_yield", "exit_roll") and cur is not None:
+        elif a in EXITS and cur is not None:
             cur |= {"exit": t, "exit_reason": a, "days": int((t - cur["enter"]) / DAY)}
             rows.append(cur)
             cur = None
