@@ -1,0 +1,41 @@
+{
+ "family": "R22A",
+ "candidate": false,
+ "checks": {
+  "rebalances_ge_100": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "excess": {
+  "start": "2023-03-13",
+  "end": "2025-05-31",
+  "days": 811,
+  "sharpe": -0.9140629441388466,
+  "sortino": -1.1108163580649961,
+  "cagr": -0.14976771177962356,
+  "max_drawdown": -0.33596772503824257,
+  "calmar": -0.44578005748193755,
+  "total_return": -0.30267004024373245
+ },
+ "excess_costs_x2": {
+  "start": "2023-03-13",
+  "end": "2025-05-31",
+  "days": 811,
+  "sharpe": -1.4181272810351901,
+  "sortino": -1.6996764105793596,
+  "cagr": -0.2174741162331839,
+  "max_drawdown": -0.44140847051507603,
+  "calmar": -0.4926822450403253,
+  "total_return": -0.4200869380034149
+ },
+ "psr_vs_0": 0.0626345240338106,
+ "dsr_program_null_variance": 0.00018321865462613378,
+ "n_trials_program": 235,
+ "rebalances_with_positions": 115,
+ "candidates": []
+}

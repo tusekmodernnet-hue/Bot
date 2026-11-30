@@ -1,0 +1,231 @@
+{
+ "family": "R22A",
+ "variant": "r22a_top_trader_positions(week=7, lookback=90)",
+ "market": "R14A liquid universe (age >= 90d, 20M, no BTC): weekly top quintile of the top-trader long/short position ratio z-score (7-day mean vs its 90 days) long, bottom quintile short, equal weights +0.5/-0.5, 1d",
+ "data": "d38c27e3e696cce0",
+ "period": [
+  "2023-03-13",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": 10.0
+ },
+ "rebalance": "band 20% of each target notional",
+ "facts": {
+  "members": 349,
+  "missing_metrics": [],
+  "missing_funding": [],
+  "member_sundays": 14772,
+  "coverage": 0.9989845653939886,
+  "coverage_by_year": {
+   "2023": 0.9981693363844394,
+   "2024": 1.0,
+   "2025": 0.9975770162686051
+  },
+  "mean_members_per_sunday": 128.45217391304348,
+  "mean_with_si_per_sunday": 128.3217391304348,
+  "first_sunday_with_si": "2023-03-19",
+  "first_sunday_with_positions_in_all_data": "2023-03-12",
+  "sundays": 115,
+  "sundays_with_positions": 115,
+  "mean_long_names": 26.069565217391304,
+  "mean_short_names": 25.252173913043478,
+  "long_leg_weekly_kept_share": 0.5366039006651818,
+  "ln_ratio_median": 0.3117094137322972,
+  "ln_ratio_p10_p90": [
+   -0.02490090879289555,
+   0.9050567138312399
+  ]
+ },
+ "decisions": {
+  "rebalances_with_positions": 115,
+  "days_with_positions": 1.0,
+  "contracts_traded": 335,
+  "mean_long_names": 26.04315659679408,
+  "mean_short_names": 25.161528976572132
+ },
+ "excess": {
+  "start": "2023-03-13",
+  "end": "2025-05-31",
+  "days": 811,
+  "sharpe": -0.9140629441388466,
+  "sortino": -1.1108163580649961,
+  "cagr": -0.14976771177962356,
+  "max_drawdown": -0.33596772503824257,
+  "calmar": -0.44578005748193755,
+  "total_return": -0.30267004024373245
+ },
+ "excess_costs_x2": {
+  "start": "2023-03-13",
+  "end": "2025-05-31",
+  "days": 811,
+  "sharpe": -1.4181272810351901,
+  "sortino": -1.6996764105793596,
+  "cagr": -0.2174741162331839,
+  "max_drawdown": -0.44140847051507603,
+  "calmar": -0.4926822450403253,
+  "total_return": -0.4200869380034149
+ },
+ "by_year": {
+  "2023": -0.13365133285881325,
+  "2024": -0.12910191431852402,
+  "2025": -0.07577379751984115
+ },
+ "sharpe_halves": [
+  -1.4198306138284407,
+  -0.6392817045070852
+ ],
+ "regimes": {
+  "bull": {
+   "days": 372,
+   "sharpe": 0.37328143403977876,
+   "total_return": 0.04213625560991341
+  },
+  "bear": {
+   "days": 8,
+   "sharpe": 0.8472954705769435,
+   "total_return": 0.0025148463550939137
+  },
+  "range": {
+   "days": 431,
+   "sharpe": -1.7513411399217507,
+   "total_return": -0.3325434390454559
+  },
+  "high_vol": {
+   "days": 9,
+   "sharpe": -10.348960749385133,
+   "total_return": -0.026430631202384425
+  }
+ },
+ "psr_vs_0": 0.0626345240338106,
+ "dsr_program_null_variance": 0.00018321865462613378,
+ "dsr_null_variance_1_over_window": 1.2786946683181867e-06,
+ "n_trials_program": 235,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2023-03-13",
+   "end": "2025-05-31",
+   "days": 811,
+   "sharpe": 1.4980598930623583,
+   "sortino": 2.4008560871615434,
+   "cagr": 0.8422901189590057,
+   "max_drawdown": -0.29372197613470974,
+   "calmar": 2.867644192114199,
+   "total_return": 2.886903122630988
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2023-03-13",
+   "end": "2025-05-31",
+   "days": 811,
+   "sharpe": 1.084799577105903,
+   "sortino": 1.7136223246038493,
+   "cagr": 0.45782907358319225,
+   "max_drawdown": -0.3254096186592811,
+   "calmar": 1.4069315943071752,
+   "total_return": 1.3106950060502465
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2023-03-13",
+   "end": "2025-05-31",
+   "days": 811,
+   "sharpe": 0.9802337864459608,
+   "sortino": 1.508589098869976,
+   "cagr": 0.46121310751632993,
+   "max_drawdown": -0.4894963644537914,
+   "calmar": 0.9422196792635599,
+   "total_return": 1.3226297830032112
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2023-03-13",
+   "end": "2025-05-31",
+   "days": 811,
+   "sharpe": 0.8984082624132588,
+   "sortino": 1.3873594002485408,
+   "cagr": 0.3291658709767753,
+   "max_drawdown": -0.30225135529102454,
+   "calmar": 1.089046799012153,
+   "total_return": 0.8818403822729195
+  }
+ },
+ "gross_split": {
+  "long": {
+   "price_total": 0.46392964984905183,
+   "price_by_year": {
+    "2023": 0.28962192217675503,
+    "2024": 0.28877360630242843,
+    "2025": -0.11446587863013165
+   },
+   "funding_received": -0.0797015990784365
+  },
+  "short": {
+   "price_total": -0.3487733677251176,
+   "price_by_year": {
+    "2023": -0.2577365114018654,
+    "2024": -0.28322100931593047,
+    "2025": 0.19218415299267813
+   },
+   "funding_received": -0.05752123518197312
+  }
+ },
+ "information_coefficient": {
+  "weeks": 114,
+  "mean": 0.011370420942274561,
+  "t": 1.0359657760629903,
+  "share_positive": 0.5350877192982456,
+  "by_year": {
+   "2023": 0.007830058009728271,
+   "2024": 0.006367791498116183,
+   "2025": 0.03181201965543355
+  }
+ },
+ "si_vs_past_week_return": {
+  "weeks": 115,
+  "mean": -0.059315204616859116,
+  "t": -5.245413452793301,
+  "share_positive": 0.2608695652173913,
+  "by_year": {
+   "2023": -0.047134468591927214,
+   "2024": -0.07792779877567566,
+   "2025": -0.037588348273462975
+  }
+ },
+ "engine_metrics": {
+  "sharpe": -0.4895848176044621,
+  "cagr": -0.055053626473949624,
+  "max_drawdown": -0.3014561738061208,
+  "n_trades": 2809,
+  "win_rate": 0.4944820220719117,
+  "profit_factor": 0.9347799787108356,
+  "exposure": 0.41001011122345804,
+  "turnover_per_year": 19.252509141760008,
+  "costs_paid": 0.1611814730920431,
+  "funding_paid": 0.12456924971752159
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 811,
+   "correlation": -0.16226134566692865
+  },
+  "R14A": {
+   "common_days": 811,
+   "correlation": -0.4269539700145355
+  },
+  "R21A": {
+   "common_days": 811,
+   "correlation": -0.26294536359647214
+  }
+ },
+ "checks": {
+  "rebalances_ge_100": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "candidate": false
+}
