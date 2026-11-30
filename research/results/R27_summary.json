@@ -1,0 +1,43 @@
+{
+ "family": "R27A",
+ "verdict": "negative",
+ "candidate": false,
+ "checks": {
+  "straddles_ge_300": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false,
+  "both_coins_positive": false
+ },
+ "excess": {
+  "start": "2020-01-03",
+  "end": "2025-05-30",
+  "days": 1975,
+  "sharpe": -0.550984900639182,
+  "sortino": -0.6413223861181963,
+  "cagr": -0.0371248912209069,
+  "max_drawdown": -0.22683780592450642,
+  "calmar": -0.16366271517042613,
+  "total_return": -0.185112364102053
+ },
+ "excess_costs_x2": {
+  "start": "2020-01-03",
+  "end": "2025-05-30",
+  "days": 1975,
+  "sharpe": -0.8159056911681439,
+  "sortino": -0.9434526231664478,
+  "cagr": -0.0536998145609382,
+  "max_drawdown": -0.2898033743403121,
+  "calmar": -0.18529740960807187,
+  "total_return": -0.25818860655671816
+ },
+ "psr_vs_0": 0.0909215764200465,
+ "dsr_program_null_variance": 9.547740722100849e-06,
+ "n_trials_program": 240,
+ "straddles": 436,
+ "candidates": []
+}

@@ -1,0 +1,598 @@
+{
+ "family": "R27A",
+ "variant": "r27a_hedged_monthly_straddle(leg=0.05)",
+ "market": "BTC+ETH Deribit monthly options, 2020-2025: every Friday at 08:00 UTC sell the straddle of the monthly expiry at least 21 days ahead at the listed strike nearest to the perpetual, 0.05 of equity in underlying notional per coin, leg and sale, held to the delivery price; delta hedged daily at 08:00 with the perpetual; each leg fills one tick off the opening trade of its first traded hour from 08:00 to 19:59",
+ "data": "7cf5b13eeb77bcfd",
+ "period": [
+  "2020-01-03",
+  "2025-05-30"
+ ],
+ "measure": "excess over T-bills on the capital tied (50% of the gross underlying notional of the open straddles, at most the equity)",
+ "costs": {
+  "ticks": 1,
+  "fee_rate": 0.0003,
+  "fee_cap": 0.125,
+  "delivery_fee": 0.00015,
+  "delivery_cap": 0.125,
+  "hedge_taker_fee": 0.0005,
+  "hedge_slippage_bps": 2.0
+ },
+ "facts": {
+  "entry_days": 280,
+  "fill_hours": 12,
+  "coins": {
+   "BTC": {
+    "rows": 280,
+    "listed": 280,
+    "both_legs_traded": 211,
+    "share_traded": 0.7535714285714286,
+    "both_legs_traded_first_hour_only": 126,
+    "traded_by_year": {
+     "2020": 47,
+     "2021": 34,
+     "2022": 31,
+     "2023": 38,
+     "2024": 44,
+     "2025": 17
+    },
+    "rows_by_year": {
+     "2020": 52,
+     "2021": 53,
+     "2022": 52,
+     "2023": 52,
+     "2024": 52,
+     "2025": 19
+    },
+    "call_only_traded": 1,
+    "put_only_traded": 2,
+    "round_strikes": {
+     "multiple_of": 1000,
+     "share_of_listed": 0.8107142857142857,
+     "share_traded_round": 0.8414096916299559,
+     "share_traded_other": 0.37735849056603776
+    },
+    "tenor_days": {
+     "min": 21.0,
+     "median": 35.0,
+     "max": 49.0
+    },
+    "probes": {
+     "1": 195,
+     "2": 69,
+     "3": 3,
+     "4": 11,
+     "5": 1,
+     "6": 1
+    },
+    "strike_distance_median": 0.005962886893617236,
+    "strike_distance_p90": 0.017275380066413104,
+    "fill_hour_after_08": {
+     "median": 0.0,
+     "p90": 2.0,
+     "share_first_hour": 0.7411764705882353
+    },
+    "straddle_price_coin_median_by_year": {
+     "2020": 0.14049999999999999,
+     "2021": 0.19225,
+     "2022": 0.14400000000000002,
+     "2023": 0.10025,
+     "2024": 0.13025,
+     "2025": 0.118
+    },
+    "implied_vol_at_sale_median_by_year": {
+     "2020": 0.589996276423335,
+     "2021": 0.8200774582102894,
+     "2022": 0.6561038304120301,
+     "2023": 0.4354003135114908,
+     "2024": 0.5265746278688311,
+     "2025": 0.5103563912212848
+    },
+    "hourly_marks": {
+     "marks": 13200,
+     "share_with_trade_in_24h": 0.9228030303030303
+    }
+   },
+   "ETH": {
+    "rows": 280,
+    "listed": 280,
+    "both_legs_traded": 225,
+    "share_traded": 0.8035714285714286,
+    "both_legs_traded_first_hour_only": 134,
+    "traded_by_year": {
+     "2020": 33,
+     "2021": 42,
+     "2022": 46,
+     "2023": 44,
+     "2024": 43,
+     "2025": 17
+    },
+    "rows_by_year": {
+     "2020": 52,
+     "2021": 53,
+     "2022": 52,
+     "2023": 52,
+     "2024": 52,
+     "2025": 19
+    },
+    "call_only_traded": 4,
+    "put_only_traded": 5,
+    "round_strikes": {
+     "multiple_of": 100,
+     "share_of_listed": 0.6,
+     "share_traded_round": 0.9166666666666666,
+     "share_traded_other": 0.6339285714285714
+    },
+    "tenor_days": {
+     "min": 21.0,
+     "median": 35.0,
+     "max": 49.0
+    },
+    "probes": {
+     "1": 69,
+     "2": 46,
+     "3": 40,
+     "4": 41,
+     "5": 25,
+     "6": 13,
+     "7": 11,
+     "8": 8,
+     "9": 9,
+     "10": 11,
+     "12": 1,
+     "15": 1,
+     "16": 1,
+     "17": 1,
+     "19": 2,
+     "20": 1
+    },
+    "strike_distance_median": 0.007425788070949291,
+    "strike_distance_p90": 0.01972721064703736,
+    "fill_hour_after_08": {
+     "median": 0.0,
+     "p90": 3.0,
+     "share_first_hour": 0.7276688453159041
+    },
+    "straddle_price_coin_median_by_year": {
+     "2020": 0.1595,
+     "2021": 0.244,
+     "2022": 0.1815,
+     "2023": 0.10400000000000001,
+     "2024": 0.1515,
+     "2025": 0.14100000000000001
+    },
+    "implied_vol_at_sale_median_by_year": {
+     "2020": 0.7536492846906184,
+     "2021": 0.9536944445222615,
+     "2022": 0.7651167944073677,
+     "2023": 0.4537092247977852,
+     "2024": 0.6119878590106965,
+     "2025": 0.6635752409696579
+    },
+    "hourly_marks": {
+     "marks": 14082,
+     "share_with_trade_in_24h": 0.9023576196562988
+    }
+   }
+  },
+  "expiries": 65,
+  "delivery_missing": {
+   "BTC": 0,
+   "ETH": 0
+  },
+  "rf_missing_days": 0,
+  "perp_bars_missing": {
+   "BTC": 0,
+   "ETH": 0
+  },
+  "funding_hours": {
+   "BTC": 47374,
+   "ETH": 47374
+  }
+ },
+ "decisions": {
+  "straddles": 436,
+  "by_coin": {
+   "BTC": 211,
+   "ETH": 225
+  },
+  "contribution_by_coin": {
+   "BTC": -0.04030011067838287,
+   "ETH": -0.15295460840829506
+  },
+  "open_straddles_mean": {
+   "BTC": 3.4486075949367088,
+   "ETH": 3.6789873417721517
+  }
+ },
+ "excess": {
+  "start": "2020-01-03",
+  "end": "2025-05-30",
+  "days": 1975,
+  "sharpe": -0.550984900639182,
+  "sortino": -0.6413223861181963,
+  "cagr": -0.0371248912209069,
+  "max_drawdown": -0.22683780592450642,
+  "calmar": -0.16366271517042613,
+  "total_return": -0.185112364102053
+ },
+ "excess_costs_x2": {
+  "start": "2020-01-03",
+  "end": "2025-05-30",
+  "days": 1975,
+  "sharpe": -0.8159056911681439,
+  "sortino": -0.9434526231664478,
+  "cagr": -0.0536998145609382,
+  "max_drawdown": -0.2898033743403121,
+  "calmar": -0.18529740960807187,
+  "total_return": -0.25818860655671816
+ },
+ "by_year": {
+  "2020": -0.014782611179273597,
+  "2021": -0.03894688436921123,
+  "2022": -0.006020236931710388,
+  "2023": -0.05814138804880786,
+  "2024": -0.04820921746885953,
+  "2025": -0.03414147193857053
+ },
+ "sharpe_halves": [
+  -0.38761116213519076,
+  -0.7597240217950233
+ ],
+ "regimes": {
+  "bull": {
+   "days": 787,
+   "sharpe": -1.0917724154009691,
+   "total_return": -0.15114733048207152
+  },
+  "bear": {
+   "days": 294,
+   "sharpe": -0.9227379370285625,
+   "total_return": -0.06185743868140059
+  },
+  "range": {
+   "days": 805,
+   "sharpe": 0.38490278679590284,
+   "total_return": 0.043388275908765817
+  },
+  "high_vol": {
+   "days": 280,
+   "sharpe": 1.1622165967482443,
+   "total_return": 0.07871290576112844
+  }
+ },
+ "psr_vs_0": 0.0909215764200465,
+ "dsr_program_null_variance": 9.547740722100849e-06,
+ "dsr_null_variance_1_over_window": 9.452534439971054e-06,
+ "n_trials_program": 240,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": 0.8937916944058018,
+   "sortino": 1.300332425215724,
+   "cagr": 0.43755474944541195,
+   "max_drawdown": -0.7891769224313874,
+   "calmar": 0.5544444306573775,
+   "total_return": 6.126874600494672
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": 0.822994019980925,
+   "sortino": 1.2516395842812993,
+   "cagr": 0.3070039635000754,
+   "max_drawdown": -0.6784153716206284,
+   "calmar": 0.452530966046201,
+   "total_return": 3.257646027559435
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": 0.9313846182719392,
+   "sortino": 1.335964272676145,
+   "cagr": 0.4951016832405779,
+   "max_drawdown": -0.7728488084923333,
+   "calmar": 0.6406190677920794,
+   "total_return": 7.813251105159399
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": 1.0249159119623488,
+   "sortino": 1.5136637632818999,
+   "cagr": 0.4547258647934822,
+   "max_drawdown": -0.5139943920834382,
+   "calmar": 0.8846903230797608,
+   "total_return": 6.599800122307941
+  }
+ },
+ "single_coin_runs": {
+  "BTC": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": -0.2510535636935818,
+   "sortino": -0.2995343478168882,
+   "cagr": -0.007817195644827746,
+   "max_drawdown": -0.09108423310893221,
+   "calmar": -0.08582380701914423,
+   "total_return": -0.041575720892804036
+  },
+  "ETH": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": -0.613038816711387,
+   "sortino": -0.7108413726564575,
+   "cagr": -0.028819508801625537,
+   "max_drawdown": -0.1515869854964219,
+   "calmar": -0.1901186220389995,
+   "total_return": -0.1463486126736082
+  }
+ },
+ "tbill_mean_window": 0.026213670886075947,
+ "raw_return_metrics": {
+  "sharpe": -0.3936954118287956,
+  "cagr": -0.027253731723732244,
+  "max_drawdown": -0.18474366965299782,
+  "n_trades": 872,
+  "exposure": 0.999493670886076,
+  "sharpe_excess": -0.550984900639182,
+  "total_excess_return": -0.185112364102053
+ },
+ "diagnostics": {
+  "coins": {
+   "BTC": {
+    "straddles": 211,
+    "contribution_sum": -0.04030011067838287,
+    "pnl_parts_over_equity": {
+     "option_pnl": -0.3203312961424415,
+     "hedge_pnl": 0.417246101270183,
+     "funding": -0.06621249741519977,
+     "hedge_cost": -0.02619601475385182,
+     "entry_cost": -0.01688887498958065,
+     "delivery_fee": -0.0016851123776079062
+    },
+    "payoff_over_premium": 1.1514001772045068,
+    "iv_entry_mean": 0.6085858696409593,
+    "rv_over_life_mean": 0.5780676925634161,
+    "share_iv_above_rv": 0.6635071090047393,
+    "by_year": {
+     "2020": {
+      "straddles": 44,
+      "iv_entry_mean": 0.6429169408977031,
+      "rv_mean": 0.5982669801725438,
+      "contribution": 0.014613137928545732
+     },
+     "2021": {
+      "straddles": 34,
+      "iv_entry_mean": 0.8603949213948319,
+      "rv_mean": 0.8291887051094176,
+      "contribution": -0.010667590718727209
+     },
+     "2022": {
+      "straddles": 33,
+      "iv_entry_mean": 0.6502486251294614,
+      "rv_mean": 0.6366262539805548,
+      "contribution": 0.0030532646907051927
+     },
+     "2023": {
+      "straddles": 38,
+      "iv_entry_mean": 0.42769328200895534,
+      "rv_mean": 0.41985070871928526,
+      "contribution": -0.03116068212471388
+     },
+     "2024": {
+      "straddles": 42,
+      "iv_entry_mean": 0.5414458114919918,
+      "rv_mean": 0.49074754014457933,
+      "contribution": -0.01723550366704028
+     },
+     "2025": {
+      "straddles": 20,
+      "iv_entry_mean": 0.5209286169521511,
+      "rv_mean": 0.49408650154025907,
+      "contribution": 0.0010972632128475723
+     }
+    },
+    "worst_straddles": [
+     {
+      "entry": "2020-12-11",
+      "expiry": "2021-01-29",
+      "iv_entry": 0.6545476630330085,
+      "rv": 1.170248724123553,
+      "pnl_option_plus_hedge_over_notional": -0.11867563262406745
+     },
+     {
+      "entry": "2021-04-30",
+      "expiry": "2021-05-28",
+      "iv_entry": 0.6705745458602905,
+      "rv": 0.9588669180414875,
+      "pnl_option_plus_hedge_over_notional": -0.10041572720438693
+     },
+     {
+      "entry": "2021-05-07",
+      "expiry": "2021-05-28",
+      "iv_entry": 0.6318393841385841,
+      "rv": 1.0262715335150938,
+      "pnl_option_plus_hedge_over_notional": -0.10020497378054946
+     },
+     {
+      "entry": "2023-02-10",
+      "expiry": "2023-03-31",
+      "iv_entry": 0.4647153794765473,
+      "rv": 0.6746064614862918,
+      "pnl_option_plus_hedge_over_notional": -0.09727377738499046
+     },
+     {
+      "entry": "2020-12-25",
+      "expiry": "2021-01-29",
+      "iv_entry": 0.7461539756506681,
+      "rv": 1.2554726035372763,
+      "pnl_option_plus_hedge_over_notional": -0.09558068144465241
+     }
+    ]
+   },
+   "ETH": {
+    "straddles": 225,
+    "contribution_sum": -0.15295460840829506,
+    "pnl_parts_over_equity": {
+     "option_pnl": -0.4624259768117895,
+     "hedge_pnl": 0.46324877844058254,
+     "funding": -0.07589731892939325,
+     "hedge_cost": -0.02909708148701704,
+     "entry_cost": -0.018013942235472896,
+     "delivery_fee": -0.0018194876098245453
+    },
+    "payoff_over_premium": 1.1243318211339979,
+    "iv_entry_mean": 0.7266605510860682,
+    "rv_over_life_mean": 0.7556203472825835,
+    "share_iv_above_rv": 0.5155555555555555,
+    "by_year": {
+     "2020": {
+      "straddles": 30,
+      "iv_entry_mean": 0.7610536836087701,
+      "rv_mean": 0.7987261792577607,
+      "contribution": -0.027657792040900298
+     },
+     "2021": {
+      "straddles": 42,
+      "iv_entry_mean": 1.0520448612581406,
+      "rv_mean": 1.0361948381605577,
+      "contribution": -0.02514581662893816
+     },
+     "2022": {
+      "straddles": 46,
+      "iv_entry_mean": 0.8061787317061553,
+      "rv_mean": 0.8515853928030599,
+      "contribution": -0.007151892682231917
+     },
+     "2023": {
+      "straddles": 44,
+      "iv_entry_mean": 0.45417762733995914,
+      "rv_mean": 0.45307233240639805,
+      "contribution": -0.027736561451958498
+     },
+     "2024": {
+      "straddles": 44,
+      "iv_entry_mean": 0.6095635896548628,
+      "rv_mean": 0.6226697526998897,
+      "contribution": -0.03052049080163988
+     },
+     "2025": {
+      "straddles": 19,
+      "iv_entry_mean": 0.6627523214213159,
+      "rv_mean": 0.8435278812888228,
+      "contribution": -0.034742054802626314
+     }
+    },
+    "worst_straddles": [
+     {
+      "entry": "2021-04-16",
+      "expiry": "2021-05-28",
+      "iv_entry": 0.7821803845465183,
+      "rv": 1.4410300503290614,
+      "pnl_option_plus_hedge_over_notional": -0.21772497087735965
+     },
+     {
+      "entry": "2021-04-09",
+      "expiry": "2021-04-30",
+      "iv_entry": 0.6856125183403492,
+      "rv": 1.2579481552284444,
+      "pnl_option_plus_hedge_over_notional": -0.1678479578206417
+     },
+     {
+      "entry": "2020-12-18",
+      "expiry": "2021-01-29",
+      "iv_entry": 0.9136028595268728,
+      "rv": 1.5767029621683384,
+      "pnl_option_plus_hedge_over_notional": -0.1559873014871267
+     },
+     {
+      "entry": "2021-01-01",
+      "expiry": "2021-01-29",
+      "iv_entry": 0.9556342784315347,
+      "rv": 1.811081006829135,
+      "pnl_option_plus_hedge_over_notional": -0.14445853251012286
+     },
+     {
+      "entry": "2021-05-07",
+      "expiry": "2021-05-28",
+      "iv_entry": 0.9420751351863146,
+      "rv": 1.6108916230624637,
+      "pnl_option_plus_hedge_over_notional": -0.1345613945116764
+     }
+    ]
+   }
+  },
+  "worst_days": {
+   "2024-05-21": -0.03566772128727305,
+   "2021-05-22": -0.028170090639705735,
+   "2021-01-04": -0.02784432078003339,
+   "2020-03-13": -0.025783147366281057,
+   "2021-05-20": -0.024308132312771742,
+   "2022-10-26": -0.024112310752659846,
+   "2024-08-05": -0.02194241019505392,
+   "2025-02-03": -0.021552349101401476,
+   "2025-04-07": -0.02069034244332484,
+   "2021-02-09": -0.020655023804190792
+  },
+  "best_days": {
+   "2021-05-21": 0.024680044625042294,
+   "2022-05-13": 0.017643303886872505,
+   "2025-02-04": 0.014277133359237098,
+   "2021-05-18": 0.012753211384313883,
+   "2021-02-25": 0.011997078792044754,
+   "2021-05-23": 0.011212885482097224,
+   "2020-08-03": 0.010473854211999565,
+   "2021-01-05": 0.010362107415734418,
+   "2024-08-09": 0.009946250258869036,
+   "2021-04-24": 0.009324912620952213
+  },
+  "share_days_positive": 0.6045569620253165,
+  "skew": -2.9156170238464085,
+  "excess_kurtosis": 22.92403852622776,
+  "same_sales_unhedged": {
+   "start": "2020-01-03",
+   "end": "2025-05-30",
+   "days": 1975,
+   "sharpe": -0.7172377003216236,
+   "sortino": -0.9883449691771237,
+   "cagr": -0.16376066688824065,
+   "max_drawdown": -0.6287460042736797,
+   "calmar": -0.2604559961815028,
+   "total_return": -0.6200433761565569
+  },
+  "correlation_with_leads": {
+   "R9A": {
+    "days": 1246,
+    "corr": 0.05930885882200607
+   },
+   "R21A": {
+    "days": 1246,
+    "corr": -0.05469068972673096
+   },
+   "R24A": {
+    "days": 1246,
+    "corr": 0.034523864429523696
+   }
+  }
+ },
+ "checks": {
+  "straddles_ge_300": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false,
+  "both_coins_positive": false
+ },
+ "candidate": false,
+ "verdict": "negative"
+}
