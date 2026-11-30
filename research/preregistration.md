@@ -2496,3 +2496,176 @@ Co zrobiłem przed tym zapisem:
 
 Razem 1 próba, więc N w programie wzrośnie z 238 do 239. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (240).
+
+## Runda 27 — premia za zmienność opcji miesięcznych BTC i ETH na Deribit: cotygodniowa sprzedaż straddle'a z dziennym zabezpieczeniem delty perpetualem, dane 2020–2025 (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–26 (239 prób) nie dały kandydata. Rundy 25 i 26 badały opcje jednodniowe. R25A (codzienna sprzedaż
+jednodniowego straddle'a bez zabezpieczenia) straciła: Sharpe ponad bony −1,85, wypłata wyniosła 103% premii na BTC
+i 109% na ETH. R26A (weekendowy kalendarz tych opcji) potwierdziła wzór dni tygodnia na latach 2020–2021, ale z
+Sharpe 0,99 i DSR 0,37. Literatura mierzy premię za zmienność kryptowalut na horyzoncie miesiąca, a nie dnia. Runda
+27 sprawdza ją na tym horyzoncie: na opcjach miesięcznych, zabezpieczonych deltą jak u Bakshiego i Kapadii.
+
+Hipoteza rundy 27: zmienność implikowana miesięcznych opcji BTC i ETH na Deribit przewyższa średnio zmienność, która
+potem się realizuje. Sprzedany straddle, zabezpieczany codziennie deltą, zarabia w przybliżeniu sumę
+½ · Γ · S² · (σ_impl² − σ_zreal²) · Δt po dniach swojego życia, minus koszty. Zabezpieczenie usuwa większość ryzyka
+kierunku, które w R25A decydowało o wyniku. Koszty są względnie niższe niż w opcjach dziennych: przy medianie ceny
+straddle'a 10–24% ceny monety (fakty niżej) tick i opłata przy sprzedaży to około 1% premii, wobec około 8% w
+opcjach dziennych. Dochodzi koszt codziennego zabezpieczenia.
+
+Źródła: jak w rundzie 25 (Almeida, Grith, Miftachov, Wang: premia za wariancję BTC na horyzoncie miesiąca średnio 14%
+rocznie w latach 07.2017–12.2022; Alexander i Imeraj; Carr i Wu 2009). Bakshi i Kapadia (2003) mierzą wynik opcji
+zabezpieczonej deltą, czyli konstrukcję tej rundy, dla opcji na S&P 500: kupujący średnio traci. Żadna z tych prac
+nie obejmuje lat 2023–2025 na kryptowalutach.
+
+Co wiem przed testem:
+- Z rundy 25: opcje jednodniowe w latach 2022–2025 nie miały premii. Z rund 25 i 26: opcje dzienne obejmujące
+  weekend były za drogie. Opcja miesięczna obejmuje około 5 weekendów, więc jeśli tak samo wycenia weekendy, ten
+  efekt sprzyja sprzedającemu. Nie liczyłem tego.
+- Z wiedzy ogólnej: duże ruchy 12.03.2020, 19.05.2021, załamania z 2022 roku (Terra/Luna, FTX), 5.08.2024 i 04.2025
+  oraz rekordowo niska zmienność zrealizowana BTC w 2023 roku. W takich dniach sprzedany straddle traci, a
+  zabezpieczenie raz dziennie nie chroni przed ruchem w ciągu dnia.
+- Fakty niżej podają medianę zmienności implikowanej przy sprzedaży według lat. Z wiedzy ogólnej z grubsza znam
+  zmienność zrealizowaną BTC i ETH w tych latach, więc przybliżone porównanie da się zrobić w pamięci. Zmienności
+  zrealizowanej w tym oknie nie liczyłem, wyniku żadnego straddle'a też nie.
+- R2C: jak w rundzie 25, poziomu różnicy DVOL i zmienności zrealizowanej nie oglądałem.
+- Holdout: cen rozliczenia nie pobierałem ponownie, używam zbioru rundy 26 (do 31.05.2025). Świece opcji kończą się
+  30.05.2025 o 07:00. Żadnych danych z okresu holdoutu nie pobierałem ani nie oglądałem.
+
+Co zrobiłem przed tym zapisem:
+- Moduł `cqs.data.deribit_options` dostał ogólną funkcję wiersza opcji (`option_row`, wiersz jak w rundach 25–26;
+  `atm_row` z niej korzysta, a testy rund 25 i 26 przechodzą) oraz funkcje opcji miesięcznych: termin (ostatni piątek
+  miesiąca, 08:00 UTC), wybór terminu co najmniej 21 dni naprzód i świece godzinowe opcji.
+- Dla 280 piątków od 3.01.2020 do 9.05.2025 pobrałem wybór strike'u (sprawdzenie kolejnych strike'ów) ze świecami
+  1-minutowymi od 08:00 do 08:59 oraz świece godzinowe każdej wybranej opcji od jej pierwszej sprzedaży do godziny
+  przed wygaśnięciem: 468 opcji BTC i 451 ETH, 327 724 i 327 745 świec, w nowych zbiorach `options_atm_monthly` i
+  `options_monthly_hours`.
+- Pierwotny plan zakładał wypełnienia jak w rundach 25–26: pierwsza minuta z transakcją od 08:00 do 08:59. Obie nogi
+  miały transakcję w tej godzinie tylko w 126 tygodniach na BTC (45%) i 134 na ETH (48%), razem 260, mniej niż
+  minimum 300. Przyczyną są mało płynne strike'i: obie nogi strike'u BTC niebędącego wielokrotnością 1000 miały
+  transakcję w ciągu 12 godzin w 38% tygodni, a wielokrotności 1000 w 84%; na ETH 63% wobec 92% (wielokrotności 100).
+  Nie zmieniłem wyboru strike'u, bo odsunąłby straddle od ceny. Wydłużyłem okno wypełnienia do 12 godzin na
+  świecach godzinowych. Decyzję podjąłem na podstawie samego pokrycia transakcjami, przed policzeniem jakiegokolwiek
+  zwrotu, wyniku straddle'a albo porównania ceny rozliczenia ze strike'iem.
+- Sprawdziłem, że otwarcie świecy godzinowej to pierwsza transakcja w tej godzinie. Dla nóg z transakcją od 08:00 do
+  08:59 równa się ono otwarciu pierwszej minuty z transakcją w 312 z 315 przypadków na BTC i w 330 z 334 na ETH. W
+  godzinach z transakcjami równa się zamknięciu poprzedniej godziny tylko w 20% (BTC) i 17% (ETH) przypadków.
+  Świeca bez transakcji powtarza poprzednie zamknięcie, dlatego takie godziny pomijam.
+- Napisałem `cqs.strategies.hedged_straddle`, `cqs.research.run_round27` i 18 testów na danych ręcznych i
+  syntetycznych: wynik bez zabezpieczenia, koszty i podział zabezpieczenia, zysk zabezpieczenia na ruchu ceny,
+  opłata za rozliczenie, funding, wycena z ostatniej godziny z transakcjami, wypełnienia ze świec godzinowych, brak
+  zaglądania w przyszłość i pominięcie tygodnia bez transakcji obu nóg.
+- Fakty (280 piątków na monetę, bez zwrotów):
+  - Termin miesięczny co najmniej 21 dni naprzód był notowany we wszystkich tygodniach obu monet. Okres do
+    wygaśnięcia: 21–49 dni, mediana 35.
+  - Strike najbliższy ceny znalazłem w pierwszej próbie w 195 tygodniach na BTC i w 69 na ETH, najdalej w 6. (BTC) i
+    20. (ETH) próbie. Odległość strike'u od ceny: mediana 0,60% (BTC) i 0,74% (ETH), 90. percentyl 1,73% i 1,97%.
+  - Obie nogi z transakcją w ciągu 12 godzin: 211 tygodni na BTC (75%) i 225 na ETH (80%), razem 436. Według lat
+    (2020–2025, z 52, 53, 52, 52, 52 i 19 tygodni): BTC 47, 34, 31, 38, 44 i 17; ETH 33, 42, 46, 44, 43 i 17. Tylko
+    jedna noga z transakcją: 3 tygodnie na BTC i 9 na ETH.
+  - Wybrany strike był wielokrotnością 1000 w 81% tygodni na BTC i wielokrotnością 100 w 60% na ETH.
+  - Wypełnienie: mediana w pierwszej godzinie, 90. percentyl 2 godziny (BTC) i 3 godziny (ETH) po 08:00; w pierwszej
+    godzinie 74% i 73% nóg.
+  - Mediana ceny straddle'a w ułamku ceny monety (2020–2025): BTC 14,0%, 19,2%, 14,4%, 10,0%, 13,0% i 11,8%; ETH
+    16,0%, 24,4%, 18,2%, 10,4%, 15,2% i 14,1%.
+  - Mediana zmienności implikowanej przy sprzedaży: BTC 59%, 82%, 66%, 44%, 53% i 51%; ETH 75%, 95%, 77%, 45%, 61%
+    i 66%.
+  - Dzienne wyceny: noga miała transakcję w ciągu 24 godzin przed wyceną w 92% wycen na BTC (13 200 wycen nóg) i w
+    90% na ETH (14 082). W pozostałych wycena używa ostatniej znanej zmienności.
+  - Brak cen rozliczenia dla 65 terminów: 0. Brak bonów: 0 dni. Brak świec perpetuala z 07:00 i 08:00: 0. Godziny
+    fundingu w oknie: 47 374 na monetę.
+
+### Dane rundy 27
+- Deribit, opcje miesięczne BTC i ETH (odwrotne, ceny w monecie, kontrakt na 1 monetę): wybór strike'u i świece
+  1-minutowe od 08:00 do 08:59 w dniu sprzedaży (`options_atm_monthly`; regule służą z nich tylko termin i strike)
+  oraz świece godzinowe wybranych opcji do wygaśnięcia (`options_monthly_hours`: wypełnienia i wyceny).
+- Deribit, perpetuale BTC i ETH: świece godzinowe (zamknięcie 07:00 to cena decyzji i wyceny, otwarcie 08:00 to cena
+  wykonania zabezpieczenia, otwarcie godziny wypełnienia to kurs przeliczenia premii) i godzinowy funding.
+- Ceny rozliczenia Deribit: zbiór `delivery_prices_from_2020` z rundy 26.
+- Bony 3M: FRED DTB3 z opóźnieniem 1 dnia. Reżimy: dzienne zamknięcie BTCUSDT z Binance, jak dotąd.
+- Okno: sprzedaże w 280 piątków od 3.01.2020 do 9.05.2025, wynik dzienny od 3.01.2020 do 30.05.2025 (1975 dni).
+  Ostatnie wygaśnięcie, 30.05.2025 o 08:00, jest przed holdoutem.
+
+### R27A — reguła (każda moneta osobno)
+- Co piątek o 08:00 UTC sprzedaję straddle (1 call i 1 put z tym samym strike'iem) opcji miesięcznej, wygasającej w
+  ostatni piątek miesiąca o 08:00 UTC, najbliższej z co najmniej 21 dniami do wygaśnięcia. Okres do wygaśnięcia
+  wynosi więc 21–49 dni, a otwartych jest naraz 3–7 straddle'i na monetę.
+- Cena S = zamknięcie świecy godzinowej 07:00 perpetuala. Strike K to notowany strike najbliższy S. Szukam na siatce
+  500 (BTC) i 10 (ETH), do 20 kroków od najbliższego punktu siatki, a przy równej odległości wybieram niższy strike.
+- Wielkość: n = 0,05 · E / S monet na nogę przy każdej sprzedaży, gdzie E to kapitał na początku dnia. Przy 5
+  otwartych straddle'ach nominał bazowy brutto to około 0,5 E na monetę.
+- Wypełnienie: każda noga po cenie otwarcia pierwszej godziny z transakcjami od 08:00 do 19:59 (świece godzinowe),
+  sprzedaż o 1 tick niżej (0,0005 przy cenie od 0,005, 0,0001 poniżej). Premię przeliczam na USD po otwarciu
+  perpetuala w tej godzinie. Gdy któraś noga nie ma transakcji w tych 12 godzinach, w tym tygodniu na tej monecie nic
+  nie sprzedaję.
+- Opłaty: przy sprzedaży min(0,03% · S, 12,5% · cena opcji · S) za nogę, przy rozliczeniu min(0,015% · D, 12,5% ·
+  wypłata) za każdą nogę w pieniądzu.
+- Trzymam do wygaśnięcia, bez stopów. Wypłata straddle'a to |D − K| po cenie rozliczenia D.
+- Wycena codziennie o 08:00: każda noga według Blacka–Scholesa (stopa 0) przy zamknięciu perpetuala z godziny 07:00 i
+  ostatniej zmienności implikowanej tej nogi. Liczę ją z ostatniej godziny z transakcjami zakończonej do 08:00
+  (zamknięcie opcji i perpetuala w tej godzinie). Gdy noga nie miała transakcji, zostaje poprzednia zmienność, a na
+  początku zmienność z wypełnienia.
+- Zabezpieczenie codziennie o 08:00: pozycja w perpetualu równa sumie n · (Δcall + Δput) otwartych straddle'i, przy
+  zmiennościach z wyceny, czyli przeciwna do delty sprzedanych opcji. Decyzja na zamknięciu 07:00, wykonanie po
+  otwarciu 08:00, koszt 0,05% plus 2 pb poślizgu od obróconego nominału (`CostModel`). Pozycja płaci lub dostaje
+  godzinowy funding Deribit. Straddle sprzedany danego dnia wchodzi do zabezpieczenia następnego dnia, bo o jego
+  sprzedaży wiem dopiero po oknie wypełnienia.
+- Wynik dnia d: zmiana wyceny opcji, wynik zabezpieczenia i funding od 08:00 dnia poprzedniego do 08:00 dnia d, plus
+  sprzedaże i transakcje zabezpieczające z 08:00 dnia d, podzielone przez kapitał na początku dnia.
+- Miara: zwrot ponad bony od kapitału zaangażowanego, czyli 50% nominału bazowego brutto otwartych straddle'i (jak w
+  rundach 7–26), najwyżej cały kapitał.
+- Koszty ×2: 2 ticki, podwójne opłaty za sprzedaż i rozliczenie, podwójny koszt zabezpieczenia.
+- **1 wariant**, bez walk-forward i bez PBO: termin, strike, rozmiar, wypełnienie, zabezpieczenie i koszty są
+  ustalone z góry. Kod: `cqs.strategies.hedged_straddle`, `cqs.research.run_round27`, testy `tests/test_round27.py`.
+
+### Ocena rundy 27
+- Raport podaje:
+  - fakty o danych (jak wyżej);
+  - liczbę straddle'i na monetę i średnią liczbę otwartych;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne, połowy okna i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz 1/T dla T = liczba dni okna;
+  - benchmarki w tym samym oknie;
+  - wyniki osobno dla BTC i ETH;
+  - diagnostykę po przebiegu: podział wyniku (opcje, zabezpieczenie, funding, koszty zabezpieczenia i sprzedaży,
+    opłaty za rozliczenie), wypłatę wobec premii, zmienność implikowaną przy sprzedaży wobec zrealizowanej w czasie
+    życia straddle'a (z cen perpetuala o 08:00), wyniki według lat, najgorsze straddle'e i dni, skośność i kurtozę,
+    te same sprzedaże bez zabezpieczenia oraz korelację dziennych wyników z R9A, R21A i R24A we wspólnych dniach (od
+    2022 roku).
+- Werdykt: „za mało straddle'i”, gdy jest ich mniej niż 300 (obie monety razem); „negatywny”, gdy Sharpe ponad bony
+  ≤ 0; „kandydat”, gdy spełnione są wszystkie warunki niżej; w pozostałych przypadkach „dodatni, bez kandydata”.
+- R27A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 300 straddle'i;
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = 240; przy 1975 dniach i zwrotach normalnych wymaga to Sharpe około
+     1,93, przy ujemnej skośności i grubych ogonach, typowych dla sprzedanych opcji, więcej);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji;
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie;
+  9. dodatni łączny wkład każdej monety.
+- Dodatni wynik bez spełnienia wszystkich warunków nie czyni R27A kandydatem. Reguła mogłaby wtedy zostać tropem, a
+  sprawdzić ją mógłby tylko holdout albo handel papierowy, za zgodą właściciela.
+
+### Zastrzeżenia rundy 27
+- Regułę wypełnienia zmieniłem po obejrzeniu pokrycia transakcjami (opis wyżej), choć przed jakimkolwiek zwrotem.
+  Tydzień wypada z próby, gdy noga nie ma transakcji w ciągu 12 godzin po decyzji. Zależy to głównie od płynności
+  strike'u, ale o pominięciu decydują transakcje po chwili decyzji, jak w rundach 25–26 (tam w ciągu godziny).
+- Cena wypełnienia to pierwsza transakcja w godzinie minus 1 tick. Nie wiem, czy była to transakcja kupna, czy
+  sprzedaży, a historii arkusza zleceń nie mam. Do chwili wypełnienia cena opcji i perpetuala mogła się zmienić od
+  decyzji; wycena i zabezpieczenie liczą się od ceny wypełnienia.
+- Wycena dzienna pochodzi z modelu (Black–Scholes przy ostatniej zmienności z transakcji), więc przebieg dzienny i
+  obsunięcie zależą od metody wyceny, a szum zmienności z pojedynczych transakcji zwiększa wahania dziennego wyniku i
+  obniża zmierzony Sharpe. Wynik straddle'a od sprzedaży do rozliczenia od wyceny nie zależy, poza deltami
+  zabezpieczenia.
+- Zabezpieczenie raz dziennie nie chroni przed ruchem w ciągu dnia. Zabezpieczam perpetualem, a opcje rozliczają się
+  po indeksie (średnia z 30 minut przed wygaśnięciem), więc różnica perpetuala i indeksu dodaje szum.
+- Opcje miesięczne obejmują około 5 weekendów. Jeżeli wyceniają weekendy tak jak opcje dzienne w rundach 25–26, część
+  ewentualnej premii pochodzi z tego samego źródła. Ta runda nie oddziela tych efektów.
+- Okno pokrywa lata rund 25 (2022–2025) i 26 (2020–2021), ale cen opcji miesięcznych żadna runda nie wczytała (R2C
+  używała tylko indeksu DVOL). Hipoteza pochodzi z literatury, nie z tych danych.
+- Opcje odwrotne liczę w USD, jakby premię przeliczono od razu po wypełnieniu (jak w rundach 25–26). Pojemności nie
+  badam. Dostępność Deribit w Polsce trzeba sprawdzić przed ewentualnym handlem papierowym.
+
+Razem 1 próba, więc N w programie wzrośnie z 239 do 240. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(241).

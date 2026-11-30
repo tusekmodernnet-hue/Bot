@@ -44,6 +44,11 @@ SEARCH_STEPS = 4
 EXPIRY_HOUR = 8
 WINDOW_MINUTES = 60
 TICK_SMALL, TICK_LARGE, TICK_BREAK = 0.0001, 0.0005, 0.005
+DATASET_MONTHLY = "options_atm_monthly"         # round 27
+DATASET_HOURS = "options_monthly_hours"         # round 27: hourly candles of the chosen monthly options
+GRID_MONTHLY = {"BTC": 500, "ETH": 10}
+STEPS_MONTHLY = 20
+MIN_TENOR_DAYS = 21
 DELIVERY_PAGE = 100
 DAY = pd.Timedelta(days=1)
 MINUTE = pd.Timedelta(minutes=1)
@@ -158,7 +163,14 @@ def atm_row(coin: str, day: pd.Timestamp, s_dec: float, cache: _Cache, sources: 
     """The option pair chosen at 08:00 of `day` (expiring `day` + 1 at 08:00) and its first trades. The strike
     search runs on `grid` (default GRID[coin]) up to `steps` steps from the nearest grid point."""
     t0 = day + pd.Timedelta(hours=EXPIRY_HOUR)
-    expiry = t0 + DAY
+    return option_row(coin, day, t0 + DAY, s_dec, cache, sources, grid, steps)
+
+
+def option_row(coin: str, day: pd.Timestamp, expiry: pd.Timestamp, s_dec: float, cache: _Cache, sources: dict,
+               grid: int | None = None, steps: int = SEARCH_STEPS) -> dict:
+    """The call and put expiring at `expiry`, chosen at 08:00 of `day` at the listed strike nearest to `s_dec`, and
+    their first trades from 08:00 to 08:59 with the perpetual's open in those minutes."""
+    t0 = day + pd.Timedelta(hours=EXPIRY_HOUR)
     row = {"day": day, "expiry": expiry, "s_dec": s_dec, "listed": False, "strike": np.nan, "probes": 0,
            "call_minute": pd.NaT, "call_price": np.nan, "call_window_volume": 0.0,
            "put_minute": pd.NaT, "put_price": np.nan, "put_window_volume": 0.0,
@@ -186,6 +198,82 @@ def atm_row(coin: str, day: pd.Timestamp, s_dec: float, cache: _Cache, sources: 
                 if pd.notna(m) and m in px.index:
                     row[f"s_{leg}"] = float(px.loc[m])
     return row
+
+
+def monthly_expiry(year: int, month: int) -> pd.Timestamp:
+    """Deribit monthly expiry: the last Friday of the month at 08:00 UTC."""
+    from cqs.data.deribit import last_friday
+    return pd.Timestamp(last_friday(year, month), tz="UTC") + pd.Timedelta(hours=EXPIRY_HOUR)
+
+
+def target_monthly(day: pd.Timestamp, min_days: int = MIN_TENOR_DAYS) -> pd.Timestamp:
+    """Round 27: the first monthly expiry at least `min_days` days after 08:00 of `day`."""
+    t0 = day + pd.Timedelta(hours=EXPIRY_HOUR)
+    for i in range(4):
+        e = monthly_expiry(day.year + (day.month - 1 + i) // 12, (day.month - 1 + i) % 12 + 1)
+        if e >= t0 + pd.Timedelta(days=min_days):
+            return e
+    raise ValueError(f"no monthly expiry found after {day}")
+
+
+def hours(instrument: str, start: pd.Timestamp, end: pd.Timestamp, cache: _Cache, sources: dict) -> pd.DataFrame | None:
+    """Hourly candles with open times from `start` to `end` (inclusive); None when the instrument was never listed.
+    An hour without trades has volume 0 and repeats the last price."""
+    if end >= config.HOLDOUT_START:
+        raise PermissionError(f"{instrument}: request up to {end} reaches the holdout")
+    url = (f"{BASE}get_tradingview_chart_data?instrument_name={instrument}&start_timestamp={_ms(start)}"
+           f"&end_timestamp={_ms(end)}&resolution=60")
+    res = _fetch(url, cache, sources)
+    if res is None:
+        return None
+    if res.get("status") != "ok":
+        return pd.DataFrame(columns=["open_time", "open", "close", "volume"])
+    df = pd.DataFrame({"open_time": pd.to_datetime(res["ticks"], unit="ms", utc=True), "open": res["open"],
+                       "close": res["close"], "volume": res["volume"]})
+    return df[(df["open_time"] >= start) & (df["open_time"] <= end)].reset_index(drop=True)
+
+
+def build_monthly(coin: str, first_entry: str, last_entry: str, log_every: int = 50, s_dec: pd.Series | None = None,
+                  grid: int | None = None, steps: int = STEPS_MONTHLY, min_days: int = MIN_TENOR_DAYS,
+                  dataset: str = DATASET_MONTHLY, hours_dataset: str = DATASET_HOURS) -> tuple[Path, Path]:
+    """Round 27: for every Friday in [first_entry, last_entry], the call and put of the monthly expiry at least
+    `min_days` days ahead at the listed strike nearest to the perpetual at 08:00 (`option_row`), then the hourly
+    candles of every listed pair from its first entry to the last hour before its expiry. Every expiry must fall
+    before the holdout."""
+    days = pd.date_range(first_entry, last_entry, freq="W-FRI", tz="UTC")
+    expiries = [target_monthly(d, min_days) for d in days]
+    if max(expiries) >= config.HOLDOUT_START:
+        raise PermissionError("the last expiry would fall inside the holdout")
+    s = (decision_prices(coin) if s_dec is None else s_dec).reindex(days)
+    cache = _Cache(config.RAW_DIR / "deribit_options" / f"{coin}_monthly.jsonl")
+    sources: dict = {}
+    rows = []
+    for i, (d, e) in enumerate(zip(days, expiries)):
+        r = option_row(coin, d, e, float(s.loc[d]) if pd.notna(s.loc[d]) else np.nan, cache, sources,
+                       grid or GRID_MONTHLY[coin], steps)
+        r["tenor_days"] = (e - (d + pd.Timedelta(hours=EXPIRY_HOUR))) / DAY
+        rows.append(r)
+        if log_every and (i + 1) % log_every == 0:
+            print(coin, d.date(), f"{i + 1}/{len(days)}", flush=True)
+    need: dict[str, tuple] = {}
+    for r in rows:
+        if r["listed"]:
+            start = r["day"] + pd.Timedelta(hours=EXPIRY_HOUR)
+            for cp in ("C", "P"):
+                name = option_name(coin, r["expiry"], int(r["strike"]), cp)
+                if name not in need or start < need[name][0]:
+                    need[name] = (start, r["expiry"])
+    frames = []
+    for name, (start, expiry) in sorted(need.items()):
+        h = hours(name, start, expiry - pd.Timedelta(hours=1), cache, sources)
+        if h is not None and len(h):
+            h.insert(0, "instrument", name)
+            frames.append(h)
+    cols = ["instrument", "open_time", "open", "close", "volume"]
+    hdf = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=cols)
+    hdf = hdf.sort_values(["open_time", "instrument"]).reset_index(drop=True)
+    return (_write(pd.DataFrame(rows), dataset, coin, sources, "expiry"),
+            _write(hdf, hours_dataset, coin, sources, "open_time"))
 
 
 def _write(df: pd.DataFrame, dataset: str, symbol: str, sources: dict, tcol: str) -> Path:
@@ -275,6 +363,16 @@ def load_atm(coin: str, end=None, dataset: str = DATASET_ATM) -> pd.DataFrame:
     df = store._load(store.parquet_path(MARKET, dataset, coin), "expiry", None, end).reset_index(drop=True)
     for c in ("day", "call_minute", "put_minute"):
         df[c] = pd.to_datetime(df[c], utc=True)
+    return df
+
+
+def load_monthly(coin: str, end=None, dataset: str = DATASET_MONTHLY) -> pd.DataFrame:
+    return load_atm(coin, end, dataset)
+
+
+def load_hours(coin: str, end=None, dataset: str = DATASET_HOURS) -> pd.DataFrame:
+    df = store._load(store.parquet_path(MARKET, dataset, coin), "open_time", None, end).reset_index(drop=True)
+    df["open_time"] = pd.to_datetime(df["open_time"], utc=True)
     return df
 
 
