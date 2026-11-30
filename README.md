@@ -2,18 +2,17 @@
 
 System bada, testuje i waliduje strategie na kontraktach perpetual. Handel realny jest wyłączony.
 
-**Stan na 2026-11-26: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Dwanaście prerejestrowanych rund
-(210 prób: dzienne, godzinowe, SMC/ICT i day trading na 15m, scalping na zleceniach limit na 1m, przepływ zleceń,
-likwidacje, otwarcie sesji NY, baza kontraktów kwartalnych wobec fundingu, carry spot–perpetual na wielu monetach,
-arbitraż statystyczny Avellanedy i Lee, short nowych tokenów i nowych kontraktów, wiek tokena, kontrola ryzyka
-tych shortów, short po gwałtownym wzroście, short przy skrajnie ujemnym fundingu i wcześniejsze wejście w short nowego kontraktu) nie dało strategii, która przeszłaby walidację. Najlepszy trop to R9A (wspólna pula shortów nowych
-kontraktów z koszykiem altcoinów): Sharpe OOS 1,30 i obsunięcie −24,5%, ale DSR 0,59 i PBO 0,51 nie spełniają
-kryteriów, a większość zysku OOS przypada na styczeń–maj 2025 (Sharpe OOS bez 2025: 0,67).
-Short po gwałtownym wzroście płynnych tokenów (R10A) traci (Sharpe OOS −0,90), więc przewaga R9A nie przenosi się
-na gwałtowne wzrosty starszych tokenów. Short starszych tokenów przy skrajnie ujemnym fundingu (R11A) też traci
-(Sharpe OOS −0,83): shorty mają rację co do ceny tylko nieznacznie, a funding, który płacą, jest wyższy.
-Wejście w short nowego kontraktu dzień wcześniej, na zamknięciu dnia debiutu (R12A), daje prawie to samo co R9A
-(Sharpe OOS 1,29, obsunięcie −22,7%, korelacja dziennych wyników z R9A 0,93), więc nie zmienia oceny tropu.
+**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Dwadzieścia jeden
+prerejestrowanych rund (235 prób) nie dało strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
+i godzinowe, SMC/ICT i day trading na 15m, scalping na zleceniach limit na 1m, przepływ zleceń i likwidacje, otwarcie
+sesji NY, baza i funding (carry, rozliczenia, różnice między giełdami), arbitraż statystyczny, short nowych tokenów
+i kontraktów (Binance i OKX), rozwodnienie podaży, odblokowania tokenów oraz pozycje top traderów. Najlepsze tropy:
+- R9A (wspólna pula shortów nowych kontraktów z koszykiem altcoinów): Sharpe OOS 1,30 i obsunięcie −24,5%, ale DSR
+  0,59 i PBO 0,51 nie spełniają kryteriów, a większość zysku OOS przypada na styczeń–maj 2025. Ta sama reguła na OKX
+  (R19A) dała Sharpe 0,24, co osłabia trop.
+- R21A (short 14 dni przed odblokowaniem co najmniej 1% podaży dla zespołu i inwestorów): Sharpe 0,90, obsunięcie
+  −10,1%, DSR 0,28; zyski tylko w latach 2024–2025.
+
 Holdout (od 2025-06-01) nigdy nie został otwarty.
 Wyniki: `research/results/`, rejestr prób: `research/registry.jsonl`, prerejestracje: `research/preregistration.md`.
 Pełny opis danych, architektury, protokołu badawczego i limitów ryzyka znajduje się w dokumencie projektu
@@ -24,8 +23,8 @@ Pełny opis danych, architektury, protokołu badawczego i limitów ryzyka znajdu
 | Etap | Stan |
 | --- | --- |
 | 1. Research danych, architektura, protokół | Gotowe |
-| 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 303 testy przechodzą |
-| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–12) | W toku: 210 prób w dwunastu rundach, brak kandydata |
+| 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 319 testów przechodzi |
+| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–22) | W toku: 235 prób w dwudziestu jeden rundach, brak kandydata |
 | 4. Paper trading i raport końcowy | Nie startuje: brak strategii, która przeszła walidację |
 
 ## Szybki start
@@ -68,11 +67,11 @@ Dane trafiają do `data/` i nie są commitowane. Każdy plik z archiwum jest wer
 | `cqs.research.benchmarks` | Benchmarki, które musi pobić każda strategia |
 | `cqs.research.run_family`, `run_ext` | Pełna ocena rodziny: warianty, walk-forward, PBO, DSR, reżimy, koszty ×2 |
 | `cqs.research.ml_meta` | Meta-model LightGBM z purgingiem i embargo oraz jego punkt odniesienia |
-| `cqs.research.run_round3` … `run_round22` | Rundy 3–22 (od rundy 5: DSR z wariancją estymatora 1/T; od rundy 6: zwrot ponad bony od depozytu; runda 6: potwierdzenie na Deribit; runda 13: replikacja R9A na Hyperliquid; runda 14: rozwodnienie podaży; runda 15: różnica fundingu Binance i Deribit; runda 16: przechwycenie fundingu wokół rozliczenia; runda 17: ruch ceny w sekundach po rozliczeniu; runda 18: short w godzinach po debiucie; runda 19: replikacja R9A na OKX; runda 20: arbitraż fundingu altów Binance i OKX; runda 21: short przed odblokowaniem tokenów zespołu i inwestorów; runda 22: podążanie za pozycjami top traderów Binance) |
+| `cqs.research.run_round3` … `run_round23` | Rundy 3–23 (od rundy 5: DSR z wariancją estymatora 1/T; od rundy 6: zwrot ponad bony od depozytu; runda 6: potwierdzenie na Deribit; runda 13: replikacja R9A na Hyperliquid; runda 14: rozwodnienie podaży; runda 15: różnica fundingu Binance i Deribit; runda 16: przechwycenie fundingu wokół rozliczenia; runda 17: ruch ceny w sekundach po rozliczeniu; runda 18: short w godzinach po debiucie; runda 19: replikacja R9A na OKX; runda 20: arbitraż fundingu altów Binance i OKX; runda 21: short przed odblokowaniem tokenów zespołu i inwestorów; runda 22: podążanie za pozycjami top traderów Binance; runda 23: CTREND, kombinacja 28 wskaźników technicznych w przekroju) |
 | `cqs.research.final_r9a` | Test końcowy R9A na holdoucie: gotowy, uruchamiany tylko za zgodą właściciela (blokada holdoutu, cytat zgody, jednorazowo) |
 | `cqs.research.diag_gross`, `diag_gross_round5` | Diagnostyka wyników przed kosztami rund 3 i 5 (nie jest próbą) |
 | `cqs.research.diag_capacity_r9a` | Diagnostyka pojemności R9A: wpływ na cenę z modelu pierwiastkowego wobec poślizgu z backtestu (nie jest próbą) |
-| `cqs.strategies` | Prerejestrowane rodziny H1–H7, rundy 2–6 (`intraday`: SMC/ICT, ORB, VWAP; `scalping`: plany zleceń limit; `orderflow`: przepływ agresora, OI, ORB NY z filtrem; `basis`: kontrakt frontowy, baza, funding; `carry_multi`, `statarb`, `listings`: runda 7; `supply`: runda 8; `listing_risk`: rundy 9, 12, 13 i 19; `pumps`: runda 10; `short_demand`: runda 11; `hl_listings`: runda 13; `dilution`: runda 14; `funding_spread`: runda 15; `funding_capture`: runda 16; `ex_funding`: runda 17; `listing_day`: runda 18; `okx_listings`: runda 19; `funding_arb`: runda 20; `unlocks`: runda 21; `top_traders`: runda 22) |
+| `cqs.strategies` | Prerejestrowane rodziny H1–H7, rundy 2–6 (`intraday`: SMC/ICT, ORB, VWAP; `scalping`: plany zleceń limit; `orderflow`: przepływ agresora, OI, ORB NY z filtrem; `basis`: kontrakt frontowy, baza, funding; `carry_multi`, `statarb`, `listings`: runda 7; `supply`: runda 8; `listing_risk`: rundy 9, 12, 13 i 19; `pumps`: runda 10; `short_demand`: runda 11; `hl_listings`: runda 13; `dilution`: runda 14; `funding_spread`: runda 15; `funding_capture`: runda 16; `ex_funding`: runda 17; `listing_day`: runda 18; `okx_listings`: runda 19; `funding_arb`: runda 20; `unlocks`: runda 21; `top_traders`: runda 22; `ctrend`: runda 23) |
 
 ## Zasady czasu (brak look-ahead)
 

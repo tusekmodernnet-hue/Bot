@@ -1907,3 +1907,173 @@ pozycjami. Po odkryciu luki w danych (niżej), wciąż przed jakimkolwiek zwrote
 
 Razem 1 próba, więc N w programie wzrośnie z 234 do 235. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (236).
+
+## Runda 23 — trend z 28 wskaźników technicznych (CTREND, Fieberg i in. 2025) na perpach Binance: co tydzień long górnego kwintyla prognozy, short dolnego (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–4 sprawdzały reguły techniczne w czasie, na pojedynczych rynkach (trend, SMC/ICT, wybicie z otwarcia
+w Nowym Jorku, RSI(2), VWAP). Żadna nie pokryła kosztów. Rundy 7–22 badały podaż tokenów, funding, debiuty
+kontraktów i pozycje top traderów. Runda 23 wraca do analizy technicznej w innej formie: łączy wiele wskaźników
+naraz i porównuje kontrakty między sobą. Sposób łączenia jest opublikowany i ustalony przed testem, więc nie dobieram
+wskaźników na naszych danych.
+
+Hipoteza rundy 23: prognoza tygodniowego zwrotu złożona z 28 wskaźników technicznych porządkuje przekrój kontraktów
+także po próbie autorów. Wskaźniki to oscylatory, średnie ruchome ceny i obrotu, MACD, przepływ pieniądza Chaikina
+i wstęgi Bollingera. Źródło: Julian Fieberg, Gerrit Liedtke, Thorsten Poddig, Thomas Walker, Adam Zaremba, „A Trend
+Factor for the Cross Section of Cryptocurrency Returns”, Journal of Financial and Quantitative Analysis 60(7), 2025,
+s. 3116–3153. Tekst pracy odczytałem tylko częściowo: około 40% dosłownie, resztę w streszczeniu. Według niej:
+- próba obejmuje okres od kwietnia 2015 do maja 2022 (dane CoinMarketCap, tydzień jako okres);
+- portfel long górnego i short dolnego kwintyla prognozy, ważony kapitalizacją, zarabia 3,87% tygodniowo (wstęp,
+  dosłownie);
+- według streszczenia (tabela 3, nie potwierdziłem w tekście) roczny Sharpe wynosi 1,94, a alfa względem modelu
+  trzech czynników 2,62% tygodniowo;
+- wynik ma się utrzymywać wśród dużych monet i po kosztach transakcji (wstęp, bez podanego modelu kosztów).
+
+Ponowna analiza: Zhenling Pang i Yifei Wang, arXiv 2611.01951 (30.10.2026). Autorzy odtworzyli dane CMC i przejrzeli
+oryginalny kod. Potem poprawili czas informacji, konstrukcję wskaźników, pokrycie prognoz i rozliczanie zwrotów
+portfela. Na 337 wspólnych tygodniach (2015–2022) otrzymali:
+- z oryginalnym kodem: 4,07% tygodniowo, Sharpe 2,08;
+- po poprawce czasu i rozliczenia: Sharpe 1,48;
+- po wszystkich poprawkach: 0,05% tygodniowo, Sharpe 0,01, a alfa przestaje być istotna. Spadek przypisują głównie
+  stratom krótkiej pozycji w jednej monecie (INNBCL);
+- bez INNBCL: 2,66% tygodniowo, Sharpe 1,21. Bez INNBCL i 27 monet z wydarzeniami: Sharpe 1,10;
+- według streszczenia (nie potwierdziłem w tekście): wśród 100 największych monet 2,50% tygodniowo brutto, a przy
+  kosztach 30/40 pb pełny zbiór traci 0,87% tygodniowo.
+
+Dane obu prac kończą się w maju lub czerwcu 2022. Nie znam testu CTREND po próbie autorów. Wniosek dla rundy 23:
+efekt jest kruchy i zależy od skrajnych monet. Test na płynnych kontraktach, z kosztami i fundingiem, w oknie po
+próbie autorów, sprawdza więc, czy efekt istnieje tam, gdzie da się handlować.
+
+Co zrobiłem przed tym zapisem: napisałem kod i testy, a potem policzyłem fakty o danych bez zwrotów i bez modelu.
+Fakty to liczba członków universe, pokrycie wskaźników i pierwszy tydzień, w którym model da się oszacować. Ze zwrotów
+użyłem tylko informacji, czy zwrot istnieje. Nie liczyłem prognoz, wyboru wskaźników ani żadnego zwrotu po decyzji.
+Wybór wskaźników w oknie testu zależy od zwrotów tego okna, więc też byłby podglądem.
+- Universe w oknie: 356 kontraktów z wycofanymi (366 wczytanych od 2020 r., wszystkie z fundingiem).
+  - Średnio 120,1 członka w niedzielę (2022: 95,4; 2023: 103,1; 2024: 144,5; 2025: 137,6), najmniej 65
+    (8.01.2023), najwięcej 218 (22.12.2024). W pierwszej niedzieli decyzji (5.06.2022) jest 118 członków.
+  - Kwintyl ma więc od 13 do 43 nazw w nodze.
+- Pierwsza niedziela z co najmniej 25 zwrotami członków to 6.12.2020. Pierwsza niedziela kończąca 52 kolejne
+  tygodnie z co najmniej 25 zwrotami to 28.11.2021. Pierwsza decyzja (5.06.2022) ma więc pełne okno, a w oknie testu
+  każdy tydzień ma co najmniej 25 zwrotów.
+- Pokrycie wskaźników w 18 728 niedzielach członkowskich okna:
+  - 100% dla 21 wskaźników, stochastyczny RSI 99,99%;
+  - średnie z 50 dni 99,95%, ze 100 dni 97,2%, z 200 dni (ceny i obrotu) 84,0%;
+  - wszystkie 28 wartości ma 84,0% niedziel członkowskich.
+- Panel świec zaczyna się 1.01.2020, więc wskaźniki z 200 dni mają pierwsze wartości w lipcu 2020.
+
+### Dane rundy 23
+- Binance: dzienne świece (otwarcie, maksimum, minimum, zamknięcie, obrót w USDT) i funding USDⓈ-M z archiwum,
+  z kontraktami wycofanymi, od 1.01.2020 do 31.05.2025. Holdout pozostaje zamknięty. Innych danych runda nie używa.
+- Opóźnienie: wskaźnik dnia d używa świec do zamknięcia d. Decyzja na zamknięciu niedzieli, wykonanie na otwarciu
+  poniedziałku.
+
+### R23A — reguła
+- Wskaźniki liczone dziennie dla każdego kontraktu. Każdy wymaga pełnego okna historii, inaczej nie ma wartości.
+  - Oscylatory: RSI z 14 dni (proste średnie wzrostów i spadków), stochastyczne %K z 14 dni i %D (średnia %K
+    z 3 dni), stochastyczny RSI z 14 dni i CCI z 20 dni.
+  - Cena: średnie ruchome z 3, 5, 10, 20, 50, 100 i 200 dni podzielone przez zamknięcie dnia. MACD: różnica EMA
+    z 12 i 26 dni jako ułamek szybszej, oraz MACD minus jego sygnał (EMA z 9 dni).
+  - Obrót: te same 7 średnich podzielone przez obrót dnia, MACD obrotu i jego różnica z sygnałem. Do tego przepływ
+    pieniądza Chaikina z 20 dni.
+  - Wstęgi Bollingera z 20 dni i 2 odchyleń: dolna, środkowa i górna podzielone przez zamknięcie oraz szerokość
+    (górna minus dolna przez środkową). Środkowa wstęga jest tym samym co średnia z 20 dni. Zostawiam obie, bo
+    praca liczy 28 wskaźników.
+  - Znak wskaźnika nie ma znaczenia: odwrócenie znaku odwraca nachylenie i zostawia prognozę bez zmian.
+- Rangi: na zamknięciu każdej niedzieli każdy wskaźnik jest rangowany wśród członków universe (przy remisach ranga
+  średnia) i przeskalowany liniowo do przedziału [−0,5; 0,5]. Członek bez wartości dostaje 0, czyli rangę środkową.
+- Regresje tygodniowe, osobno dla każdego wskaźnika j i tygodnia s:
+  - zmienna objaśniana to zwrot tygodnia s (od zamknięcia niedzieli do zamknięcia następnej niedzieli) członków
+    z poprzedniej niedzieli. Na potrzeby estymacji obcinam go na 0,5 i 99,5 percentylu tygodnia i odejmuję średnią
+    tygodnia;
+  - zmienna objaśniająca to ranga członka z poprzedniej niedzieli;
+  - MNK bez wag. Regresja wymaga co najmniej 25 członków ze zwrotem i rang, które nie są wszystkie równe.
+- Prognoza wskaźnika na niedzielę t: średni wyraz wolny ā_j i średnie nachylenie b̄_j z 52 tygodni od t−51 do t.
+  Regresje wszystkich 28 wskaźników muszą istnieć we wszystkich 52 tygodniach, inaczej w tym tygodniu nie ma
+  prognozy. Prognoza dla członka i to ā_j + b̄_j × ranga_ij(t). Ostatni zwrot okna kończy się na zamknięciu t, więc
+  wszystko jest znane w chwili decyzji.
+- Kombinacja (elastic net z ograniczeniem nieujemności):
+  - regresja zwrotów 52 tygodni okna na dopasowane prognozy 28 wskaźników z tych samych tygodni. Prognozy i zwroty są
+    wycentrowane i przeskalowane do wariancji 1 (jak robi glmnet), a współczynniki muszą być nieujemne;
+  - mieszanka kar L1 i L2 wynosi 0,5;
+  - kara λ pochodzi ze ścieżki 100 wartości: od najmniejszej, która zeruje wszystkie współczynniki, do 1/10 000 tej
+    wartości. Wybieram ją według poprawionego AIC (AICc, k = liczba dodatnich współczynników). Model pusty też jest
+    kandydatem;
+  - wybrane są wskaźniki z dodatnim współczynnikiem. Zadanie rozwiązuję dokładnie, metodą NNLS
+    (Lawson–Hanson).
+- CTREND członka to średnia prognoz wybranych wskaźników. Gdy wybór jest pusty, w tym tygodniu nie mam pozycji.
+- Rynek: płynne universe point-in-time z R14A. Wiek kontraktu ≥ 90 dni, średni obrót z 30 dni ≥ 20 mln USDT,
+  z kontraktami wycofanymi, bez BTC, indeksów, stablecoinów i znanych zmian nazwy. Universe w każdym tygodniu okna
+  służy do rang, regresji i portfela.
+- Portfel: na zamknięciu każdej niedzieli od 5.06.2022 rangi percentylowe CTREND wśród członków (przy remisach ranga
+  średnia).
+  - Long: ranga powyżej 0,8 (górny kwintyl). Short: ranga do 0,2 (dolny kwintyl).
+  - Wagi równe w nodze, +0,5 i −0,5 kapitału. Skład trzymam do następnej niedzieli.
+  - Kontrakt bez świecy ma wagę 0, a reszta jego nogi przejmuje nominał. Gdy którakolwiek noga ma mniej niż 5 nazw
+    ze świecą, nie mam pozycji.
+- Wykonanie i koszty jak w rundach 7–22:
+  - decyzja na zamknięciu niedzieli, wykonanie na otwarciu poniedziałku;
+  - taker 0,05% i poślizg 10 pb (2 pb dla ETH) na każdej transakcji, rzeczywisty funding i test z kosztami ×2;
+  - pasmo rebalansu 20% wagi docelowej, a wejścia i wyjścia zawsze się wykonują;
+  - brak świecy kończy pozycję, a przy wycofaniu kontraktu silnik zamyka ją z poślizgiem 2%.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał, od 6.06.2022 do
+  31.05.2025 (1091 dni, 156 niedziel decyzji od 5.06.2022 do 25.05.2025).
+- **1 wariant**, bez walk-forward i bez PBO. Żaden parametr nie jest wybierany na danych, a model jest szacowany
+  oknem kroczącym, więc każda prognoza jest poza próbą. Kod: `cqs.strategies.ctrend`, `cqs.research.run_round23`,
+  testy `tests/test_round23.py`. Testy obejmują warunek, że prognoza z tygodnia t się nie zmienia, gdy zmienić dane
+  po t.
+- Runner odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu.
+
+### Odstępstwa od pracy (o ile znam jej metodę)
+1. Rynek: płynne perpy Binance (średnio 120 nazw) zamiast wszystkich monet CMC z kapitalizacją ≥ 1 mln USD. Praca
+   podaje, że efekt utrzymuje się wśród dużych monet.
+2. Wagi portfela równe zamiast ważonych kapitalizacją, jak w całym programie. Kapitalizacji point-in-time dla perpów
+   nie mam. Regresje bez wag; streszczenie wspomina regresje ważone wartością, czego nie potwierdziłem w tekście.
+3. Obrót: obrót kontraktu w USDT zamiast obrotu dolarowego CMC ze wszystkich giełd spot.
+4. Okno 52 tygodni i etap elastic net na prognozach dopasowanych w tym samym oknie. Tak rozumiem opis pracy, ale
+   dokładnych równań CTREND (od około równania 7) nie odczytałem. Okno i parametry elastic net (mieszanka 0,5, AICc,
+   współczynniki dodatnie) znam ze streszczenia. Ustalam je tu, przed wynikiem.
+5. Obcięcie zwrotów do estymacji na 0,5 i 99,5 percentylu to mój wybór, z powodu wyniku Panga i Wanga (jedna skrajna
+   moneta). Dotyczy tylko estymacji, nie wyniku portfela.
+6. Ranga środkowa przy braku wartości i brak pozycji przy pustym wyborze to moje rozstrzygnięcia.
+7. Wykonanie na otwarciu poniedziałku po decyzji na zamknięciu niedzieli, z kosztami i fundingiem. Praca liczy zwroty
+   od zamknięcia do zamknięcia, bez fundingu.
+
+### Ocena rundy 23
+- Raport podaje:
+  - fakty o danych (jak wyżej), niedziele z pozycjami i średnie liczby nazw w nogach;
+  - wybór wskaźników: liczbę tygodni z pustym wyborem, średnią liczbę wybranych wskaźników i udział tygodni,
+    w których wybrano każdy wskaźnik (diagnostyka);
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto na nogę long i nogę short po latach, z fundingiem każdej nogi (diagnostyka);
+  - tygodniową korelację rang CTREND ze zwrotem następnego tygodnia (od otwarcia poniedziałku do otwarcia kolejnego
+    poniedziałku): średnią, t, udział dodatnich i lata (diagnostyka);
+  - korelację dziennych zwrotów z R9A, R14A, R21A i R22A.
+- R23A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 130 niedziel z pozycjami (ze 156 w oknie);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 236; przy 1091 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,2);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie.
+
+### Zastrzeżenia rundy 23
+- Ponowna analiza pokazuje, że wynik CTREND w próbie autorów zależał od kilku monet i od szczegółów rozliczenia.
+  Wynik ujemny nie będzie więc zaskoczeniem. Dodatni musiałby przejść wszystkie warunki wyżej.
+- Okno ma 3 lata: koniec bessy 2022, hossę 2023–2024 i początek 2025. Błąd standardowy rocznego Sharpe wynosi około
+  0,6.
+- Moja wiedza o rynku obejmuje to okno. Wyników tej reguły nie znam, a regułę ustalają praca i parametry zapisane
+  przed zwrotami.
+- Rotacji nie znam przed przebiegiem. Oscylatory krótkie (RSI, stochastyczne) mogą szybko zmieniać rangi, więc test
+  z kosztami ×2 jest tu istotny.
+- Pełnych równań pracy nie odczytałem. Wynik ujemny obala tę implementację na tym rynku, a nie każdą wersję CTREND.
+- Archiwum może być korygowane wstecz, czego nie potrafię sprawdzić.
+
+Razem 1 próba, więc N w programie wzrośnie z 235 do 236. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(237).
