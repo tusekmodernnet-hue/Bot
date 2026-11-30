@@ -1769,3 +1769,141 @@ liczyłem żadnej zmiany ceny, wyniku zdarzenia ani wyniku reguły.
 
 Razem 1 próba, więc N w programie wzrośnie z 233 do 234. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (235).
+
+## Runda 22 — podążanie za pozycjami największych traderów Binance: long kontraktów, na których top traderzy są najmocniej długo względem własnej historii, short tych, na których są najmocniej krótko (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 7–21 badały podaż tokenów, funding i debiuty kontraktów. Runda 22 używa informacji, której program jeszcze nie
+sprawdzał: pozycji dużych rachunków. Binance publikuje co 5 minut stosunek pozycji długich do krótkich wśród „top
+traderów”, czyli 20% rachunków o największym saldzie depozytu. Biorę wariant według wielkości pozycji
+(sum_toptrader_long_short_ratio), nie według liczby rachunków.
+
+Hipoteza rundy 22: jak w raportach COT z rynków terminowych, nastroje dużych spekulantów zapowiadają kontynuację
+ceny. Źródło: Changyun Wang, „Investor Sentiment and Return Predictability in Agricultural Futures Markets”, Journal
+of Futures Markets 21(10), 2001, s. 929–952. Według streszczenia:
+- nastroje dużych spekulantów zapowiadają kontynuację ceny, a nastroje dużych hedgerów jej odwrócenie;
+- nastroje małych traderów prawie nie prognozują rynku („Small trader sentiment hardly forecasts future market
+  movements”);
+- wyniki są zgodne z teorią presji hedgingowej (hedgerzy płacą premię za przeniesienie ryzyka), a duzi spekulanci
+  nie wydają się mieć lepszej zdolności prognozowania.
+
+Pełnego tekstu nie odczytałem (serwer MPRA blokuje automatyczny odczyt). Z pracy biorę więc tylko kierunek
+(podążanie za dużymi) i ideę indeksu: pozycję grupy względem jej własnej niedawnej historii. Formę indeksu, okna
+i progi ustaliłem sam, przed jakimkolwiek zwrotem.
+
+Przeniesienie na Binance ma trzy słabe punkty:
+- top traderzy Binance to nie kategoria COT. Mieszają spekulantów, animatorów rynku i rachunki zabezpieczające spot,
+  a podziału giełda nie publikuje;
+- wskaźnik jest stosunkiem pozycji jednej giełdy, nie pozycją netto całego rynku;
+- skład grupy (20% sald) zmienia się w czasie i nie potrafię go sprawdzić.
+
+Kierunek ustala hipoteza. Wynik ujemny nie uzasadnia odwrócenia reguły w tym oknie, bo reguła odwrócona po wyniku
+byłaby wybrana na danych. Odwrotną regułę mógłbym sprawdzić tylko na danych, których jeszcze nie widziałem.
+
+Co zrobiłem przed tym zapisem: pobrałem dane pozycjonowania, sprawdziłem ich pokrycie i policzyłem skład nóg. Nie
+liczyłem żadnej zmiany ceny po decyzji ani wyniku reguły. Świece i obroty posłużyły tylko do universe i do
+sprawdzenia, czy kontrakt ma świecę. Kod i testy rundy napisałem z oknem od 1.01.2022 i progiem 150 niedziel z
+pozycjami. Po odkryciu luki w danych (niżej), wciąż przed jakimkolwiek zwrotem, zmieniłem okno i próg.
+- Universe w oknie: 349 kontraktów z wycofanymi, średnio 128,5 członka w niedzielę. Wszystkie mają dane
+  pozycjonowania i funding.
+- Pokrycie SI w 14 772 niedzielach członkowskich: 99,9% (2023: 99,8%, 2024: 100%, 2025: 99,8%).
+- Pierwsza niedziela z pozycjami w całych danych to 12.03.2023. Pozycje są we wszystkich 115 niedzielach okna.
+- Nogi mają średnio 26,1 nazwy long i 25,3 short. Różnica wynika z definicji kwintyli z R14A (ranga powyżej 0,8
+  i do 0,2).
+- Rotacja: z nogi long poprzedniej niedzieli zostaje średnio 54%, więc co tydzień wymieniam około 12 nazw w nodze.
+  Szacuję z tego koszty transakcji na około 7% kapitału rocznie (przy kosztach ×2 około 14%).
+- ln stosunku pozycji top traderów (dni ważne w oknie): mediana 0,31 (stosunek 1,37), 10. percentyl −0,02 (0,98),
+  90. percentyl 0,91 (2,47). Top traderzy są więc zwykle per saldo długo, dlatego porównuję każdy kontrakt z jego
+  własną historią.
+
+### Dane rundy 22
+- Archiwum Binance, zbiór „metrics” (futures/um/daily/metrics): dzienne pliki z migawkami co 5 minut. Kod:
+  `cqs.data.positioning`.
+  - Pobieram tylko pliki z dniami do 31.05.2025. Koniec okna w holdoucie jest odrzucany przed listowaniem plików,
+    a wiersze od 1.06.2025 są usuwane.
+  - Każdy plik jest sprawdzany z sumą SHA-256 archiwum, a jego suma trafia do manifestu i odcisku danych.
+  - Okno pobierania kontraktu: od 100 dni przed pierwszym członkostwem w universe (nie wcześniej niż 1.12.2021,
+    pierwszym dniem archiwum dla altów) do 8 dni po ostatnim.
+- Opóźnienie: migawka z chwili t jest używalna od t + 5 minut, więc migawka 23:55 dnia d jest znana na zamknięciu d.
+- Luka w archiwum. Pola obu wskaźników top traderów są puste („”) od 31.12.2021 do 14.12.2022, choć pliki
+  istnieją.
+  - Dni ważnych (co najmniej 144 migawki z wartością) jest w tym czasie tylko 29: 30.01 i od 28.05 do 24.06.2022.
+    Pełne dane wracają 15.12.2022.
+  - Inne pola mają krótsze luki: wskaźnik taker do 8.05.2022, a stosunek wszystkich rachunków od 31.12.2021
+    do 19.01.2022.
+  - Sprawdziłem surowe pliki ADA i ETH (ten sam wzór) oraz pokrycie miesięczne wszystkich 366 pobranych
+    kontraktów (w 2022 dane ma 130–140 z nich). W miesiącach luki ważnych dni jest 0–4%, poza majem (14%)
+    i czerwcem 2022 (80%).
+- Konsekwencja luki: indeks z 90 dni ma pierwsze wartości w marcu 2023. Okno wyniku zaczyna się więc 13.03.2023,
+  w poniedziałek po pierwszej niedzieli z pozycjami (12.03.2023). Przed odkryciem luki planowałem okno od 1.01.2022.
+  Nowe okno ustala dostępność danych, a nie zwroty.
+- Binance: dzienne świece i funding USDⓈ-M z archiwum, z kontraktami wycofanymi.
+
+### R22A — reguła
+- Sygnał dzienny: x = ln średniej sum_toptrader_long_short_ratio z migawek dnia UTC, które mają wartość.
+  - Dzień liczy się, gdy co najmniej 144 z 288 migawek ma wartość, a średnia jest dodatnia.
+  - Liczę migawki z wartością, nie wiersze, bo w luce wiersze są, a wartości nie.
+- Pozycja tygodniowa: w = średnia x z ostatnich 7 dni (co najmniej 5 z danymi).
+- Indeks: SI = (w − średnia w z ostatnich 90 dni) / odchylenie standardowe w z tych 90 dni.
+  - Okno wymaga co najmniej 80 wartości, z bieżącą włącznie. Przy zerowym odchyleniu indeksu nie ma.
+  - Z-score zamiast skalowania min-max, bo min-max z okna daje dokładnie 0 albo 1 dla wielu kontraktów naraz
+    i kwintyle byłyby nieokreślone. To wybór techniczny, zrobiony przed zwrotami.
+- Rynek: płynne universe point-in-time z R14A. Wiek kontraktu ≥ 90 dni, średni obrót z 30 dni ≥ 20 mln USDT,
+  z kontraktami wycofanymi, bez BTC, indeksów, stablecoinów i znanych zmian nazwy.
+- Portfel: na zamknięciu każdej niedzieli rangi percentylowe SI wśród członków universe z SI (przy remisach ranga
+  średnia).
+  - Long: ranga powyżej 0,8, czyli górny kwintyl (top traderzy najmocniej długo względem własnej historii).
+  - Short: ranga do 0,2, czyli dolny kwintyl.
+  - Wagi równe w nodze, +0,5 i −0,5 kapitału. Skład trzymam do następnej niedzieli.
+  - Kontrakt bez świecy ma wagę 0, a reszta jego nogi przejmuje nominał. Gdy którakolwiek noga ma mniej niż 5 nazw
+    ze świecą, nie mam pozycji.
+- Wykonanie i koszty jak w rundach 7–21:
+  - decyzja na zamknięciu niedzieli, wykonanie na otwarciu poniedziałku;
+  - taker 0,05% i poślizg 10 pb (2 pb dla ETH) na każdej transakcji, rzeczywisty funding i test z kosztami ×2;
+  - pasmo rebalansu 20% wagi docelowej, a wejścia i wyjścia zawsze się wykonują;
+  - brak świecy kończy pozycję, a przy wycofaniu kontraktu silnik zamyka ją z poślizgiem 2%.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał, od 13.03.2023 do
+  31.05.2025 (811 dni, 115 niedziel).
+- **1 wariant**, bez walk-forward i bez PBO: żaden parametr nie jest wybierany, więc cały okres jest dla reguły poza
+  próbą. Kod: `cqs.data.positioning`, `cqs.strategies.top_traders`, `cqs.research.run_round22`, testy
+  `tests/test_round22.py`.
+- Runner odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu albo gdy SI ma mniej niż 70% niedziel
+  członkowskich w oknie.
+
+### Ocena rundy 22
+- Raport podaje:
+  - pokrycie sygnałem (razem i po latach), liczbę członków, niedziele z pozycjami i średnie liczby nazw w nogach;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto na nogę long i nogę short po latach, z fundingiem każdej nogi (diagnostyka);
+  - tygodniową korelację rang SI ze zwrotem następnego tygodnia (od otwarcia poniedziałku do otwarcia kolejnego
+    poniedziałku): średnią, t, udział dodatnich i lata (diagnostyka);
+  - tygodniową korelację rang SI ze zwrotem tygodnia przed decyzją (od otwarcia poniedziałku do zamknięcia
+    niedzieli), czyli czy top traderzy grają z ceną, czy przeciw niej (diagnostyka);
+  - korelację dziennych zwrotów z R9A, R14A i R21A.
+- R22A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 100 niedziel z pozycjami (ze 115 w oknie);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 235; przy 811 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,3);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie.
+
+### Zastrzeżenia rundy 22
+- Okno ma 2,2 roku i przypada głównie na hossę 2023–2024. Błąd standardowy rocznego Sharpe wynosi około 0,7.
+- Moja wiedza o rynku obejmuje to okno. Wyników tej reguły nie znam, ale znam narracje o wskaźnikach long/short
+  (np. że stosunek wszystkich rachunków bywa czytany przeciwnie). Dlatego regułę ustalają praca Wanga i parametry
+  zapisane przed zwrotami.
+- Archiwum może być korygowane wstecz, czego nie potrafię sprawdzić. Luka 2022 pokazuje, że dane mają braki, których
+  dokumentacja nie opisuje.
+- Koszty: co tydzień wymieniam około 12 nazw w każdej nodze, co szacuję na około 7% kapitału rocznie. Test z kosztami
+  ×2 jest tu więc istotny.
+
+Razem 1 próba, więc N w programie wzrośnie z 234 do 235. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(236).
