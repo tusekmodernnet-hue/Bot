@@ -1,0 +1,41 @@
+{
+ "family": "R29A",
+ "candidate": false,
+ "checks": {
+  "rebalances_ge_200": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "excess": {
+  "start": "2021-01-11",
+  "end": "2025-05-31",
+  "days": 1602,
+  "sharpe": -0.11194169365564051,
+  "sortino": -0.13878075530016273,
+  "cagr": -0.05803556042756308,
+  "max_drawdown": -0.5655105321594206,
+  "calmar": -0.1026250743835882,
+  "total_return": -0.2308051141171359
+ },
+ "excess_costs_x2": {
+  "start": "2021-01-11",
+  "end": "2025-05-31",
+  "days": 1602,
+  "sharpe": -0.3868411141452937,
+  "sortino": -0.47637931010245477,
+  "cagr": -0.11979615433227431,
+  "max_drawdown": -0.6526370889905426,
+  "calmar": -0.18355707383649825,
+  "total_return": -0.42881912401291833
+ },
+ "psr_vs_0": 0.40567920389778467,
+ "dsr_program_null_variance": 0.0023408976713130644,
+ "n_trials_program": 242,
+ "rebalances_with_positions": 229,
+ "candidates": []
+}
