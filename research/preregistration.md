@@ -2816,3 +2816,141 @@ Co zrobiłem przed tym zapisem:
 
 Razem 1 próba, więc N w programie wzrośnie z 240 do 241. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (242).
+
+## Runda 29 — czynnik adopcji sieci (NET, Cong, Karolyi, Tang i Zhao 2022): co tydzień long 30% kontraktów z najszybszym wzrostem liczby adresów z saldem, short 30% z najwolniejszym, dane on-chain Coin Metrics, lata 2021–2025 (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–28 sprawdzały ceny, funding, bazę, podaż tokenów, debiuty kontraktów, pozycje traderów i opcje. Żadna nie
+użyła danych z samych blockchainów. Runda 29 sprawdza najprostszy czynnik fundamentalny: wzrost liczby użytkowników
+sieci. Teoria efektów sieciowych (np. Cong, Li i Wang, „Tokenomics”, RFS 2021) mówi, że wartość tokena rośnie
+z adopcją. Jeśli rynek wycenia adopcję z opóźnieniem, monety o szybszym przyroście użytkowników powinny w kolejnym
+tygodniu zarabiać więcej niż monety o wolniejszym.
+
+Hipoteza rundy 29: tygodniowy wzrost liczby adresów z dodatnim saldem porządkuje przekrój płynnych perpów Binance
+także po próbie autorów. Źródło: Lin William Cong, G. Andrew Karolyi, Ke Tang, Weiyi Zhao, „Value Premium, Network
+Adoption, and Factor Pricing of Crypto Assets”, wersja robocza z lipca 2022 (wersja opublikowana: „Crypto Value,
+Factor Pricing, and Market Segmentation”, Management Science). Pracę odczytałem automatycznie, z dwóch odczytów
+tekstu; liczby poniżej pochodzą z tekstu dosłownego, tabel internetowego aneksu nie widziałem. Według niej:
+- próba to tygodnie od 1.01.2014 do 4.01.2021 (366 tygodni);
+- czynnik NET: co tydzień monety „Core Sample” (616 monet z danymi IntoTheBlock) są dzielone na 30% najniższego,
+  40% środkowego i 30% najwyższego wzrostu „total addresses with balances”; NET to portfel górny minus dolny
+  (s. 17–18). Sposobu ważenia NET tekst, który odczytałem, nie podaje wprost; czynnik wartości VAL jest ważony
+  kapitalizacją;
+- NET zarabia średnio 3,76% tygodniowo (t = 2,82, tabela 6). Różnice skrajnych kwintyli wynoszą 2,8–4,0% tygodniowo
+  (t od 2,03 do 2,85, tabela 5). Wzrost obrotu jako miara adopcji jest nieistotny. Tokeny platform mają istotnie
+  większe różnice, tokeny płatnicze dodatnie, ale nieistotne (tabela 11);
+- głównym czynnikiem wartości pracy jest ujemny zwrot z 52 tygodni. Ilorazy użytkowników do kapitalizacji (w tym
+  adresy z saldem do kapitalizacji) nie dają według autorów istotnych portfeli long-short (s. 15). Dla VAL różnica
+  maleje niemal monotonicznie z wielkością monety: od 15,1% tygodniowo w najmniejszym kwintylu do 0,8% w największym.
+  Takiego podziału dla NET w odczytanym tekście nie ma.
+
+Jak wybrałem tę hipotezę: rozważyłem też iloraz użytkowników do kapitalizacji (odrzucony, bo sama praca uznaje go za
+nieistotny), zdarzenia notowań na Upbit i Coinbase (ich API są zablokowane przez sieć kontenera, odpowiedź 403) oraz
+notowania spot Binance tokenów, które miały już perpa (tylko 30 zdarzeń w latach 2023–2025, za mało). Żadnej z tych
+opcji nie testowałem i przy żadnej nie liczyłem zwrotów.
+
+Co zrobiłem przed tym zapisem: napisałem kod i testy, pobrałem liczby adresów z saldem z Coin Metrics i policzyłem
+fakty o danych bez zwrotów: pokrycie universe, dostępność sygnału i rozkład samego sygnału. Nie liczyłem żadnego
+zwrotu, portfela ani korelacji sygnału ze zwrotami.
+- Universe w oknie (niedziele od 10.01.2021 do 25.05.2025): 364 kontrakty z wycofanymi, wszystkie zmapowane przez
+  Coin Metrics na aktywa. Serię AdrBalCnt w darmowym katalogu ma 47 z nich (dokładny identyfikator aktywa): 1INCH,
+  ADA, ALGO, ALPHA, ANT, BAL, BAT, BCH, BNB, BSV, COMP, CRV, CVC, DASH, DGB, DOGE, DOT, ETC, ETH, FTT, GAS, ICP, KNC,
+  LDO, LINK, LPT, LTC, MANA, MKR, NEO, OMG, PERP, POWR, QNT, REN, SNX, SRM, SUSHI, UMA, UNI, XLM, XRP, XTZ, XVG, YFI,
+  ZEC i ZRX (kontrakty …USDT). Wszystkie mają funding.
+- Średnio na niedzielę (całe universe / członkowie z serią / członkowie z sygnałem, w nawiasie najmniej z sygnałem):
+  2021: 91,3 / 33,0 / 32,0 (23); 2022: 94,9 / 30,3 / 28,1 (21); 2023: 103,1 / 28,8 / 26,2 (20); 2024:
+  144,5 / 27,5 / 24,6 (15); 2025: 137,6 / 23,0 / 20,5 (15). Test obejmuje więc od jednej szóstej do jednej trzeciej
+  universe: stare sieci warstwy 1 i tokeny DeFi na Ethereum. Brakuje m.in. SOL, AVAX, MATIC, ATOM, NEAR, memecoinów
+  i większości tokenów notowanych po 2021 r.
+- Każda z 229 niedziel decyzji ma co najmniej 15 członków z sygnałem. 508 niedziel członkowskich nie ma sygnału
+  (brak liczby albo seria zamrożona). Żaden dzień nie ma liczby ≤ 0 i żadne dwa kontrakty nie dzielą aktywa.
+- Sygnał w 6191 niedzielach członkowskich: mediana +0,20% tygodniowo; percentyle 10, 30, 70 i 90: −0,07%, +0,06%,
+  +0,42% i +1,33%; percentyle 1 i 99: −1,78% i +5,97%; skrajne −46,3% i +22,5%. Ujemny w 18,8% przypadków,
+  |sygnał| > 10% w 0,47%, dokładnie 0 w 0,26%.
+- Średnia korelacja rang sygnału z tygodnia na tydzień wynosi 0,62, więc rotacja nóg będzie umiarkowana.
+- Udział dni bez zmiany liczby: ANT 21%, ALPHA 10%, FTT 9,4%, KNC 8,6%, UMA 8,3%, u sieci natywnych 0%.
+- Pierwsza liczba: 1.01.2019 dla większości aktywów, później dla nowszych (np. LDO 17.12.2020, 1INCH 23.12.2020,
+  ICP 6.05.2021).
+
+### Dane rundy 29
+- Binance: dzienne świece i funding USDⓈ-M z archiwum, z kontraktami wycofanymi, od 1.01.2020 do 31.05.2025.
+- Coin Metrics Community API: dzienna metryka AdrBalCnt (liczba adresów z dodatnim saldem na koniec dnia) od
+  1.01.2019 do 31.05.2025, tylko dla aktywów, które darmowy katalog podaje dla tej metryki. Zapytania kończą się na
+  31.05.2025; holdout pozostaje zamknięty. Hasze odpowiedzi są w manifeście (`adr_bal.manifest.json`). Mapa
+  kontraktów na aktywa pochodzi z Coin Metrics (`reference-data/markets`, już w repozytorium). Kontrakt, którego
+  aktywo ma serię tylko pod identyfikatorem jednej sieci (np. `matic_eth`, `avaxc`, `shib_eth`), nie wchodzi do testu.
+- Opóźnienie: liczba z dnia d jest dostępna na zamknięciu dnia d+1 (dane spoza giełdy, opóźnienie 1 dnia).
+
+### R29A — reguła
+- Sygnał na zamknięciu niedzieli t: A(t−1) / A(t−8) − 1, gdzie A(d) to AdrBalCnt aktywa z dnia d. Brak sygnału,
+  gdy któraś z dwóch liczb nie istnieje albo nie jest dodatnia, albo gdy 8 liczb od t−8 do t−1 jest równych
+  (seria zamrożona).
+- Rynek: płynne universe point-in-time z R14A (wiek ≥ 90 dni, średni obrót z 30 dni ≥ 20 mln USDT, z kontraktami
+  wycofanymi, bez BTC, indeksów, stablecoinów i znanych zmian nazwy), zawężone do członków z sygnałem.
+- Portfel: na zamknięciu każdej niedzieli od 10.01.2021 do 25.05.2025, gdy co najmniej 15 członków ma sygnał,
+  liczę ich rangi percentylowe (przy remisach ranga średnia).
+  - Long: ranga powyżej 0,7 (górne 30%). Short: ranga do 0,3 (dolne 30%).
+  - Wagi równe w nodze, +0,5 i −0,5 kapitału. Skład trzymam do następnej niedzieli.
+  - Kontrakt bez świecy ma wagę 0, a reszta jego nogi przejmuje nominał. Gdy którakolwiek noga ma mniej niż 4 nazwy
+    ze świecą, nie mam pozycji.
+- Wykonanie i koszty jak w rundach 7–28: decyzja na zamknięciu niedzieli, wykonanie na otwarciu poniedziałku; taker
+  0,05% i poślizg 10 pb (2 pb dla ETH) na każdej transakcji; rzeczywisty funding i test z kosztami ×2; pasmo
+  rebalansu 20% wagi docelowej, a wejścia i wyjścia zawsze się wykonują; brak świecy kończy pozycję, a przy
+  wycofaniu kontraktu silnik zamyka ją z poślizgiem 2%.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał, od 11.01.2021 do
+  31.05.2025 (1602 dni, 229 niedziel decyzji). Pierwsza decyzja przypada po końcu próby autorów (4.01.2021).
+- **1 wariant**, bez walk-forward i bez PBO. Żaden parametr nie jest wybierany na danych. Kod:
+  `cqs.strategies.network`, `cqs.research.run_round29`, nowe funkcje `cqs.data.coinmetrics` (`catalog_assets`,
+  `fetch_metric`, `download_addresses`), testy `tests/test_round29.py`. Testy obejmują warunek, że sygnał i wagi
+  do dnia t się nie zmieniają, gdy zmienić liczby z dnia t i późniejsze.
+- Runner odmawia przebiegu, gdy handlowany kontrakt nie ma fundingu.
+
+### Odstępstwa od pracy (o ile znam jej metodę)
+1. Dane: AdrBalCnt Coin Metrics zamiast liczby adresów z saldem z IntoTheBlock. Dla tokenów ERC-20 liczą się tylko
+   salda na Ethereum, bez innych sieci i bez podziału sald giełd na klientów.
+2. Rynek: 15–37 płynnych perpów Binance z serią Coin Metrics zamiast 616 monet „Core Sample”.
+3. Wagi równe, jak w całym programie, zamiast (prawdopodobnie) ważonych kapitalizacją.
+4. Wzrost z 7 dni liczony z liczb dziennych z opóźnieniem 1 dnia. Dokładnego okna i opóźnienia pracy nie znam.
+5. Reguła serii zamrożonej, minimum 15 członków i 4 nazw w nodze to moje rozstrzygnięcia.
+6. Wykonanie na otwarciu poniedziałku, z kosztami i fundingiem. Praca liczy zwroty tygodniowe bez kosztów.
+
+### Ocena rundy 29
+- Raport podaje:
+  - fakty o danych (jak wyżej), niedziele z pozycjami, średnie liczby nazw w nogach i udział tygodni w nodze long
+    i short dla każdego kontraktu (diagnostyka);
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - benchmarki w tym samym oknie;
+  - podział wyniku brutto na nogę long i short po latach, z fundingiem każdej nogi (diagnostyka);
+  - tygodniową korelację rang sygnału ze zwrotem następnego tygodnia (od otwarcia poniedziałku do otwarcia kolejnego
+    poniedziałku): średnią, t, udział dodatnich i lata (diagnostyka);
+  - korelację dziennych zwrotów z R9A, R14A, R21A, R22A, R23A, R24A, R26A i R28A.
+- R29A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 200 niedziel z pozycjami (z 229 w oknie);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 242; przy 1602 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,0);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie.
+
+### Zastrzeżenia rundy 29
+- Dowody pracy pochodzą z lat 2014–2020 i z wielu małych monet. Dla VAL efekt wśród największych monet jest bliski
+  zera, a dla NET podziału według wielkości nie znam. Wynik ujemny nie będzie więc zaskoczeniem.
+- Test obejmuje tylko starsze sieci i tokeny DeFi na Ethereum (15–37 nazw tygodniowo, 4–12 w nodze). Wynik dotyczy
+  tego podzbioru, nie całego rynku.
+- Liczbę adresów mogą zawyżać airdropy, rozsyłanie pyłu i przenosiny portfeli giełd. Seria `bnb` Coin Metrics może
+  dotyczyć BNB Beacon Chain, zamkniętej w 2024 r. (nie sprawdziłem), więc sygnał BNB może być wtedy zniekształcony.
+  Tokeny ERC-20 tracą użytkowników przenoszących się do innych sieci.
+- Coin Metrics może korygować dane wstecz, więc seria nie jest ściśle point-in-time.
+- Moja wiedza o rynku obejmuje to okno, ale wyników tej reguły nie znam, a sygnał nie jest ceną.
+- Okno ma 4,4 roku. Błąd standardowy rocznego Sharpe wynosi około 0,5.
+- Binance zawiesił większość usług w Polsce od 1.07.2026. Wykonanie wymagałoby innej giełdy. Sprawdzę to dopiero
+  przy kandydacie.
+
+Razem 1 próba, więc N w programie wzrośnie z 241 do 242. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(243).
