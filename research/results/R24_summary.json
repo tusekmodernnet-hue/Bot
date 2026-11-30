@@ -1,0 +1,53 @@
+{
+ "family": "R24A",
+ "candidate": false,
+ "checks": {
+  "entries_ge_10": false,
+  "sharpe_ge_1": true,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": true,
+  "deribit_positive": true
+ },
+ "excess": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.1942901164012527,
+  "sortino": 1.9713091264564628,
+  "cagr": 0.03810115077648901,
+  "max_drawdown": -0.03657186498656628,
+  "calmar": 1.0418159093194856,
+  "total_return": 0.13627078340931575
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 0.9475901686191779,
+  "sortino": 1.5262494386000878,
+  "cagr": 0.030555909905451095,
+  "max_drawdown": -0.03902524322414025,
+  "calmar": 0.7829780772910035,
+  "total_return": 0.10830214235863833
+ },
+ "psr_vs_0": 0.9880097190327771,
+ "dsr_program_null_variance": 0.4869323903802976,
+ "n_trials_program": 237,
+ "entries": 9,
+ "deribit_excess": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.053551363202236,
+  "sortino": 1.7125109124634361,
+  "cagr": 0.02990414706401512,
+  "max_drawdown": -0.024066088762661586,
+  "calmar": 1.242584424869705,
+  "total_return": 0.10590927889932078
+ },
+ "candidates": []
+}

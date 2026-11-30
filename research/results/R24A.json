@@ -1,0 +1,387 @@
+{
+ "family": "R24A",
+ "variant": "r24a_cash_carry(min_days=7.0)",
+ "market": "BTC+ETH cash-and-carry: long Binance spot, short the front quarterly (>= 7 days to delivery) coin for coin while the locked basis beats the 3M T-bill after costs; exit when the basis falls below the T-bill, roll 7 days before delivery, 0.5 of equity per leg and coin, 1d",
+ "data": "aacff90d5de718a2",
+ "period": [
+  "2022-01-01",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin (50% of gross notional, at most the equity)",
+ "costs": {
+  "taker_fee": 0.0005,
+  "spot_slippage_bps": 7.0,
+  "futures_slippage_bps": 3.0,
+  "c_rt": 0.004,
+  "c_roll": 0.0015999999999999999
+ },
+ "facts": {
+  "binance": {
+   "venue": "binance",
+   "decision_days": 1248,
+   "first": "2021-12-31",
+   "last": "2025-05-31",
+   "coins": {
+    "BTCUSDT": {
+     "contracts_in_store": 16,
+     "contracts_used_as_front": 14,
+     "first_front": "BTCUSDT_220325",
+     "last_front": "BTCUSDT_250627",
+     "days_with_priced_front": 1230,
+     "days_without_listed_front": 18,
+     "days_listed_front_without_price": 0,
+     "spot_days_missing": 0,
+     "hourly_gap_days_of_used_contracts": {
+      "BTCUSDT_220325": 0,
+      "BTCUSDT_220624": 0,
+      "BTCUSDT_220930": 0,
+      "BTCUSDT_221230": 0,
+      "BTCUSDT_230331": 0,
+      "BTCUSDT_230630": 0,
+      "BTCUSDT_230929": 0,
+      "BTCUSDT_231229": 0,
+      "BTCUSDT_240329": 0,
+      "BTCUSDT_240628": 0,
+      "BTCUSDT_240927": 0,
+      "BTCUSDT_241227": 0,
+      "BTCUSDT_250328": 0,
+      "BTCUSDT_250627": 0
+     }
+    },
+    "ETHUSDT": {
+     "contracts_in_store": 16,
+     "contracts_used_as_front": 14,
+     "first_front": "ETHUSDT_220325",
+     "last_front": "ETHUSDT_250627",
+     "days_with_priced_front": 1230,
+     "days_without_listed_front": 18,
+     "days_listed_front_without_price": 0,
+     "spot_days_missing": 0,
+     "hourly_gap_days_of_used_contracts": {
+      "ETHUSDT_220325": 0,
+      "ETHUSDT_220624": 0,
+      "ETHUSDT_220930": 0,
+      "ETHUSDT_221230": 0,
+      "ETHUSDT_230331": 0,
+      "ETHUSDT_230630": 0,
+      "ETHUSDT_230929": 0,
+      "ETHUSDT_231229": 0,
+      "ETHUSDT_240329": 0,
+      "ETHUSDT_240628": 0,
+      "ETHUSDT_240927": 0,
+      "ETHUSDT_241227": 0,
+      "ETHUSDT_250328": 0,
+      "ETHUSDT_250627": 0
+     }
+    }
+   },
+   "rf_missing_days": 0
+  },
+  "deribit": {
+   "venue": "deribit",
+   "decision_days": 1248,
+   "first": "2021-12-31",
+   "last": "2025-05-31",
+   "coins": {
+    "BTCUSDT": {
+     "contracts_in_store": 16,
+     "contracts_used_as_front": 14,
+     "first_front": "BTC-25MAR22",
+     "last_front": "BTC-27JUN25",
+     "days_with_priced_front": 1248,
+     "days_without_listed_front": 0,
+     "days_listed_front_without_price": 0,
+     "spot_days_missing": 0,
+     "hourly_gap_days_of_used_contracts": {
+      "BTC-25MAR22": 0,
+      "BTC-24JUN22": 0,
+      "BTC-30SEP22": 0,
+      "BTC-30DEC22": 0,
+      "BTC-31MAR23": 0,
+      "BTC-30JUN23": 0,
+      "BTC-29SEP23": 0,
+      "BTC-29DEC23": 0,
+      "BTC-29MAR24": 0,
+      "BTC-28JUN24": 0,
+      "BTC-27SEP24": 0,
+      "BTC-27DEC24": 0,
+      "BTC-28MAR25": 0,
+      "BTC-27JUN25": 0
+     }
+    },
+    "ETHUSDT": {
+     "contracts_in_store": 16,
+     "contracts_used_as_front": 14,
+     "first_front": "ETH-25MAR22",
+     "last_front": "ETH-27JUN25",
+     "days_with_priced_front": 1248,
+     "days_without_listed_front": 0,
+     "days_listed_front_without_price": 0,
+     "spot_days_missing": 0,
+     "hourly_gap_days_of_used_contracts": {
+      "ETH-25MAR22": 0,
+      "ETH-24JUN22": 0,
+      "ETH-30SEP22": 0,
+      "ETH-30DEC22": 0,
+      "ETH-31MAR23": 0,
+      "ETH-30JUN23": 0,
+      "ETH-29SEP23": 0,
+      "ETH-29DEC23": 0,
+      "ETH-29MAR24": 0,
+      "ETH-28JUN24": 0,
+      "ETH-27SEP24": 0,
+      "ETH-27DEC24": 0,
+      "ETH-28MAR25": 0,
+      "ETH-27JUN25": 0
+     }
+    }
+   },
+   "rf_missing_days": 0
+  }
+ },
+ "decisions": {
+  "entries": 9,
+  "by_coin": {
+   "BTCUSDT": {
+    "actions": {
+     "enter": 5,
+     "roll": 5,
+     "exit_yield": 5,
+     "exit_roll": 0
+    },
+    "share_of_days_held": 0.5677626303127506,
+    "episodes": 5,
+    "mean_basis_at_entry": 0.07592238784863406,
+    "mean_rf_at_entry": 0.026840000000000003,
+    "mean_episode_days": 141.8
+   },
+   "ETHUSDT": {
+    "actions": {
+     "enter": 4,
+     "roll": 4,
+     "exit_yield": 4,
+     "exit_roll": 0
+    },
+    "share_of_days_held": 0.45228548516439454,
+    "episodes": 4,
+    "mean_basis_at_entry": 0.08122098077567153,
+    "mean_rf_at_entry": 0.025825,
+    "mean_episode_days": 141.25
+   }
+  },
+  "contracts_traded": 20
+ },
+ "excess": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.1942901164012527,
+  "sortino": 1.9713091264564628,
+  "cagr": 0.03810115077648901,
+  "max_drawdown": -0.03657186498656628,
+  "calmar": 1.0418159093194856,
+  "total_return": 0.13627078340931575
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 0.9475901686191779,
+  "sortino": 1.5262494386000878,
+  "cagr": 0.030555909905451095,
+  "max_drawdown": -0.03902524322414025,
+  "calmar": 0.7829780772910035,
+  "total_return": 0.10830214235863833
+ },
+ "by_year": {
+  "2022": 0.03128527948168247,
+  "2023": -0.014456777915727304,
+  "2024": 0.09581328683651313,
+  "2025": 0.02021283686454667
+ },
+ "sharpe_halves": [
+  2.0478513434990053,
+  1.2989307979487594
+ ],
+ "regimes": {
+  "bull": {
+   "days": 403,
+   "sharpe": 1.2731068885742265,
+   "total_return": 0.07561968530946972
+  },
+  "bear": {
+   "days": 208,
+   "sharpe": 2.3815970306328835,
+   "total_return": 0.013826816132567199
+  },
+  "range": {
+   "days": 636,
+   "sharpe": 1.8474708347373585,
+   "total_return": 0.041979857793732256
+  },
+  "high_vol": {
+   "days": 83,
+   "sharpe": -1.8443797145252172,
+   "total_return": -0.008184342883973406
+  }
+ },
+ "psr_vs_0": 0.9880097190327771,
+ "dsr_program_null_variance": 0.4869323903802976,
+ "dsr_null_variance_1_over_window": 0.2653467654736337,
+ "n_trials_program": 237,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.571577391939223,
+   "sortino": 0.8418997137568539,
+   "cagr": 0.17693809347662848,
+   "max_drawdown": -0.6812659366305567,
+   "calmar": 0.2597195661238236,
+   "total_return": 0.7447185566817172
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.9145860702292894,
+   "sortino": 1.4563999109469283,
+   "cagr": 0.30951008164586624,
+   "max_drawdown": -0.325409618659281,
+   "calmar": 0.9511399291793452,
+   "total_return": 1.5124368489150952
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.311232459025787,
+   "sortino": 0.44940459030876795,
+   "cagr": 0.007877663840527571,
+   "max_drawdown": -0.6902472655681413,
+   "calmar": 0.011412814267425572,
+   "total_return": 0.027170668156070166
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.7280025863369605,
+   "sortino": 1.1311347039540787,
+   "cagr": 0.21504481950494014,
+   "max_drawdown": -0.3022513552910251,
+   "calmar": 0.7114767750102644,
+   "total_return": 0.9453796649081758
+  }
+ },
+ "leg_split": {
+  "spot_legs": 0.05258942201865935,
+  "futures_legs": 0.18790685094111811,
+  "costs_paid": 0.027162258305298805
+ },
+ "tbill_mean_window": 0.0403738572574178,
+ "engine_metrics": {
+  "sharpe": 1.7742542403027834,
+  "cagr": 0.056237585220934694,
+  "max_drawdown": -0.034669793934659854,
+  "n_trades": 27,
+  "exposure": 0.5420489296636085,
+  "turnover_per_year": 8.16209140891534,
+  "costs_paid": 0.027162258305298805
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 1247,
+   "correlation": 0.021060272343234657
+  },
+  "R14A": {
+   "common_days": 1247,
+   "correlation": 0.06389372638675517
+  },
+  "R21A": {
+   "common_days": 1247,
+   "correlation": -0.021398116514150953
+  },
+  "R22A": {
+   "common_days": 811,
+   "correlation": -0.052266852562200705
+  },
+  "R23A": {
+   "common_days": 1091,
+   "correlation": -0.017193436402878796
+  }
+ },
+ "deribit_confirmation": {
+  "data": "b1bcb5a7fff2227c",
+  "excess": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 1.053551363202236,
+   "sortino": 1.7125109124634361,
+   "cagr": 0.02990414706401512,
+   "max_drawdown": -0.024066088762661586,
+   "calmar": 1.242584424869705,
+   "total_return": 0.10590927889932078
+  },
+  "excess_costs_x2": {
+   "start": "2022-01-01",
+   "end": "2025-05-31",
+   "days": 1247,
+   "sharpe": 0.7239298947342533,
+   "sortino": 1.1397490941152064,
+   "cagr": 0.02080244316393376,
+   "max_drawdown": -0.026516083042642635,
+   "calmar": 0.7845217233058022,
+   "total_return": 0.07287412073494104
+  },
+  "by_year": {
+   "2022": 0.01800916280659326,
+   "2023": -0.012680612089299936,
+   "2024": 0.08399872334523462,
+   "2025": 0.01503584435544858
+  },
+  "decisions": {
+   "BTCUSDT": {
+    "actions": {
+     "enter": 8,
+     "roll": 3,
+     "exit_yield": 7,
+     "exit_roll": 0
+    },
+    "share_of_days_held": 0.5421010425020049,
+    "episodes": 8,
+    "mean_basis_at_entry": 0.07026908882386929,
+    "mean_rf_at_entry": 0.0364875,
+    "mean_episode_days": 84.5
+   },
+   "ETHUSDT": {
+    "actions": {
+     "enter": 5,
+     "roll": 3,
+     "exit_yield": 5,
+     "exit_roll": 0
+    },
+    "share_of_days_held": 0.41780272654370487,
+    "episodes": 5,
+    "mean_basis_at_entry": 0.0719606638194972,
+    "mean_rf_at_entry": 0.031059999999999997,
+    "mean_episode_days": 104.4
+   }
+  },
+  "correlation_with_binance": 0.866934395697129
+ },
+ "checks": {
+  "entries_ge_10": false,
+  "sharpe_ge_1": true,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": true,
+  "deribit_positive": true
+ },
+ "candidate": false
+}

@@ -2,17 +2,21 @@
 
 System bada, testuje i waliduje strategie na kontraktach perpetual. Handel realny jest wyłączony.
 
-**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Dwadzieścia dwie
-prerejestrowane rundy (236 prób) nie dały strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
+**Stan na 2026-11-30: badania trwają.** Właściciel polecił szukać dalej, aż do skutku. Dwadzieścia trzy
+prerejestrowane rundy (237 prób) nie dały strategii, która przeszłaby walidację. Sprawdzone rodziny: reguły dzienne
 i godzinowe, SMC/ICT i day trading na 15m, scalping na zleceniach limit na 1m, przepływ zleceń i likwidacje, otwarcie
-sesji NY, baza i funding (carry, rozliczenia, różnice między giełdami), arbitraż statystyczny, short nowych tokenów
-i kontraktów (Binance i OKX), rozwodnienie podaży, odblokowania tokenów, pozycje top traderów oraz kombinacja
-28 wskaźników technicznych w przekroju (CTREND z pracy w JFQA, runda 23: Sharpe −0,76). Najlepsze tropy:
+sesji NY, baza i funding (carry, rozliczenia, różnice między giełdami, cash-and-carry na kontraktach kwartalnych),
+arbitraż statystyczny, short nowych tokenów i kontraktów (Binance i OKX), rozwodnienie podaży, odblokowania tokenów,
+pozycje top traderów oraz kombinacja 28 wskaźników technicznych w przekroju (CTREND z pracy w JFQA, runda 23: Sharpe
+−0,76). Najlepsze tropy:
 - R9A (wspólna pula shortów nowych kontraktów z koszykiem altcoinów): Sharpe OOS 1,30 i obsunięcie −24,5%, ale DSR
   0,59 i PBO 0,51 nie spełniają kryteriów, a większość zysku OOS przypada na styczeń–maj 2025. Ta sama reguła na OKX
   (R19A) dała Sharpe 0,24, co osłabia trop.
 - R21A (short 14 dni przed odblokowaniem co najmniej 1% podaży dla zespołu i inwestorów): Sharpe 0,90, obsunięcie
   −10,1%, DSR 0,28; zyski tylko w latach 2024–2025.
+- R24A (long spot BTC i ETH, short najbliższego kontraktu kwartalnego, gdy zablokowana baza bije bony 3M): Sharpe
+  ponad bony 1,19, obsunięcie −3,7%, +13,6% w 3,4 roku, dodatni w każdym reżimie i na Deribit (1,05). DSR 0,49
+  i 9 wejść przy progu 10 nie spełniają kryteriów; rok 2023 −1,4%. Korelacja z R9A i R21A bliska zera.
 
 Holdout (od 2025-06-01) nigdy nie został otwarty.
 Wyniki: `research/results/`, rejestr prób: `research/registry.jsonl`, prerejestracje: `research/preregistration.md`.
@@ -25,7 +29,7 @@ Pełny opis danych, architektury, protokołu badawczego i limitów ryzyka znajdu
 | --- | --- |
 | 1. Research danych, architektura, protokół | Gotowe |
 | 2. Fundament: dane, magazyn, backtest, statystyka, rejestr | Gotowe, 337 testów przechodzi |
-| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–23) | W toku: 236 prób w dwudziestu dwóch rundach, brak kandydata |
+| 3. Odkrywanie i walidacja strategii (H1–H7, ML, rundy 2–24) | W toku: 237 prób w dwudziestu trzech rundach, brak kandydata |
 | 4. Paper trading i raport końcowy | Nie startuje: brak strategii, która przeszła walidację |
 
 ## Szybki start
