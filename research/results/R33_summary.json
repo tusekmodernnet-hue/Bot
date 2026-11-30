@@ -1,0 +1,71 @@
+{
+ "family": "R33A",
+ "candidate": false,
+ "checks": {
+  "days_with_legs_ge_730": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false,
+  "positive_after_paper_sample": false
+ },
+ "excess": {
+  "start": "2020-11-06",
+  "end": "2025-05-31",
+  "days": 1668,
+  "sharpe": -0.5898383467969466,
+  "sortino": -0.8516645028993993,
+  "cagr": -0.17405684675663813,
+  "max_drawdown": -0.6506175084802466,
+  "calmar": -0.2675256114198511,
+  "total_return": -0.582675774592021
+ },
+ "excess_costs_x2": {
+  "start": "2020-11-06",
+  "end": "2025-05-31",
+  "days": 1668,
+  "sharpe": -1.7988785926804702,
+  "sortino": -2.4825821441765843,
+  "cagr": -0.4019175747904701,
+  "max_drawdown": -0.9073312559517458,
+  "calmar": -0.4429667468788765,
+  "total_return": -0.9045384378560345
+ },
+ "excess_zero_costs": {
+  "start": "2020-11-06",
+  "end": "2025-05-31",
+  "days": 1668,
+  "sharpe": 0.6051277545209238,
+  "sortino": 0.9161401986109454,
+  "cagr": 0.13376793727580383,
+  "max_drawdown": -0.3795728071334802,
+  "calmar": 0.35241707193414185,
+  "total_return": 0.7748759012598867
+ },
+ "after_paper_sample": {
+  "start": "2021-04-01",
+  "end": "2025-05-31",
+  "days": 1522,
+  "sharpe": -0.40811039832441665,
+  "sortino": -0.5693346291579309,
+  "cagr": -0.110346012562898,
+  "max_drawdown": -0.6506175084802472,
+  "calmar": -0.16960197216433825,
+  "total_return": -0.38587176272098056
+ },
+ "psr_vs_0": 0.10651279554875687,
+ "dsr_program_null_variance": 6.832335020994564e-05,
+ "n_trials_program": 246,
+ "days_with_legs": 1669,
+ "rank_ic": {
+  "days": 1667,
+  "mean": 0.013856430826320631,
+  "t": 1.5564050385034116,
+  "mean_after_paper_sample": 0.018597073227866846,
+  "t_after_paper_sample": 2.0132983246438365
+ },
+ "candidates": []
+}

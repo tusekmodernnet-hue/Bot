@@ -12,6 +12,7 @@ import pytest
 from cqs import config
 from cqs.data import quarterly
 from cqs.data.quarterly import Contract
+from cqs.research import run_round13 as R13
 from cqs.research import run_round24 as R24
 from cqs.research import run_round33 as R33
 from cqs.strategies import basis_xs as BX
@@ -304,6 +305,26 @@ def test_download_fetches_only_btc_and_eth(monkeypatch):
     monkeypatch.setattr(quarterly, "build_cm", lambda bases, **k: seen.setdefault("bases", bases) and {})
     R33.download()
     assert seen["bases"] == ("BTCUSD", "ETHUSD")
+
+
+def test_diagnostics_by_year(syn):
+    out = R33.diagnostics(syn)
+    W, p, res, r = R33.simulate(syn["venue"], syn["hourly"], syn["rf"])
+    assert out["note"] == "post-run diagnostics, not a trial" and out["excess_by_year"] == R13.by_year(r)
+    assert set(out["excess_zero_costs_by_year"]) == {"2020", "2021", "2022", "2023", "2024", "2025"}
+    assert all(out["excess_zero_costs_by_year"][y] > out["excess_by_year"][y] for y in out["excess_by_year"])
+    costs = sum(out["costs_share_of_mean_equity_by_year"].values())
+    assert costs > 0 and all(x > 0 for x in out["turnover_x_mean_equity_annualised_by_year"].values())
+    ic = R33.rank_ic_series(p["ann"], p["front"], syn["venue"].bars[0])
+    assert sum(x["days"] for x in out["rank_ic_by_year"].values()) == len(ic)
+    assert R33.rank_ic(p["ann"], p["front"], syn["venue"].bars[0])["mean"] == pytest.approx(ic.mean())
+    assert 0 <= out["share_of_leg_members_kept_next_day"]["long"] <= 1
+
+
+def test_diagnostics_need_the_logged_trial(monkeypatch):
+    monkeypatch.setattr(R33, "_done", lambda: False)
+    with pytest.raises(SystemExit):
+        R33.main(["diagnostics"])
 
 
 def test_runner_refuses_without_preregistration(monkeypatch):

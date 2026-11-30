@@ -18,6 +18,7 @@ Run: python -m cqs.research.run_round33 download (hourly bars of the BTC and ETH
                                                    coverage, liquidity; no price compared with another, no basis,
                                                    no return)
      python -m cqs.research.run_round33          -> research/results/R33A.json, R33A_daily.csv, R33_summary.json
+     python -m cqs.research.run_round33 diagnostics -> research/results/R33A_diagnostics.json (after the trial)
 The family is never rerun once in the registry. The runner refuses to start unless the round-33 section of the
 pre-registration is committed. The report is checked to serialise before the trial is logged.
 """
@@ -246,10 +247,10 @@ def execution_misses(v: R24.Venue, W: pd.DataFrame) -> list:
     return out
 
 
-def rank_ic(ann: pd.DataFrame, front: pd.DataFrame, open_: pd.DataFrame) -> dict:
-    """Diagnostic: daily Spearman correlation across the valid bases (n >= MIN_BASES) between the annualised basis at
-    the close of t and the return of each base's front contract from the open of t + 1 to the open of t + 2 (the day
-    the position decided at t is held); mean, t-statistic and the number of days."""
+def rank_ic_series(ann: pd.DataFrame, front: pd.DataFrame, open_: pd.DataFrame) -> pd.Series:
+    """Daily Spearman correlation across the valid bases (n >= MIN_BASES) between the annualised basis at the close
+    of t and the return of each base's front contract from the open of t + 1 to the open of t + 2 (the day the
+    position decided at t is held)."""
     pos = {t: i for i, t in enumerate(open_.index)}
     ics = {}
     for t in ann.index:
@@ -267,13 +268,21 @@ def rank_ic(ann: pd.DataFrame, front: pd.DataFrame, open_: pd.DataFrame) -> dict
             continue
         x, y = row[list(ret)], pd.Series(ret)
         ics[t] = float(x.rank().corr(y.rank()))
-    s = pd.Series(ics, dtype=float).dropna()
+    return pd.Series(ics, dtype=float).dropna()
+
+
+def _tstat(z: pd.Series) -> float:
+    return float(z.mean() / z.std(ddof=1) * np.sqrt(len(z))) if len(z) > 2 and z.std(ddof=1) > 0 else float("nan")
+
+
+def rank_ic(ann: pd.DataFrame, front: pd.DataFrame, open_: pd.DataFrame) -> dict:
+    """Diagnostic: the daily rank IC (`rank_ic_series`): mean, t-statistic and the number of days, over the window
+    and after the paper's sample."""
+    s = rank_ic_series(ann, front, open_)
     post = s.loc[POST_START:]
-    tstat = (lambda z: float(z.mean() / z.std(ddof=1) * np.sqrt(len(z))) if len(z) > 2 and z.std(ddof=1) > 0
-             else float("nan"))
-    return {"days": int(len(s)), "mean": float(s.mean()) if len(s) else float("nan"), "t": tstat(s),
+    return {"days": int(len(s)), "mean": float(s.mean()) if len(s) else float("nan"), "t": _tstat(s),
             "mean_after_paper_sample": float(post.mean()) if len(post) else float("nan"),
-            "t_after_paper_sample": tstat(post)}
+            "t_after_paper_sample": _tstat(post)}
 
 
 def _base_of(v: R24.Venue) -> dict:
@@ -342,6 +351,35 @@ def checks(out: dict) -> dict:
         "beats_benchmarks": ok(sr, lambda x: np.isfinite(best) and x > best),
         "positive_after_paper_sample": ok((out.get("after_paper_sample") or {}).get("sharpe"), lambda x: x > 0),
     }
+
+
+def diagnostics(d: dict) -> dict:
+    """Post-run diagnostics of the logged trial (not a trial): the excess at zero and at the trial's costs by year,
+    turnover and costs by year (as multiples and fractions of the year's mean equity), the daily rank IC by year and
+    the share of leg members that stay in their leg the next day."""
+    v, hourly, rf = d["venue"], d["hourly"], d["rf"]
+    W, p, res, r = simulate(v, hourly, rf)
+    r0 = simulate(v, hourly, rf, cost_mult=0.0)[3]
+    fl = res.fills[res.fills["time"] >= START]
+    yrs = pd.DatetimeIndex(fl["time"]).year
+    eq = res.equity.loc[START:LAST_DAY]
+    eq_mean, ndays = eq.groupby(eq.index.year).mean(), eq.groupby(eq.index.year).size()
+    turn = fl["notional"].abs().groupby(yrs).sum()
+    cost = fl["cost"].groupby(yrs).sum()
+    ic = rank_ic_series(p["ann"], p["front"], v.bars[0])
+    stay = {}
+    for side in ("long", "short"):
+        X = p[side]
+        prev = X.shift(1, fill_value=False)
+        stay[side] = float((X & prev).to_numpy().sum() / max(int(prev.to_numpy().sum()), 1))
+    return {"family": FAMILY, "note": "post-run diagnostics, not a trial",
+            "excess_zero_costs_by_year": R13.by_year(r0), "excess_by_year": R13.by_year(r),
+            "turnover_x_mean_equity_annualised_by_year": {str(y): float(turn[y] / eq_mean[y] * 365 / ndays[y])
+                                                          for y in turn.index},
+            "costs_share_of_mean_equity_by_year": {str(y): float(cost[y] / eq_mean[y]) for y in cost.index},
+            "rank_ic_by_year": {str(y): {"mean": float(g.mean()), "t": _tstat(g), "days": int(len(g))}
+                                for y, g in ic.groupby(ic.index.year)},
+            "share_of_leg_members_kept_next_day": stay}
 
 
 # ------------------------------------------------------------------ run
@@ -448,6 +486,13 @@ def main(argv=None) -> int:
     if argv[:1] == ["download"]:
         res = download()
         print(json.dumps({k: (str(p) if p else None) for k, p in res.items()}, indent=1))
+        return 0
+    if argv[:1] == ["diagnostics"]:
+        if not _done():
+            raise SystemExit("diagnostics run only after the trial is logged")
+        res = diagnostics(load())
+        (RESULTS_DIR / f"{FAMILY}_diagnostics.json").write_text(json.dumps(registry._clean(res), indent=1))
+        print(json.dumps(registry._clean(res), indent=1))
         return 0
     if argv[:1] == ["report"]:
         v, hourly = load_venue()
