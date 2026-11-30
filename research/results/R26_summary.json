@@ -1,0 +1,44 @@
+{
+ "family": "R26A",
+ "verdict": "replicated",
+ "candidate": false,
+ "checks": {
+  "straddles_ge_150": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": false,
+  "both_coins_positive": true,
+  "both_sides_positive": true
+ },
+ "excess": {
+  "start": "2020-03-02",
+  "end": "2021-12-27",
+  "days": 666,
+  "sharpe": 0.9896483910001401,
+  "sortino": 1.7210818270602521,
+  "cagr": 0.11591930943149631,
+  "max_drawdown": -0.12819419070369742,
+  "calmar": 0.9042477572125499,
+  "total_return": 0.22155642901686057
+ },
+ "excess_costs_x2": {
+  "start": "2020-03-02",
+  "end": "2021-12-27",
+  "days": 666,
+  "sharpe": 0.433272949793115,
+  "sortino": 0.7118670867406361,
+  "cagr": 0.04501332897332144,
+  "max_drawdown": -0.1579757111271044,
+  "calmar": 0.2849382898938466,
+  "total_return": 0.08365438046134077
+ },
+ "psr_vs_0": 0.9216578008619256,
+ "dsr_program_null_variance": 0.3747369511890213,
+ "n_trials_program": 239,
+ "straddles": 304,
+ "candidates": []
+}
