@@ -1,0 +1,41 @@
+{
+ "family": "R30A",
+ "candidate": false,
+ "checks": {
+  "rebalances_ge_180": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "excess": {
+  "start": "2021-07-12",
+  "end": "2025-05-31",
+  "days": 1420,
+  "sharpe": -0.00453025210841594,
+  "sortino": -0.006956038888124944,
+  "cagr": -0.014419134474782491,
+  "max_drawdown": -0.3568134771536903,
+  "calmar": -0.04041084599663745,
+  "total_return": -0.05493797571130432
+ },
+ "excess_costs_x2": {
+  "start": "2021-07-12",
+  "end": "2025-05-31",
+  "days": 1420,
+  "sharpe": -0.20547769961062956,
+  "sortino": -0.31224219951790383,
+  "cagr": -0.04697096322301242,
+  "max_drawdown": -0.3975597728950484,
+  "calmar": -0.11814817902970344,
+  "total_return": -0.17069502569915285
+ },
+ "psr_vs_0": 0.49643699719769774,
+ "dsr_program_null_variance": 0.0080994230980335,
+ "n_trials_program": 243,
+ "rebalances_with_positions": 203,
+ "candidates": []
+}
