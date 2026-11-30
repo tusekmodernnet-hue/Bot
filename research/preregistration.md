@@ -2219,3 +2219,141 @@ Co zrobiłem przed tym zapisem:
 
 Razem 1 próba, więc N w programie wzrośnie z 236 do 237. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (238).
+
+## Runda 25 — sprzedaż jednodniowych opcji na Deribit: codziennie o 08:00 UTC short call i put przy cenie bieżącej na BTC i ETH z wygaśnięciem następnego dnia (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–24 (237 prób) nie dały kandydata. Program nie handlował jeszcze opcjami. R2C używała tylko indeksu DVOL
+z Deribit jako sygnału kierunku dla perpetuali (Sharpe 0,56). Opcje to nowa klasa instrumentów z dobrze opisaną premią
+za ryzyko zmienności: kupujący opcje płacą za ochronę przed dużymi ruchami, a wystawca przejmuje to ryzyko.
+
+Hipoteza rundy 25: zmienność implikowana jednodniowych opcji BTC i ETH na Deribit przewyższa średnio zmienność, która
+potem się realizuje. Sprzedający straddle przy cenie bieżącej (call i put z tym samym strike) zarabia premię minus
+|ruch ceny do wygaśnięcia|. Oczekiwana wypłata straddle'a rośnie liniowo ze zrealizowaną zmiennością, więc wystawca
+zarabia średnio różnicę między zmiennością implikowaną a zrealizowaną, pomniejszoną o koszty. Opcje dzienne dają
+365 niezależnych zakładów rocznie zamiast 52 w tygodniowych. Przy tej samej względnej premii Sharpe rośnie z
+pierwiastkiem liczby zakładów, ale koszty (tick i opłata) rosną proporcjonalnie: około 5–10% premii każdego dnia.
+Test rozstrzyga, czy jednodniowa premia pokrywa koszty.
+
+Źródła:
+- Almeida, Grith, Miftachov, Wang, „Risk Premia in the Bitcoin Market” (arXiv 2410.15195, wersja 2 z 08.2025):
+  transakcje opcji Deribit 07.2017–12.2022. Premia za wariancję BTC (wariancja neutralna względem ryzyka minus
+  fizyczna, horyzont miesiąca) wynosi średnio 14% rocznie i jest wyższa niż dla S&P 500. Jest wyższa w reżimie niskiej
+  zmienności. Odczyt: około 40% tekstu dosłownie, reszta ze streszczenia (niepewna).
+- Alexander i Imeraj, „The Bitcoin VIX and its variance risk premium” (Journal of Alternative Investments, 2020/2021):
+  indeks zmienności BTC z ponad 7 mln cen opcji Deribit (03.2019–03.2020). Odczytałem tylko streszczenie.
+- Literatura akcyjna: Carr i Wu (2009, „Variance risk premiums”) i Bakshi i Kapadia (2003): premia za wariancję jest
+  ujemna dla kupującego opcje, a zabezpieczone deltą opcje tracą średnio na wartości.
+- Żadna z tych prac nie bada opcji jednodniowych ani wyników po 2022 roku.
+
+Co wiem przed testem:
+- Z wiedzy ogólnej: zrealizowana zmienność BTC była w 2023 roku rekordowo niska, a załamania z 2022 roku (Terra/Luna,
+  FTX), 5.08.2024 i 04.2025 przyniosły dni z ruchem wielokrotnie większym niż implikowany. Nie znam premii
+  jednodniowych opcji w tym oknie ani wyniku tej reguły.
+- R2C liczyła DVOL (30 dni) minus zmienność zrealizowaną jako sygnał. Raporty R2C nie podają poziomu tej różnicy i go
+  nie oglądałem.
+- 2026-11-30, przy sprawdzaniu API, dwa wywołania zwracające najnowsze rekordy pokazały ceny rozliczenia BTC z dni
+  25–29.11.2026 (około 58,8–61,6 tys. USD) i liczbę opcji wygasających 29.11.2026. To dane z okresu holdoutu. Pliki
+  usunąłem od razu, a zdarzenie zapisałem w rejestrze (notatka, commit dd2e7ff). Żadnego zwrotu z holdoutu nie
+  liczyłem. Wiem więc, że BTC pod koniec holdoutu był znacznie niżej niż na jego początku. Ma to znaczenie przy
+  wyborze strategii do testu na holdoucie, nie dla tej rundy.
+
+Co zrobiłem przed tym zapisem:
+- Sprawdziłem dostęp: history.deribit.com (stare transakcje) jest zablokowany przez proxy, a www.deribit.com podaje
+  świece minutowe wygasłych opcji. Opłaty sprawdziłem na stronie Deribit: 0,03% wartości bazowej za opcję, najwyżej
+  12,5% ceny opcji; opcje dzienne nie płacą opłaty za rozliczenie; straddle nie dostaje rabatu za kombinację.
+- Na 36 losowych dniach z lat 2022–2025 sprawdziłem, czy opcje z terminem następnego dnia istnieją i mają transakcje
+  o 08:00. Widziałem ich ceny otwarcia, ale nie ceny rozliczenia.
+- Pobrałem dane i policzyłem fakty bez porównywania cen rozliczenia ze strike'ami i bez żadnego zwrotu (niżej).
+- Napisałem kod i testy na danych syntetycznych.
+- Fakty:
+  - 1247 dni wejścia na monetę (od 31.12.2021 do 30.05.2025). Opcja z terminem następnego dnia była notowana
+    każdego dnia, także w weekendy.
+  - Obie nogi miały transakcję w godzinie 08:00 w 1134 dniach BTC (90,9%) i 1156 dniach ETH (92,7%), razem 2290
+    straddle'i. Bez transakcji był call BTC w 55 dniach i put BTC w 59, call ETH w 49 i put ETH w 52.
+  - Najbliższy punkt siatki był notowany w 1162 dniach BTC i 1080 dniach ETH, w pozostałych wybrany został sąsiedni
+    strike. Mediana odległości strike'u od ceny to 0,29% (BTC) i 0,31% (ETH), a 90. percentyl 0,92% i 0,79%.
+  - Pierwsza transakcja przychodzi w medianie 1 minutę po 08:00 (90. percentyl: 10 minut dla BTC, 12 dla ETH), a w
+    80–81% dni w ciągu 5 minut.
+  - Cena straddle'a jako ułamek ceny monety (mediana): BTC 2,5% (2022), 1,64% (2023), 1,90% (2024), 1,75% (2025);
+    ETH 3,05%, 1,65%, 2,2% i 2,65%. Tick 0,0005 na nogę to więc 3–6% premii straddle'a, a opłaty 2–4%. Koszty
+    wynoszą razem około 5–10% premii, przy kosztach ×2 dwa razy tyle.
+  - Obroty w godzinie 08:00 (mediana na nogę): BTC około 11 kontraktów (1 BTC każdy), ETH około 93 kontrakty (1 ETH).
+  - Ceny rozliczenia i bony mają wartość na każdy dzień okna.
+
+### Dane rundy 25
+- Deribit, opcje dzienne BTC i ETH (odwrotne, ceny w monecie, kontrakt na 1 monetę): świece 1-minutowe od 08:00 do
+  08:59 UTC w dniu wejścia dla wybranego call i put (`get_tradingview_chart_data`).
+- Deribit, perpetuale BTC i ETH: zamknięcie świecy godzinowej 07:00 (cena w chwili decyzji, magazyn rundy 6) i świece
+  1-minutowe od 08:00 do 08:59 (kurs przeliczenia premii).
+- Ceny rozliczenia Deribit (`get_delivery_prices`, indeksy btc_usd i eth_usd, średnia indeksu z 30 minut przed 08:00).
+  Rekordy od 1.06.2025 są odrzucane w kodzie przed zapisem; testy to sprawdzają.
+- Bony 3M: FRED DTB3 z opóźnieniem 1 dnia. Reżimy: dzienne zamknięcie BTCUSDT z Binance, jak dotąd.
+- Okno: wejścia od 31.12.2021 do 30.05.2025, wynik za dni wygaśnięcia od 1.01.2022 do 31.05.2025 (1247 dni), także dni
+  bez pozycji.
+
+### R25A — reguła (każda moneta osobno, codziennie)
+- Decyzja o 08:00 UTC dnia d: cena S = zamknięcie świecy godzinowej 07:00 perpetuala. Strike K to notowany strike
+  najbliższy S dla opcji wygasającej d + 1 o 08:00. Szukam na siatce 500 (BTC) i 25 (ETH), do 4 kroków od najbliższego
+  punktu siatki. Przy równej odległości wybieram niższy strike.
+- Sprzedaję 1 call i 1 put K na n = 0,25 · E / S monet każdy. E to kapitał po rozliczeniu z 08:00 dnia d. Nominał
+  bazowy straddle'a to więc 0,25 kapitału na monetę.
+- Wykonanie: każda noga sprzedaje się po cenie otwarcia pierwszej minuty z transakcjami od 08:00 do 08:59,
+  pomniejszonej o 1 tick (0,0005 przy cenie od 0,005, 0,0001 poniżej). Premię przeliczam na USD po otwarciu perpetuala
+  w tej minucie. Gdy któraś noga nie ma w tej godzinie transakcji (albo brak opcji z tym terminem), tego dnia na tej
+  monecie nie sprzedaję nic.
+- Opłata: min(0,03% · S, 12,5% · cena opcji · S) za każdą nogę. Opłaty za rozliczenie brak (opcje dzienne).
+- Trzymam do wygaśnięcia, bez zabezpieczenia delty i bez stopów. Rozliczenie w USD: n · |D − K| po cenie rozliczenia
+  D z dnia d + 1. Wynik księguję na dzień d + 1.
+- Rozmiar 0,25 kapitału na monetę ustaliłem a priori z najgorszego dnia przed oknem. 12.03.2020 BTC spadł o 40%, a ETH
+  o 45% (zamknięcie do zamknięcia na Binance); w oknach 08:00–08:00 perpetuali Deribit najgorsze były −29% i −26%.
+  Dzień jak 12.03.2020 kosztowałby przy tym rozmiarze około 9–11% kapitału na monetę, łącznie około 20%, czyli
+  mieściłby się w kryterium obsunięcia.
+- Miara jak w rundach 7–24: zwrot ponad bony 3M od depozytu równego 50% nominału bazowego obu nóg (0,25 kapitału na
+  monetę), najwyżej cały kapitał. Standardowy depozyt Deribit dla krótkich opcji to około 15% nominału plus premia na
+  nogę, czyli mniej.
+- Koszty ×2: 2 ticki i podwójne opłaty.
+- **1 wariant**, bez walk-forward i bez PBO: termin, strike, rozmiar i koszty są ustalone z góry. Kod:
+  `cqs.data.deribit_options`, `cqs.strategies.short_straddle`, `cqs.research.run_round25`, testy
+  `tests/test_round25.py`. Testy obejmują warunek, że wynik dnia nie zmienia się, gdy zmienić dane po nim.
+
+### Ocena rundy 25
+- Raport podaje:
+  - fakty o danych (jak wyżej);
+  - liczbę sprzedanych straddle'i na monetę i dni pominięte (z powodem);
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne, połowy okna i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz 1/T dla T = liczba dni okna;
+  - benchmarki w tym samym oknie;
+  - wyniki osobno dla BTC i dla ETH;
+  - diagnostykę po przebiegu: wypłatę wobec premii (zrealizowana premia), opłaty i tick wobec premii, przybliżoną
+    zmienność implikowaną, wynik według dnia tygodnia, najgorsze dni, skośność i kurtozę;
+  - korelację dziennych zwrotów z R9A, R14A, R21A, R22A, R23A i R24A.
+- R25A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 1000 sprzedanych straddle'i (obie monety razem);
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 238; przy 1247 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,1, przy ujemnej skośności i grubych ogonach więcej);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie;
+  9. dodatni łączny wkład każdej monety (BTC i ETH osobno) do zwrotu ponad bony, w miejsce potwierdzenia na drugiej
+     giełdzie.
+
+### Zastrzeżenia rundy 25
+- Krótkie opcje bez zabezpieczenia mają gruby lewy ogon: pojedynczy dzień załamania może zabrać zysk wielu tygodni.
+  DSR uwzględnia skośność i kurtozę, więc próg będzie wyższy niż 2,1.
+- Model wykonania jest przybliżony: świece minutowe pokazują ceny transakcji, nie kwotowania kupna i sprzedaży. Nie
+  wiem, czy pierwsza transakcja była kupnem, czy sprzedażą. 1 tick to założenie o połowie spreadu; koszty ×2 zakładają
+  2 ticki.
+- Pojemność jest mała: mediana obrotu w godzinie wejścia to około 11 BTC i 93 ETH na nogę (fakty wyżej). Wynik
+  dotyczy małego kapitału.
+- Opcje Deribit są odwrotne (rozliczane w monecie). Liczę w USD: premię przeliczam w chwili sprzedaży, wypłatę po
+  cenie rozliczenia. Nie modeluję zabezpieczenia w monecie, ryzyka kontrahenta ani kursu USDC/USD.
+- Pominięcie dnia bez transakcji w godzinie wejścia to reguła danych, nie decyzja handlowa. Udział takich dni podaję.
+- Dostępność Deribit dla rezydenta Polski i warunki depozytu sprawdzę dopiero przy kandydacie.
+- Moja wiedza o rynku obejmuje to okno (wyżej), choć wyniku tej reguły nie znam.
+
+Razem 1 próba, więc N w programie wzrośnie z 237 do 238. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(239).
