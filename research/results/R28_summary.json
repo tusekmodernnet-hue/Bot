@@ -1,0 +1,54 @@
+{
+ "family": "R28A",
+ "candidate": false,
+ "checks": {
+  "entries_ge_20": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": false,
+  "most_coins_positive": true,
+  "positive_2022_2025": true
+ },
+ "excess": {
+  "start": "2020-09-01",
+  "end": "2025-05-31",
+  "days": 1734,
+  "sharpe": 0.6283438597610942,
+  "sortino": 0.9600661529111868,
+  "cagr": 0.030421755284730567,
+  "max_drawdown": -0.07746893305441194,
+  "calmar": 0.3926961955622031,
+  "total_return": 0.1530025197478131
+ },
+ "excess_costs_x2": {
+  "start": "2020-09-01",
+  "end": "2025-05-31",
+  "days": 1734,
+  "sharpe": 0.3206031565783536,
+  "sortino": 0.4789684295389183,
+  "cagr": 0.015086744947854891,
+  "max_drawdown": -0.08477030278896813,
+  "calmar": 0.17797205449899908,
+  "total_return": 0.07372842123499779
+ },
+ "psr_vs_0": 0.9171564701577236,
+ "dsr_program_null_variance": 0.09820062875356339,
+ "n_trials_program": 241,
+ "entries": 105,
+ "sub_window_2022_2025": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.0622077817742044,
+  "sortino": 1.92791482734646,
+  "cagr": 0.01766682090320093,
+  "max_drawdown": -0.01780833914917357,
+  "calmar": 0.9920532597235938,
+  "total_return": 0.06165672760695373
+ },
+ "candidates": []
+}

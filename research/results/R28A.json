@@ -1,0 +1,732 @@
+{
+ "family": "R28A",
+ "variant": "r28a_alt_cash_carry(leg=0.08)",
+ "market": "Altcoin cash-and-carry on Binance COIN-M quarterlies (12 bases, BTC and ETH excluded): long spot, short the front quarterly (>= 7 days to delivery) coin for coin while the locked basis beats the 3M T-bill after costs; exit when the basis falls below the T-bill, roll 7 days before delivery, 0.08 of equity per leg and coin, 1d",
+ "data": "c7237a3272421888",
+ "period": [
+  "2020-09-01",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin (50% of gross notional, at most the equity)",
+ "costs": {
+  "taker_fee": 0.0005,
+  "spot_slippage_bps": 7.0,
+  "futures_slippage_bps": 15.0,
+  "c_rt": 0.0064,
+  "c_roll": 0.004
+ },
+ "facts": {
+  "decision_days": 1735,
+  "first": "2020-08-31",
+  "last": "2025-05-31",
+  "coins": {
+   "BNBUSD": {
+    "contracts_in_store": 20,
+    "first_listing": "2020-11-04 07:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 19,
+    "first_front": "BNBUSD_201225",
+    "last_front": "BNBUSD_250627",
+    "days_with_priced_front": 1669,
+    "days_without_listed_front": 66,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 3201530.0,
+     "2021": 33198460.0,
+     "2022": 5425190.0,
+     "2023": 1354520.0,
+     "2024": 941550.0,
+     "2025": 469820.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.0,
+    "share_front_days_next_00h_bar_without_trades": 0.0005991611743559018
+   },
+   "XRPUSD": {
+    "contracts_in_store": 20,
+    "first_listing": "2020-11-30 09:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 19,
+    "first_front": "XRPUSD_201225",
+    "last_front": "XRPUSD_250627",
+    "days_with_priced_front": 1643,
+    "days_without_listed_front": 92,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 11058060.0,
+     "2021": 16920550.0,
+     "2022": 3167320.0,
+     "2023": 680420.0,
+     "2024": 384460.0,
+     "2025": 944390.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.002434570906877663,
+    "share_front_days_next_00h_bar_without_trades": 0.0018259281801582471
+   },
+   "ADAUSD": {
+    "contracts_in_store": 21,
+    "first_listing": "2020-07-20 09:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 20,
+    "first_front": "ADAUSD_200925",
+    "last_front": "ADAUSD_250627",
+    "days_with_priced_front": 1735,
+    "days_without_listed_front": 0,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 5916300.0,
+     "2021": 21801800.0,
+     "2022": 2580710.0,
+     "2023": 463950.0,
+     "2024": 370045.0,
+     "2025": 521380.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.00345821325648415,
+    "share_front_days_next_00h_bar_without_trades": 0.0005763688760806917
+   },
+   "LINKUSD": {
+    "contracts_in_store": 21,
+    "first_listing": "2020-07-22 07:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 20,
+    "first_front": "LINKUSD_200925",
+    "last_front": "LINKUSD_250627",
+    "days_with_priced_front": 1735,
+    "days_without_listed_front": 0,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 8059640.0,
+     "2021": 9012570.0,
+     "2022": 1152550.0,
+     "2023": 551280.0,
+     "2024": 446185.0,
+     "2025": 189830.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.005763688760806916,
+    "share_front_days_next_00h_bar_without_trades": 0.0023054755043227667
+   },
+   "BCHUSD": {
+    "contracts_in_store": 20,
+    "first_listing": "2020-12-03 07:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 19,
+    "first_front": "BCHUSD_201225",
+    "last_front": "BCHUSD_250627",
+    "days_with_priced_front": 1640,
+    "days_without_listed_front": 95,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 6386650.0,
+     "2021": 7754470.0,
+     "2022": 1284500.0,
+     "2023": 714100.0,
+     "2024": 163670.0,
+     "2025": 33400.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.05731707317073171,
+    "share_front_days_next_00h_bar_without_trades": 0.04390243902439024
+   },
+   "DOTUSD": {
+    "contracts_in_store": 20,
+    "first_listing": "2020-11-04 07:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 19,
+    "first_front": "DOTUSD_201225",
+    "last_front": "DOTUSD_250627",
+    "days_with_priced_front": 1669,
+    "days_without_listed_front": 66,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 4769870.0,
+     "2021": 29933560.0,
+     "2022": 2119680.0,
+     "2023": 330050.0,
+     "2024": 136105.0,
+     "2025": 67570.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.03055721989215099,
+    "share_front_days_next_00h_bar_without_trades": 0.020970641102456562
+   },
+   "LTCUSD": {
+    "contracts_in_store": 20,
+    "first_listing": "2020-12-01 07:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 19,
+    "first_front": "LTCUSD_201225",
+    "last_front": "LTCUSD_250627",
+    "days_with_priced_front": 1642,
+    "days_without_listed_front": 93,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 15251100.0,
+     "2021": 23760620.0,
+     "2022": 2487360.0,
+     "2023": 1570860.0,
+     "2024": 518605.0,
+     "2025": 608170.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.0036540803897685747,
+    "share_front_days_next_00h_bar_without_trades": 0.0030450669914738123
+   },
+   "SOLUSD": {
+    "contracts_in_store": 5,
+    "first_listing": "2024-08-14 12:00:00+00:00",
+    "last_delivery": "2025-09-26 08:00:00+00:00",
+    "contracts_used_as_front": 4,
+    "first_front": "SOLUSD_240927",
+    "last_front": "SOLUSD_250627",
+    "days_with_priced_front": 290,
+    "days_without_listed_front": 1445,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2024": 883640.0,
+     "2025": 1092280.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.0,
+    "share_front_days_next_00h_bar_without_trades": 0.0034482758620689655
+   },
+   "EOSUSD": {
+    "contracts_in_store": 2,
+    "first_listing": "2020-12-02 07:00:00+00:00",
+    "last_delivery": "2021-03-26 08:00:00+00:00",
+    "contracts_used_as_front": 2,
+    "first_front": "EOSUSD_201225",
+    "last_front": "EOSUSD_210326",
+    "days_with_priced_front": 40,
+    "days_without_listed_front": 1629,
+    "days_listed_front_without_price": 66,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {
+     "EOSUSD_210326": {
+      "days": 73,
+      "first": "2021-01-12",
+      "last": "2021-03-25"
+     }
+    },
+    "contracts_ending_before_delivery": {
+     "EOSUSD_210326": "2021-01-12 06:00:00+00:00"
+    },
+    "front_usd_volume_median_by_year": {
+     "2020": 2749930.0,
+     "2021": 16171100.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.025,
+    "share_front_days_next_00h_bar_without_trades": 0.025
+   },
+   "ETCUSD": {
+    "contracts_in_store": 2,
+    "first_listing": "2020-12-08 07:00:00+00:00",
+    "last_delivery": "2021-03-26 08:00:00+00:00",
+    "contracts_used_as_front": 2,
+    "first_front": "ETCUSD_201225",
+    "last_front": "ETCUSD_210326",
+    "days_with_priced_front": 34,
+    "days_without_listed_front": 1635,
+    "days_listed_front_without_price": 66,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {
+     "ETCUSD_210326": {
+      "days": 73,
+      "first": "2021-01-12",
+      "last": "2021-03-25"
+     }
+    },
+    "contracts_ending_before_delivery": {
+     "ETCUSD_210326": "2021-01-12 06:00:00+00:00"
+    },
+    "front_usd_volume_median_by_year": {
+     "2020": 4322310.0,
+     "2021": 5895280.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.029411764705882353,
+    "share_front_days_next_00h_bar_without_trades": 0.029411764705882353
+   },
+   "FILUSD": {
+    "contracts_in_store": 2,
+    "first_listing": "2020-12-09 07:00:00+00:00",
+    "last_delivery": "2021-03-26 08:00:00+00:00",
+    "contracts_used_as_front": 2,
+    "first_front": "FILUSD_201225",
+    "last_front": "FILUSD_210326",
+    "days_with_priced_front": 99,
+    "days_without_listed_front": 1636,
+    "days_listed_front_without_price": 0,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {},
+    "contracts_ending_before_delivery": {},
+    "front_usd_volume_median_by_year": {
+     "2020": 3098170.0,
+     "2021": 7967160.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.0,
+    "share_front_days_next_00h_bar_without_trades": 0.0
+   },
+   "TRXUSD": {
+    "contracts_in_store": 2,
+    "first_listing": "2020-12-07 07:00:00+00:00",
+    "last_delivery": "2021-03-26 08:00:00+00:00",
+    "contracts_used_as_front": 2,
+    "first_front": "TRXUSD_201225",
+    "last_front": "TRXUSD_210326",
+    "days_with_priced_front": 35,
+    "days_without_listed_front": 1634,
+    "days_listed_front_without_price": 66,
+    "spot_days_missing_when_front": 0,
+    "days_without_full_bar_in_life_of_used_contracts": {
+     "TRXUSD_210326": {
+      "days": 73,
+      "first": "2021-01-12",
+      "last": "2021-03-25"
+     }
+    },
+    "contracts_ending_before_delivery": {
+     "TRXUSD_210326": "2021-01-12 06:00:00+00:00"
+    },
+    "front_usd_volume_median_by_year": {
+     "2020": 974735.0,
+     "2021": 3216140.0
+    },
+    "share_front_days_23h_bar_without_trades": 0.05714285714285714,
+    "share_front_days_next_00h_bar_without_trades": 0.02857142857142857
+   }
+  },
+  "coins_with_a_priced_front_mean_by_year": {
+   "2020": 4.4471544715447155,
+   "2021": 7.301369863013699,
+   "2022": 7.0,
+   "2023": 7.0,
+   "2024": 7.379781420765028,
+   "2025": 8.0
+  },
+  "coins_with_a_priced_front_max": 11,
+  "rf_missing_days": 0
+ },
+ "decisions": {
+  "entries": 105,
+  "by_coin": {
+   "BNBUSD": {
+    "actions": {
+     "enter": 7,
+     "roll": 3,
+     "exit_yield": 7,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.18742791234140715,
+    "episodes": 7,
+    "mean_basis_at_entry": 0.09421054160953271,
+    "mean_rf_at_entry": 0.014185714285714286,
+    "mean_episode_days": 46.42857142857143
+   },
+   "XRPUSD": {
+    "actions": {
+     "enter": 10,
+     "roll": 5,
+     "exit_yield": 10,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.4463667820069204,
+    "episodes": 10,
+    "mean_basis_at_entry": 0.09909124814077555,
+    "mean_rf_at_entry": 0.01591,
+    "mean_episode_days": 77.4
+   },
+   "ADAUSD": {
+    "actions": {
+     "enter": 16,
+     "roll": 3,
+     "exit_yield": 16,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.4158016147635525,
+    "episodes": 16,
+    "mean_basis_at_entry": 0.10378200598504037,
+    "mean_rf_at_entry": 0.021050000000000003,
+    "mean_episode_days": 45.125
+   },
+   "LINKUSD": {
+    "actions": {
+     "enter": 17,
+     "roll": 4,
+     "exit_yield": 17,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.49480968858131485,
+    "episodes": 17,
+    "mean_basis_at_entry": 0.10038827332211933,
+    "mean_rf_at_entry": 0.027911764705882355,
+    "mean_episode_days": 50.529411764705884
+   },
+   "BCHUSD": {
+    "actions": {
+     "enter": 25,
+     "roll": 3,
+     "exit_yield": 25,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.3575547866205306,
+    "episodes": 25,
+    "mean_basis_at_entry": 0.16135258605546235,
+    "mean_rf_at_entry": 0.036539999999999996,
+    "mean_episode_days": 24.8
+   },
+   "DOTUSD": {
+    "actions": {
+     "enter": 12,
+     "roll": 4,
+     "exit_yield": 12,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.2768166089965398,
+    "episodes": 12,
+    "mean_basis_at_entry": 0.11508585968002887,
+    "mean_rf_at_entry": 0.031033333333333333,
+    "mean_episode_days": 40.0
+   },
+   "LTCUSD": {
+    "actions": {
+     "enter": 8,
+     "roll": 8,
+     "exit_yield": 8,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.5132641291810842,
+    "episodes": 8,
+    "mean_basis_at_entry": 0.07918663489351425,
+    "mean_rf_at_entry": 0.018462500000000003,
+    "mean_episode_days": 111.25
+   },
+   "SOLUSD": {
+    "actions": {
+     "enter": 2,
+     "roll": 1,
+     "exit_yield": 2,
+     "exit_roll": 0,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.04786620530565167,
+    "episodes": 2,
+    "mean_basis_at_entry": 0.11354078075516005,
+    "mean_rf_at_entry": 0.044700000000000004,
+    "mean_episode_days": 41.5
+   },
+   "EOSUSD": {
+    "actions": {
+     "enter": 1,
+     "roll": 1,
+     "exit_yield": 0,
+     "exit_roll": 0,
+     "exit_missing": 1
+    },
+    "share_of_days_held": 0.02306805074971165,
+    "episodes": 1,
+    "mean_basis_at_entry": 0.1760760924260654,
+    "mean_rf_at_entry": 0.0008,
+    "mean_episode_days": 40.0
+   },
+   "ETCUSD": {
+    "actions": {
+     "enter": 2,
+     "roll": 0,
+     "exit_yield": 1,
+     "exit_roll": 0,
+     "exit_missing": 1
+    },
+    "share_of_days_held": 0.01384083044982699,
+    "episodes": 2,
+    "mean_basis_at_entry": 0.1594922525946155,
+    "mean_rf_at_entry": 0.0008,
+    "mean_episode_days": 12.0
+   },
+   "FILUSD": {
+    "actions": {
+     "enter": 2,
+     "roll": 0,
+     "exit_yield": 1,
+     "exit_roll": 1,
+     "exit_missing": 0
+    },
+    "share_of_days_held": 0.03863898500576701,
+    "episodes": 2,
+    "mean_basis_at_entry": 0.08970297661484057,
+    "mean_rf_at_entry": 0.0008500000000000001,
+    "mean_episode_days": 33.5
+   },
+   "TRXUSD": {
+    "actions": {
+     "enter": 3,
+     "roll": 0,
+     "exit_yield": 2,
+     "exit_roll": 0,
+     "exit_missing": 1
+    },
+    "share_of_days_held": 0.00865051903114187,
+    "episodes": 3,
+    "mean_basis_at_entry": 0.10234715006892899,
+    "mean_rf_at_entry": 0.0008333333333333334,
+    "mean_episode_days": 5.0
+   }
+  },
+  "contracts_traded": 102,
+  "contribution_by_coin": {
+   "BNBUSD": {
+    "entries": 7,
+    "net": 0.01496694477276934,
+    "costs": 0.005865334564142401
+   },
+   "XRPUSD": {
+    "entries": 10,
+    "net": 0.024974201926896897,
+    "costs": 0.008130642475483549
+   },
+   "ADAUSD": {
+    "entries": 16,
+    "net": 0.027080390919101482,
+    "costs": 0.010120262219100744
+   },
+   "LINKUSD": {
+    "entries": 17,
+    "net": 0.023576751597286037,
+    "costs": 0.01151613565344846
+   },
+   "BCHUSD": {
+    "entries": 25,
+    "net": 0.041935435502911796,
+    "costs": 0.0160706830679908
+   },
+   "DOTUSD": {
+    "entries": 12,
+    "net": 0.016637095948229937,
+    "costs": 0.009714877517460549
+   },
+   "LTCUSD": {
+    "entries": 8,
+    "net": 0.02407139429457151,
+    "costs": 0.007685107784648226
+   },
+   "SOLUSD": {
+    "entries": 2,
+    "net": 0.0024813089444805717,
+    "costs": 0.001642690984315761
+   },
+   "EOSUSD": {
+    "entries": 1,
+    "net": -0.002120018991281652,
+    "costs": 0.002145842526808865
+   },
+   "ETCUSD": {
+    "entries": 2,
+    "net": -0.0006166240423719528,
+    "costs": 0.002488594591823922
+   },
+   "FILUSD": {
+    "entries": 2,
+    "net": 0.0017942882644809144,
+    "costs": 0.0017624972799332637
+   },
+   "TRXUSD": {
+    "entries": 3,
+    "net": 0.008615431478067277,
+    "costs": 0.0011743583973851297
+   }
+  },
+  "execution_misses": [],
+  "forced_exits": 2
+ },
+ "excess": {
+  "start": "2020-09-01",
+  "end": "2025-05-31",
+  "days": 1734,
+  "sharpe": 0.6283438597610942,
+  "sortino": 0.9600661529111868,
+  "cagr": 0.030421755284730567,
+  "max_drawdown": -0.07746893305441194,
+  "calmar": 0.3926961955622031,
+  "total_return": 0.1530025197478131
+ },
+ "excess_costs_x2": {
+  "start": "2020-09-01",
+  "end": "2025-05-31",
+  "days": 1734,
+  "sharpe": 0.3206031565783536,
+  "sortino": 0.4789684295389183,
+  "cagr": 0.015086744947854891,
+  "max_drawdown": -0.08477030278896813,
+  "calmar": 0.17797205449899908,
+  "total_return": 0.07372842123499779
+ },
+ "by_year": {
+  "2020": 0.01579904392527931,
+  "2021": 0.06914926193790971,
+  "2022": 0.0068288766364572595,
+  "2023": -0.008917823008489867,
+  "2024": 0.042301427331772556,
+  "2025": 0.020764257419524368
+ },
+ "sharpe_halves": [
+  0.591739681962937,
+  1.1382723645405248
+ ],
+ "regimes": {
+  "bull": {
+   "days": 707,
+   "sharpe": 0.6390734139765156,
+   "total_return": 0.09247527844137471
+  },
+  "bear": {
+   "days": 287,
+   "sharpe": 1.0357185963273348,
+   "total_return": 0.005327475771533363
+  },
+  "range": {
+   "days": 740,
+   "sharpe": 1.5183219264405836,
+   "total_return": 0.0498109206605859
+  },
+  "high_vol": {
+   "days": 222,
+   "sharpe": 0.442657150934978,
+   "total_return": 0.02246365607890133
+  }
+ },
+ "sub_window_2022_2025": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.0622077817742044,
+  "sortino": 1.92791482734646,
+  "cagr": 0.01766682090320093,
+  "max_drawdown": -0.01780833914917357,
+  "calmar": 0.9920532597235938,
+  "total_return": 0.06165672760695373
+ },
+ "psr_vs_0": 0.9171564701577236,
+ "dsr_program_null_variance": 0.09820062875356339,
+ "dsr_null_variance_1_over_window": 0.0702279363943016,
+ "n_trials_program": 241,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2020-09-01",
+   "end": "2025-05-31",
+   "days": 1734,
+   "sharpe": 0.8478913347157979,
+   "sortino": 1.262167080838762,
+   "cagr": 0.3929303379650555,
+   "max_drawdown": -0.7891769224313875,
+   "calmar": 0.49789892075717357,
+   "total_return": 3.8279550660648614
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2020-09-01",
+   "end": "2025-05-31",
+   "days": 1734,
+   "sharpe": 0.7967033069272428,
+   "sortino": 1.206978957599864,
+   "cagr": 0.3019144973987462,
+   "max_drawdown": -0.6784153716206285,
+   "calmar": 0.4450289749147629,
+   "total_return": 2.5022341688019942
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2020-09-01",
+   "end": "2025-05-31",
+   "days": 1734,
+   "sharpe": 0.7890139109681626,
+   "sortino": 1.1463448331287858,
+   "cagr": 0.3549045050919426,
+   "max_drawdown": -0.7728488084923333,
+   "calmar": 0.45921595684968086,
+   "total_return": 3.233081312084167
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2020-09-01",
+   "end": "2025-05-31",
+   "days": 1734,
+   "sharpe": 0.9455634561249657,
+   "sortino": 1.3874848521580339,
+   "cagr": 0.41548099864513177,
+   "max_drawdown": -0.5139943920834384,
+   "calmar": 0.8083376103793859,
+   "total_return": 4.21071796177142
+  }
+ },
+ "leg_split": {
+  "spot_legs_net": 1.5558429348587761,
+  "futures_legs_net": -1.3724463342436337,
+  "costs_paid": 0.07831702706254165
+ },
+ "tbill_mean_window": 0.029198096885813145,
+ "engine_metrics": {
+  "sharpe": 0.7256794416128645,
+  "cagr": 0.0348578431218276,
+  "max_drawdown": -0.0773835843244195,
+  "n_trades": 241,
+  "exposure": 0.6007795100222717,
+  "turnover_per_year": 9.32326670169986,
+  "costs_paid": 0.07831702706254165
+ },
+ "gross_exposure": {
+  "mean": 0.5485215310234434,
+  "max": 3.888324405340311
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 1247,
+   "correlation": -0.004583440355717779
+  },
+  "R21A": {
+   "common_days": 1247,
+   "correlation": 0.012874669652110055
+  },
+  "R24A": {
+   "common_days": 1247,
+   "correlation": 0.6736241314519039
+  },
+  "R26A": {
+   "common_days": 483,
+   "correlation": -0.040978616595585486
+  }
+ },
+ "checks": {
+  "entries_ge_20": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": false,
+  "most_coins_positive": true,
+  "positive_2022_2025": true
+ },
+ "candidate": false
+}

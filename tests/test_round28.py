@@ -178,6 +178,19 @@ def test_missing_bar_closes_both_legs():
         CC.plan(idx, S, Q, cs, R, spot_open=S)
 
 
+def test_execution_misses_need_a_full_next_bar():
+    idx = pd.date_range("2021-01-01", periods=5, freq="D", tz=U)
+    O = pd.DataFrame({"S": 1.0, "A": [1.0, 1.0, 1.0, np.nan, np.nan]}, index=idx)
+    C = pd.DataFrame({"S": 1.0, "A": [1.0, 1.0, np.nan, np.nan, np.nan]}, index=idx)   # day 2: open, no close
+    v = R24.Venue("x", (O, O, O, C), {"ADAUSD": []}, "x", {})
+    W = pd.DataFrame(np.nan, index=idx, columns=["S", "A"])
+    W.loc[idx[1]] = [0.08, -0.08]                  # executed on day 2, whose A bar has no close
+    W.loc[idx[2], "S"] = 0.0
+    assert R28.execution_misses(v, W) == [("2021-01-02", "A")]
+    W.loc[idx[1]] = [0.08, np.nan]
+    assert R28.execution_misses(v, W) == []
+
+
 def test_missing_spot_bar_and_front_without_open():
     idx, cs, S, Q, R = _gap_case()
     Q["A"] = S * (1 + 0.30 * ((cs[0].delivery - (idx + CC.DAY)) / CC.DAY) / 365)     # A trades to its delivery

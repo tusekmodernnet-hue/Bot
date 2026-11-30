@@ -21,6 +21,7 @@ Run: python -m cqs.research.run_round28 download (hourly bars of the COIN-M alt 
                                                    liquidity; no price compared with another, no basis, no return)
      python -m cqs.research.run_round28          -> research/results/R28A.json, R28A_daily.csv, R28A_episodes.csv,
                                                     R28_summary.json
+     python -m cqs.research.run_round28 diagnostics -> research/results/R28A_diagnostics.json (after the trial)
 The family is never rerun once in the registry. The runner refuses to start unless the round-28 section of the
 pre-registration is committed. The report is checked to serialise before the trial is logged.
 """
@@ -222,17 +223,37 @@ def build(v: R24.Venue, rf: pd.Series) -> tuple[pd.DataFrame, dict]:
 
 
 def execution_misses(v: R24.Venue, W: pd.DataFrame) -> list:
-    """Non-zero decisions whose column has no open the next day: the engine cannot execute them (that leg stays
-    flat) and the rule closes the other leg at the next decision ("exit_missing"). Reported, never repaired."""
-    O = v.bars[0]
+    """Non-zero decisions whose column has no full bar (open and close) the next day: the engine cannot execute them
+    (that leg stays flat) and the rule closes the other leg at the next decision ("exit_missing"). Reported, never
+    repaired. (R28A.json was written with a version that checked only the next open; see `diagnostics`.)"""
+    O, C = v.bars[0], v.bars[3]
     out = []
     for i in np.flatnonzero(W.notna().any(axis=1).to_numpy()):
         if i + 1 >= len(O):
             continue
         row = W.iloc[i]
         out += [(str(W.index[i].date()), c) for c in W.columns[row.notna() & (row != 0)]
-                if not np.isfinite(O.iloc[i + 1][c])]
+                if not (np.isfinite(O.iloc[i + 1][c]) and np.isfinite(C.iloc[i + 1][c]))]
     return out
+
+
+def diagnostics(d: dict) -> dict:
+    """Post-run diagnostics of the logged trial (not a trial): legs the engine could not execute and the net P&L of
+    the other leg's position held alone (engine episode, after costs, as a fraction of the initial equity)."""
+    v, rf = d["venue"], d["rf"]
+    W, plans, res, r, cm = simulate(v, rf)
+    base_of = _base_of(v)
+    tr = res.trades
+    out = []
+    for day, col in execution_misses(v, W):
+        t_exec = pd.Timestamp(day, tz="UTC") + CC.DAY
+        other = [c for c in W.columns if base_of.get(c) == base_of.get(col) and c != col]
+        alone = tr[tr["asset"].isin(other) & (tr["entry_time"] == t_exec)]
+        out.append({"decision_day": day, "leg_not_executed": col,
+                    "other_leg": alone[["asset", "entry_time", "exit_time", "pnl"]].astype(str).to_dict("records"),
+                    "other_leg_net_pnl": float(alone["pnl"].sum() / res.initial_equity)})
+    return {"family": FAMILY, "note": "post-run diagnostics, not a trial", "unexecuted_legs": out,
+            "unexecuted_legs_net_pnl": float(sum(x["other_leg_net_pnl"] for x in out))}
 
 
 def plan_summary(plans: dict) -> dict:
@@ -419,6 +440,13 @@ def main(argv=None) -> int:
     if argv[:1] == ["download"]:
         res = download()
         print(json.dumps({k: (str(p) if p else None) for k, p in res.items()}, indent=1))
+        return 0
+    if argv[:1] == ["diagnostics"]:
+        if not _done():
+            raise SystemExit("diagnostics run only after the trial is logged")
+        res = diagnostics(load())
+        (RESULTS_DIR / f"{FAMILY}_diagnostics.json").write_text(json.dumps(registry._clean(res), indent=1))
+        print(json.dumps(registry._clean(res), indent=1))
         return 0
     if argv[:1] == ["report"]:
         v, hourly = load_venue()

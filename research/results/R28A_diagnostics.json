@@ -1,0 +1,20 @@
+{
+ "family": "R28A",
+ "note": "post-run diagnostics, not a trial",
+ "unexecuted_legs": [
+  {
+   "decision_day": "2021-01-11",
+   "leg_not_executed": "TRXUSD_210326",
+   "other_leg": [
+    {
+     "asset": "TRXUSDT_SPOT",
+     "entry_time": "2021-01-12 00:00:00+00:00",
+     "exit_time": "2021-01-13 00:00:00+00:00",
+     "pnl": "-0.0011239707311015293"
+    }
+   ],
+   "other_leg_net_pnl": -0.0011239707311015293
+  }
+ ],
+ "unexecuted_legs_net_pnl": -0.0011239707311015293
+}
