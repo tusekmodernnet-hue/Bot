@@ -3357,3 +3357,185 @@ miesiącach, policzyłem medianę |zmiany dziennej| BTC na końcach miesięcy (t
 
 Razem 1 próba, więc N w programie wzrośnie z 244 do 245. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (246).
+
+## Runda 33 — przekrojowy basis kontraktów kwartalnych (Chi, Hao, Hu i Ran 2023): codziennie long tercyla monet z kontraktem najtańszym względem spotu, short tercyla z najdroższym, kwartalne COIN-M Binance, lata 2020–2025 (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 29–32 nie dały kandydata. Program zarabiał dotąd głównie na poziomie basis w czasie: R24A (cash-and-carry
+BTC i ETH, Sharpe 1,19) i R28A (ta sama reguła na altcoinach COIN-M, Sharpe 0,63) trzymają spot i krótki kontrakt
+kwartalny tej samej monety. Przekrój basis między monetami program badał tylko na perpach, przez funding: H3a (long
+dolny kwintyl fundingu, short górny, rebalans dzienny; Sharpe poza próbą 0,04) i R2B (ten sam ranking z rebalansem
+co 7 lub 14 dni; 0,44). Nie badał przekroju basis kontraktów z terminem dostawy, których cena zbiega do spotu,
+ani jednodniowego horyzontu, dla którego praca poniżej raportuje bardzo silny efekt.
+
+Przegląd przed wyborem (teksty odczytane automatycznie; części obcięte znam ze streszczenia maszynowego):
+- Almeida, Grith, Miftachov i Wang, „Risk Premia in the Bitcoin Market” (arXiv 2410.15195, 2025): odrzucona.
+  Szacuje premię za ryzyko i premię za wariancję BTC z opcji Deribit, ale nie testuje reguły handlowej. Sprzedaż
+  zmienności program sprawdził w R25A, R26A i R27A.
+- Borri, Liu, Tsyvinski i Wu, „Cryptocurrency as an Investable Asset Class: Coming of Age” (arXiv 2510.14435,
+  przegląd do Annual Review of Financial Economics 2026): odrzucona. Arbitraż między giełdami (CARB) wymaga 510 par
+  BTC–waluta na 165 giełdach, wyniki są brutto, a według autorów tarcia blokują te transakcje. Carry na perpach BTC
+  (Sharpe 6,45) to rodzina już testowana (R2A, R7A, R24A).
+- He, Manela, Ross i von Wachter, „Fundamentals of Perpetual Futures” (arXiv 2212.06888, 2024): odrzucona.
+  Arbitraż odchylenia perpa od spotu z progiem kosztów to wariant carry spot–perp, które program testował w R2A
+  i R7A.
+- Guidolin i Ionta, „Predictive sorting of cryptocurrencies based on fundamentals and sentiment” (JIFMIM 107,
+  2026): odrzucona. Sortowanie tygodniowe i miesięczne według liczby użytkowników, hashrate i Google Trends;
+  podobny czynnik sieciowy (NET) dał w R29A wynik ujemny, a Google Trends nie ma w danych programu.
+- Chi, Hao, Hu i Ran: wybrana. Reguła jest w pełni opisana, horyzont z najsilniejszym wynikiem jest jeden, a regułę
+  da się wykonać na kwartalnych COIN-M Binance, które program już ma.
+
+Źródło: Yeguang Chi, Hao, Hu i Ran, „An empirical investigation on risk factors in cryptocurrency futures”, Journal
+of Futures Markets 43(8), 2023, s. 1161–1180; odczytałem całą wersję roboczą „Factor Structure of Cryptocurrencies”
+(z tabelami 1–8). Według pracy:
+- dane: kontrakty kwartalne OKEx bieżącego kwartału (CQ), 12 monet, od 13.11.2017 do 31.03.2021; liczba monet
+  rośnie w czasie (tabela 2: od 5 monet, portfele 1/1/1, do 12 monet, 4/4/4, od 11.09.2020). Źródła ceny spot
+  praca nie podaje;
+- basis (równanie 1): BB_t = (S_t − F_t^CQ) / F_t^CQ, w przybliżeniu s_t − f_t (logarytmy); tylko kontrakty CQ;
+- portfele: ranking „na początku każdego dnia (tygodnia, miesiąca)” wśród wszystkich monet, trzy portfele z wagami
+  równymi (górny, środkowy i dolny, np. 3/3/3); long portfel o najwyższym BB, short portfel o najniższym; 0,5 USD
+  long i 0,5 USD short;
+- zwroty kontraktów CQ z zamknięć minutowych zagregowanych do dni; roll o 16:00 (UTC+8) w ostatni piątek
+  kwartału; czy zwroty z dnia rolla są korygowane, praca nie mówi. Stopa wolna od ryzyka: bony 1M;
+- koszt transakcji: tabela 4 podaje wyniki bez kosztów i z kosztami, ale wysokości kosztu tekst nie podaje;
+- wynik (tabela 4, trzymanie 1 dzień): basis high–low 326,58% rocznie bez kosztów i 304,03% z kosztami, średnio
+  0,89% i 0,83% dziennie, t 7,07 i 6,60, Sharpe 3,83 i 3,57. Trzymanie tygodniowe: t 3,35 (tabela 5, bez
+  oznaczenia kosztów); miesięczne: t 0,40, a według tekstu zyskowność „znika”. Wyników po latach praca nie podaje.
+
+Hipoteza rundy 33: dzienny ranking basis kontraktów kwartalnych przewiduje zwrot kontraktów następnego dnia:
+kontrakty najtańsze względem spotu zarabiają więcej niż najdroższe, także na Binance COIN-M po próbie pracy i po
+kosztach.
+
+Co zrobiłem przed tym zapisem: napisałem kod (`cqs.strategies.basis_xs`, `cqs.research.run_round33`) i 21 testów
+na danych syntetycznych, pobrałem świece godzinowe kwartalnych COIN-M BTC i ETH (42 kontrakty, pliki archiwum do
+05.2025, ostatnia świeca 31.05.2025 23:00) i policzyłem fakty o danych: które bazy są ważne w każdym dniu (front
+z pełną świecą, transakcje w świecy 23:00, zamknięcie spotu) i obrót frontów w USD. Nie liczyłem basis ani żadnej
+różnicy cen, rankingu, wag ani zwrotu na danych rzeczywistych. Fakty (dni decyzji od 1.08.2020 do 31.05.2025):
+- Do 4.11.2020 ważne są tylko BTC, ETH, ADA i LINK (96 dni z 4 bazami). Pierwszy dzień z co najmniej 6 ważnymi
+  bazami to 5.11.2020 (pierwszy pełny dzień kwartalnych BNB i DOT). Od niego do 31.05.2025 (1669 dni) liczba
+  ważnych baz nigdy nie spada poniżej 6: 6 baz w 27 dniach, 7 w 8, 8 w 48, 9 w 1298, 10 w 254, 11 w 1, 12 w 2,
+  13 w 31. Stąd k = 2 w 83 dniach, k = 3 w 1553 i k = 4 w 33.
+- Dni ważne według baz: BTC i ETH codziennie; ADA 1759 i LINK 1755 (od 1.08.2020); BNB 1669 i DOT 1618 (od
+  5.11.2020); XRP 1639 (od 1.12.2020); LTC 1636 (od 2.12.2020); BCH 1546 (od 4.12.2020 do 18.05.2025); EOS 39,
+  ETC 33 i TRX 33 (od 12.2020 do 10.01.2021; ich kontrakty 210326 przestały być notowane 12.01.2021); FIL 99 (do
+  18.03.2021, bez kolejnego kontraktu); SOL 290 (od 15.08.2024; archiwum ma jego kontrakty dopiero od 14.08.2024).
+- Front bez transakcji w świecy 23:00, czyli baza nieważna tego dnia: BCH 94 dni, DOT 51, LINK 10, ADA i LTC po 6,
+  XRP 4, TRX 2, EOS i ETC po 1. Spot zawsze ma zamknięcie, gdy front ma cenę.
+- Ważne dni, po których front nie miał transakcji w świecy 00:00 następnego dnia (otwarcie, czyli cena wykonania,
+  jest wtedy ostatnią ceną transakcji): 42 z 15 646 (0,3%): DOT 21 (2023 r. 5, 2024 r. 2, 2025 r. 14), BCH 14
+  (2024 r. 3, 2025 r. 11), LTC 3, XRP 2 i LINK 2. Zostawiam konwencję świec rund 24 i 28.
+- Fronty ważnych baz mają w każdym dniu tę samą datę dostawy (0 dni z różnymi), więc ranking basis rocznego jest
+  w tym oknie tożsamy z rankingiem BB z pracy.
+- Mediana dziennego obrotu frontu w USD: BTC 805 mln w 2021 r. i 72 mln w 2025 r., ETH 384 mln i 16 mln;
+  altcoiny ważne przez cały 2021 r. od 7,8 mln (BCH) do 33 mln (BNB), w 2025 r. od 0,06 mln (BCH) i 0,07 mln (DOT)
+  do 1,1 mln (SOL).
+- Brakujące stopy bonów: 0.
+
+### Dane rundy 33
+- Binance COIN-M z archiwum, z kontraktami wycofanymi: świece godzinowe wszystkich kontraktów kwartalnych BTC, ETH
+  i 12 altcoinów (`quarterly.CM_ALT_BASES`), pliki do 05.2025; świece dzienne spot XXXUSDT. Holdout pozostaje
+  zamknięty.
+- Świeca dzienna kontraktu powstaje ze świec godzinowych (otwarcie świecy 00:00, zamknięcie świecy 23:00), jak
+  w rundach 24 i 28, więc F i zamknięcie spotu S dotyczą tej samej chwili (00:00 UTC).
+- Bony 3M (FRED DTB3, z opóźnieniem 1 dnia) tylko do miary.
+
+### R33A — reguła
+- Bazy: BTC, ETH i 12 altcoinów COIN-M (BNB, XRP, ADA, LINK, BCH, DOT, LTC, SOL, EOS, ETC, FIL, TRX), point in
+  time.
+- Na zamknięciu dnia t (00:00 UTC dnia t+1) baza jest ważna, gdy:
+  - ma kontrakt front według reguły rund 24 i 28: spośród kontraktów notowanych od co najmniej doby, z co najmniej
+    7 dniami do dostawy (licząc od 00:00 dnia t+1) i z pełną świecą dzienną w dniu t (otwarcie i zamknięcie),
+    ten o najbliższej dostawie;
+  - ten front miał transakcje w świecy 23:00 dnia t, więc jego zamknięcie nie jest ceną sprzed wielu godzin;
+  - spot XXXUSDT ma zamknięcie dnia t.
+- Basis BB = (S − F) / F; ranking według BB × 365 / D, gdzie D to dni od 00:00 dnia t+1 do dostawy frontu. Gdy
+  fronty mają wspólną dostawę (w tym oknie każdego dnia), jest to ranking BB z pracy.
+- Przy n ≥ 6 ważnych bazach k = ⌊n / 3⌋: long fronty k baz o najwyższym basis (kontrakt najtańszy względem
+  spotu), short fronty k baz o najniższym, +0,5/k i −0,5/k kapitału; remisy rozstrzyga nazwa bazy. Przy n < 6
+  brak pozycji (w oknie to nie występuje).
+- Decyzja na zamknięciu t, wykonanie na otwarciu dnia t+1, trzymanie do kolejnej decyzji (codziennie). Baza, która
+  wypada z tercyla albo przestaje być ważna, jest zamykana; zmiana frontu (7 dni przed dostawą) przenosi pozycję na
+  nowy kontrakt.
+- Wykonanie i koszty: silnik programu; taker 0,05% na każdej transakcji; poślizg 15 pb na kontraktach altcoinów
+  (runda 28) i 3 pb na kontraktach BTC i ETH (runda 24); pasmo rebalansu 20% wagi docelowej (rundy 30–32) dla
+  zmian poza wejściem i wyjściem, które zawsze się wykonują; kontrakty kwartalne nie płacą fundingu. Decyzji
+  w kontrakcie bez świecy następnego dnia silnik nie wykonuje (raport podaje takie przypadki), a pozycję
+  w kontrakcie bez świecy zamyka z poślizgiem 2%. Kontrakty odwrotne (inverse) liczę liniowo, moneta za monetę,
+  jak w rundach 6, 24 i 28.
+- Miara: zwrot ponad bony 3M od depozytu równego 50% nominału brutto, najwyżej cały kapitał, od 6.11.2020 do
+  31.05.2025 (1668 dni). Początek okna wynika tylko z liczby ważnych baz.
+- **1 wariant**, bez walk-forward i bez PBO. Z pracy pochodzą: definicja BB, tercyle, 0,5/0,5, równe wagi
+  i trzymanie 1 dzień. Ode mnie: minimum 6 baz (k ≥ 2), filtr świecy 23:00, reguła frontu oraz koszty z rund 24
+  i 28 i pasmo 20%. Kod: `cqs.strategies.basis_xs`, `cqs.research.run_round33`, testy `tests/test_round33.py`.
+  Testy obejmują przypadki o znanym wyniku (wartości BB, wybór frontu i roll, tercyle i remisy, wagi), fakty
+  niezależne od poziomu cen i warunek, że wagi do dnia t się nie zmieniają, gdy zmienić ceny po t.
+
+### Odstępstwa od pracy
+1. Giełda i okres: Binance COIN-M od 11.2020 do 05.2025 zamiast OKEx od 11.2017 do 03.2021. Okno pokrywa się
+   z próbą pracy przez 146 dni (6.11.2020–31.03.2021); pozostałe 1522 dni są po niej.
+2. Monety: do 14 baz COIN-M, zwykle 9 ważnych, zamiast 12 monet OKEx; skład zmienia się z dostępnością kontraktów.
+3. Front: kontrakt o najbliższej dostawie z co najmniej 7 dniami do niej (roll 7 dni przed dostawą) zamiast CQ
+   do wygaśnięcia.
+4. Filtr świecy 23:00 (front musi mieć transakcje w ostatniej godzinie przed zamknięciem); praca go nie ma.
+5. Ranking basis w ujęciu rocznym (BB × 365/D); fronty mają w oknie zawsze wspólną dostawę, więc ranking jest
+   identyczny z rankingiem BB.
+6. Wykonanie na otwarciu następnego dnia (pierwsza świeca godzinowa po decyzji) zamiast zwrotów zamknięcie–zamknięcie
+   z danych minutowych.
+7. Koszty: 20 pb na stronę dla altcoinów i 8 pb dla BTC i ETH (taker plus poślizg); praca nie podaje wysokości
+   kosztu.
+8. Miara: nadwyżka nad bonami 3M od depozytu (50% nominału brutto) zamiast nad bonami 1M.
+9. Kontrakty odwrotne liczone liniowo moneta za monetę.
+
+### Ocena rundy 33
+- Raport podaje:
+  - fakty o danych (jak wyżej) i decyzje: dni z pozycjami po latach, średnią liczbę ważnych baz i k, dni long
+    i short każdej bazy, liczbę handlowanych kontraktów, przypadki niewykonania i wymuszone wyjścia;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie, wynik przy kosztach ×2 i przy kosztach zerowych
+    (diagnostyka);
+  - wyniki roczne i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i Sharpe każdej połowy okna;
+  - DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz z surowszą wariancją 1/T dla T = liczba
+    dni okna;
+  - wynik w części okna wspólnej z próbą pracy (6.11.2020–31.03.2021) i po niej (1.04.2021–31.05.2025);
+  - benchmarki w tym samym oknie;
+  - wynik netto nóg long i short, wynik netto i koszty po bazach, obrót, koszty i nominał brutto (diagnostyka);
+  - dzienny IC rangowy: korelację Spearmana między basis na zamknięciu t a zwrotem frontu od otwarcia t+1 do
+    otwarcia t+2, średnią i statystykę t, w całym oknie i po próbie pracy (diagnostyka);
+  - korelację dziennych zwrotów z R9A, R21A, R24A, R26A, R28A, R31A i R32A.
+- R33A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 730 dni z pozycjami;
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = wszystkie próby, teraz 246; przy 1668 dniach i zwrotach normalnych
+     wymaga to Sharpe około 2,0);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie;
+  9. dodatni Sharpe po próbie pracy (1.04.2021–31.05.2025).
+
+### Zastrzeżenia rundy 33
+- Wynik pracy (Sharpe 3,57 z kosztami) jest bardzo wysoki jak na czynnik przekrojowy, a przy trzymaniu
+  miesięcznym znika. Pasuje to do krótkotrwałych rozjazdów ceny kontraktu i spotu, np. nieaktualnych zamknięć
+  mniej płynnych kontraktów OKEx; wykonanie na kolejnym otwarciu może taki zysk zabrać. Oczekuję wyniku dużo
+  słabszego niż w pracy.
+- Bliski odpowiednik, przekrój fundingu na perpach (H3a, R2B: long kontrakty tanie względem spotu, short drogie),
+  dał poza próbą Sharpe 0,04 i 0,44, a obrót zjadał zysk. To przemawia przeciw tej rundzie.
+- Kontrakty kwartalne altcoinów są cienkie: w latach 2023–2025 mediana dziennego obrotu frontu jest zwykle poniżej
+  1 mln USD (BCH i DOT poniżej 0,1 mln w 2025 r.). Poślizg 15 pb może być za niski; test ×2 częściowo to sprawdza.
+  Nawet przy dodatnim wyniku pojemność strategii byłaby bardzo mała.
+- W 1553 z 1669 dni k = 3, więc każda noga to 3 bazy i wynik zależy od niewielu kontraktów.
+- W 42 dniach-bazach (głównie DOT i BCH w 2025 r.) wykonanie następuje po ostatniej cenie transakcji sprzed decyzji.
+  Jeśli ta cena była nieaktualna, wynik jest zawyżony; dotyczy to 0,3% dni.
+- Znam wyniki R24A i R28A, w tym średni basis przy wejściu w R28A, czyli poziomy basis altcoinów w tym oknie.
+  Przekroju basis między monetami ani jego związku z kolejnym dniem nie liczyłem. Wiem też, jak zachowywał się
+  rynek w tym oknie (hossa 2021 r., bessa 2022 r.), ale reguła jest neutralna rynkowo (0,5/0,5), więc ta wiedza
+  mniej jej dotyczy.
+- 146 dni okna leży w próbie pracy; warunek 9 wymaga dodatniego wyniku po niej.
+- Okno ma 4,6 roku. Błąd standardowy rocznego Sharpe wynosi około 0,47.
+- Binance zawiesił większość usług w Polsce od 1.07.2026. Wykonanie wymagałoby innej giełdy. Sprawdzę to dopiero
+  przy kandydacie.
+
+Razem 1 próba, więc N w programie wzrośnie z 245 do 246. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(247).
+
+---
