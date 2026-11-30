@@ -2357,3 +2357,142 @@ Co zrobiłem przed tym zapisem:
 
 Razem 1 próba, więc N w programie wzrośnie z 237 do 238. Runda 13, jeśli przebiegnie później, policzy N z rejestru
 (239).
+
+## Runda 26 — weekendowy kalendarz opcji dziennych na Deribit: w sobotę o 08:00 UTC sprzedaż, w niedzielę o 08:00 kupno straddle'a z wygaśnięciem następnego dnia, test na danych opcji z lat 2020–2021, których żadna runda nie wczytała (prerejestracja 2026-11-30, przed jakimkolwiek testem tej rundy)
+
+Rundy 1–25 (238 prób) nie dały kandydata. R25A (codzienna sprzedaż jednodniowego straddle'a) straciła: Sharpe ponad
+bony −1,85. Prerejestrowana diagnostyka R25A pokazała jednak wyraźny wzór dni tygodnia. W latach 2022–2025, po
+cenach transakcji i przed kosztami, opcje wygasające w niedzielę (wystawiane w sobotę) wypłaciły 72% premii na BTC
+i 86% na ETH, a opcje wygasające w poniedziałek (wystawiane w niedzielę) 128% na obu monetach. Tick i opłaty
+kosztowały około 8% premii. Tego wzoru nie wolno sprawdzać na tych samych danych. Runda 26 sprawdza go więc na
+wcześniejszym okresie: opcje dzienne Deribit istnieją od 02–03.2020, a dane opcji sprzed 2022 roku nie były dotąd
+wczytane.
+
+Hipoteza rundy 26: rynek opcji dziennych stosuje podobną zniżkę weekendową do opcji sobotniej i niedzielnej. Tylko
+opcja sobotnia (od soboty 08:00 do niedzieli 08:00) leży w całości w czasie, gdy rynki tradycyjne są zamknięte i
+napływ informacji jest najmniejszy, więc jest za droga. Opcja niedzielna (od niedzieli 08:00 do poniedziałku
+08:00) obejmuje otwarcie kontraktów CME w niedzielę wieczorem i sesji azjatyckiej w poniedziałek rano, gdy rynek
+wycenia wiadomości z weekendu, więc jest za tania. Reguła sprzedaje pierwszą i kupuje drugą.
+
+Źródła:
+- Jones i Shemesh, „Option Mispricing Around Nontrading Periods” (Journal of Finance 2018): opcje na akcje tracą
+  na wartości wyraźnie szybciej w okresach bez handlu, głównie w weekendy, bo rynek nie uwzględnia w pełni mniejszej
+  wariancji w czasie zamknięcia. Długa pozycja w opcjach przez weekend przynosi średnio duże straty. Cytuję z pamięci
+  streszczenia, nie z tekstu.
+- French i Roll (1986): wariancja akcji z weekendu jest niewiele większa niż z jednego dnia handlu, a nie trzy razy
+  większa, bo zmienność wytwarza głównie napływ informacji w godzinach handlu.
+- Nie znam pracy o dniach tygodnia w cenach opcji kryptowalut. Rynek krypto działa przez cały tydzień, więc
+  mechanizm z akcji przenosi się tylko częściowo, przez zamknięcie rynków tradycyjnych.
+
+Co wiem przed testem:
+- Z rundy 25: liczby z diagnostyki podane wyżej, dla lat 2022–2025. Zwrotu reguły z samymi sobotami i niedzielami na
+  tych latach nie liczyłem.
+- Z wiedzy ogólnej znam przebieg lat 2020–2021: hossę od około 5 do 69 tys. USD za BTC i kilka dużych ruchów w
+  weekendy i poniedziałki, na przykład spadki 11.01.2021 (poniedziałek), 22.02.2021 (poniedziałek), 23.05.2021
+  (niedziela) i nocny krach 4.12.2021 (sobota przed 08:00). Nie znam cen opcji z tych dni ani wyniku reguły. Taka
+  wiedza może sprzyjać kupnu w niedzielę.
+- Holdout: przy pobieraniu cen rozliczenia dla tej rundy funkcja przeszła przez strony z okresu holdoutu tak samo jak
+  w rundzie 25. Rekordy od 1.06.2025 zostały odrzucone w kodzie przed zapisem i nic z nich nie wyświetliłem.
+
+Co zrobiłem przed tym zapisem:
+- Sprawdziłem, od kiedy istnieją opcje dzienne. W próbkach z 13.12.2019 nie było żadnej, a od 13.03.2020 były
+  notowane dla BTC i ETH. Podałem tylko liczby notowanych strike'ów, bez cen.
+- Pobrałem świece 1-minutowe z godziny 08:00–08:59 dla wejść w soboty i niedziele od 4.01.2020 do 26.12.2021 oraz
+  ceny rozliczenia od 2020 roku, do osobnych zbiorów: dane rundy 25 są nietknięte. Policzyłem fakty bez porównywania
+  cen rozliczenia ze strike'ami i bez żadnego zwrotu (niżej).
+- Moduł danych rundy 25 dostał opcjonalne parametry (siatka strike'ów, dni tygodnia, nazwa zbioru). Wartości
+  domyślne odtwarzają rundę 25, a jej testy przechodzą. Napisałem kod rundy i testy na danych syntetycznych.
+- Fakty (wejścia w soboty i niedziele od 1.03.2020 do 26.12.2021, po 191 na monetę):
+  - Para z wygaśnięciem następnego dnia była notowana we wszystkie soboty i niedziele obu monet od 03.2020. W 02.2020
+    brakowało jej w 2 z 9 dni na BTC i w 6 z 9 na ETH, a w 01.2020 nie było jej wcale. Dlatego okno zaczyna się od
+    wejść z 03.2020.
+  - Obie nogi miały transakcję w godzinie wejścia w 171 dniach na BTC (90%; 83 soboty, 88 niedziel) i w 133 na ETH
+    (70%; 61 sobót, 72 niedziele). Na ETH handel o 08:00 był rzadki do 07.2020 (0–4 dni w miesiącu).
+  - Strike najbliższy ceny znalazłem w pierwszej próbie w 113 dniach na BTC i 91 na ETH, najdalej w 4. (BTC) i 10.
+    (ETH). Odległość strike'u od ceny: mediana 0,59% (BTC) i 0,36% (ETH), 90. percentyl 1,07% i 0,95%.
+  - Pierwsza transakcja: mediana 2 minuty (BTC) i 3 minuty (ETH) po 08:00, w ciągu 5 minut w 71% i 62% nóg.
+  - Mediana obrotu w godzinie wejścia: 6,5 (call) i 5,5 (put) kontraktu na BTC, 22 i 19 na ETH.
+  - Mediana ceny straddle'a: 2,0% (2020) i 3,1% (2021) ceny BTC, 2,6% i 3,4% ceny ETH.
+  - Brak cen rozliczenia w dniach wygaśnięcia: 0. Brak bonów: 0 dni.
+
+### Dane rundy 26
+- Deribit, opcje dzienne BTC i ETH (odwrotne, ceny w monecie, kontrakt na 1 monetę): świece 1-minutowe od 08:00 do
+  08:59 UTC w dniu wejścia dla wybranego call i put (`get_tradingview_chart_data`), zbiór `options_atm_weekend`.
+- Deribit, perpetuale BTC i ETH: zamknięcie świecy godzinowej 07:00 (cena w chwili decyzji) i świece 1-minutowe od
+  08:00 do 08:59 (kurs przeliczenia premii).
+- Ceny rozliczenia Deribit (`get_delivery_prices`, btc_usd i eth_usd), zbiór `delivery_prices_from_2020`.
+- Bony 3M: FRED DTB3 z opóźnieniem 1 dnia (w latach 2020–2021 około 0,05–0,1% rocznie). Reżimy: dzienne zamknięcie
+  BTCUSDT z Binance, jak dotąd.
+- Okno: wejścia od 1.03.2020 do 26.12.2021 (191 sobót i niedziel), wynik za dni wygaśnięcia od 2.03.2020 do
+  27.12.2021 (666 dni), także dni bez pozycji. Okno kończy się przed pierwszym wejściem rundy 25 (31.12.2021).
+
+### R26A — reguła (każda moneta osobno)
+- Sobota, 08:00 UTC: sprzedaję straddle (1 call i 1 put z tym samym strike'iem) opcji wygasającej w niedzielę o
+  08:00. Niedziela, 08:00 UTC: kupuję straddle opcji wygasającej w poniedziałek o 08:00. W inne dni nie mam pozycji.
+- Cena S = zamknięcie świecy godzinowej 07:00 perpetuala. Strike K to notowany strike najbliższy S. Szukam na siatce
+  250 (BTC) i 5 (ETH), do 8 kroków od najbliższego punktu siatki, a przy równej odległości wybieram niższy strike.
+  Siatka jest drobniejsza niż w rundzie 25 (500 i 25), bo w 2020 roku ceny były kilka razy niższe.
+- Wielkość: n = 0,25 · E / S monet na nogę, jak w rundzie 25. E to kapitał po poprzednim rozliczeniu.
+- Wykonanie: każda noga po cenie otwarcia pierwszej minuty z transakcjami od 08:00 do 08:59. Sprzedaż o 1 tick
+  niżej, kupno o 1 tick wyżej (0,0005 przy cenie od 0,005, 0,0001 poniżej). Premię przeliczam na USD po otwarciu
+  perpetuala w tej minucie. Gdy któraś noga nie ma w tej godzinie transakcji, tego dnia na tej monecie nic nie robię.
+- Opłata: min(0,03% · S, 12,5% · cena opcji · S) za każdą nogę, przy kupnie i sprzedaży. Opłaty za rozliczenie brak.
+- Trzymam do wygaśnięcia, bez zabezpieczenia delty i bez stopów. Wypłata straddle'a to |D − K| po cenie rozliczenia
+  D. Sprzedany daje premię minus wypłata minus opłaty, kupiony wypłatę minus premia minus opłaty. Wynik księguję na
+  dzień wygaśnięcia.
+- Miara: zwrot ponad bony od kapitału zaangażowanego. Dla sprzedanego straddle'a to 50% nominału bazowego obu nóg,
+  jak w rundzie 25, dla kupionego zapłacona premia; łącznie najwyżej cały kapitał.
+- Koszty ×2: 2 ticki i podwójne opłaty.
+- **1 wariant**, bez walk-forward i bez PBO: dni, strona, strike, rozmiar i koszty są ustalone z góry. Kod:
+  `cqs.strategies.weekend_straddle`, `cqs.research.run_round26`, testy `tests/test_round26.py`. Testy obejmują
+  warunek, że wynik dnia nie zmienia się, gdy zmienić dane po nim.
+
+### Ocena rundy 26
+- Raport podaje:
+  - fakty o danych (jak wyżej);
+  - liczbę straddle'i na monetę i stronę oraz dni pominięte;
+  - Sharpe zwrotu ponad bony, CAGR, maksymalne obsunięcie i wynik przy kosztach ×2;
+  - wyniki roczne, połowy okna i reżimy z dziennego zamknięcia BTCUSDT (definicje jak dotąd);
+  - PSR(0) i DSR z N = wszystkie próby programu: z wariancją 1/T dla T = 1978 dni oraz 1/T dla T = liczba dni okna;
+  - benchmarki w tym samym oknie;
+  - wyniki osobno dla BTC i ETH oraz osobno dla sprzedaży w sobotę i kupna w niedzielę;
+  - diagnostykę po przebiegu: wypłatę wobec premii na stronę, opłaty i tick wobec premii, przybliżoną zmienność
+    implikowaną według dnia wejścia, najgorsze i najlepsze dni, skośność i kurtozę.
+- Korelacji z wcześniejszymi strategiami nie liczę: ich dzienne wyniki zaczynają się w 2022 roku.
+- Werdykt replikacji (główny wynik rundy):
+  - „za mało straddle'i”, gdy jest ich mniej niż 150 (obie monety i strony razem);
+  - „nie potwierdzona”, gdy Sharpe ponad bony ≤ 0;
+  - „potwierdzona”, gdy PSR(0) ≥ 0,90, wynik przy kosztach ×2 jest dodatni i obie strony (sprzedaż w sobotę, kupno w
+    niedzielę) mają dodatni łączny wkład;
+  - „nierozstrzygnięta” w pozostałych przypadkach.
+- R26A jest kandydatem tylko wtedy, gdy spełnia wszystkie warunki:
+  1. co najmniej 150 straddle'i;
+  2. Sharpe ponad bony ≥ 1;
+  3. DSR ≥ 0,95 (wariancja programu 1/1978, N = 239; przy 666 dniach i zwrotach normalnych wymaga to Sharpe około
+     2,45, przy dniach bez pozycji, skośności i grubych ogonach więcej);
+  4. dodatni Sharpe w każdej połowie okna, w miejsce PBO;
+  5. maksymalne obsunięcie ≥ −25%;
+  6. dodatni wynik przy kosztach ×2;
+  7. Sharpe ≥ 0 w reżimach hossy, bessy i konsolidacji (reżim bez pozycji liczy się jako 0);
+  8. Sharpe wyższy od najlepszego benchmarku w tym samym oknie (w hossie 2020–2021 to wysoki próg);
+  9. dodatni łączny wkład każdej monety;
+  10. dodatni łączny wkład każdej strony.
+- Potwierdzona replikacja bez spełnienia wszystkich warunków nie czyni R26A kandydatem. Reguła stałaby się wtedy
+  czwartym tropem obok R9A, R21A i R24A, a sprawdzić ją mógłby tylko holdout albo handel papierowy, za zgodą
+  właściciela.
+
+### Zastrzeżenia rundy 26
+- Hipoteza pochodzi z danych (diagnostyka rundy 25), dlatego testuję ją tylko na wcześniejszym okresie. Wybrałem
+  dwie strony z najsilniejszym wzorem i najprostszym wyjaśnieniem, a pominąłem słabsze (wygaśnięcia w sobotę: 84% i
+  90% premii; we wtorek: 113% i 114%).
+- Okno jest krótkie (666 dni, w tym 2 dni z pozycją na tydzień), więc moc testu jest mała, a próg DSR wysoki.
+- W 2020 roku handel opcjami dziennymi o 08:00 był rzadki, szczególnie na ETH, więc wiele dni wypada z próby, a
+  pierwsza transakcja może być odległa od kwotowań. 1 tick to założenie o połowie spreadu; koszty ×2 zakładają
+  2 ticki.
+- Kupiony straddle ma ograniczoną stratę i dodatnią skośność, sprzedany odwrotnie. Wynik może zależeć od kilku dni z
+  dużym ruchem.
+- Pozostałe zastrzeżenia rundy 25 (opcje odwrotne liczone w USD, mała pojemność, dostępność Deribit w Polsce)
+  obowiązują bez zmian.
+
+Razem 1 próba, więc N w programie wzrośnie z 238 do 239. Runda 13, jeśli przebiegnie później, policzy N z rejestru
+(240).

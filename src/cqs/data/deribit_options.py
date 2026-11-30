@@ -153,8 +153,10 @@ def first_trade(df: pd.DataFrame | None) -> tuple:
     return pd.Timestamp(first["open_time"]), float(first["open"]), vol
 
 
-def atm_row(coin: str, day: pd.Timestamp, s_dec: float, cache: _Cache, sources: dict) -> dict:
-    """The option pair chosen at 08:00 of `day` (expiring `day` + 1 at 08:00) and its first trades."""
+def atm_row(coin: str, day: pd.Timestamp, s_dec: float, cache: _Cache, sources: dict, grid: int | None = None,
+            steps: int = SEARCH_STEPS) -> dict:
+    """The option pair chosen at 08:00 of `day` (expiring `day` + 1 at 08:00) and its first trades. The strike
+    search runs on `grid` (default GRID[coin]) up to `steps` steps from the nearest grid point."""
     t0 = day + pd.Timedelta(hours=EXPIRY_HOUR)
     expiry = t0 + DAY
     row = {"day": day, "expiry": expiry, "s_dec": s_dec, "listed": False, "strike": np.nan, "probes": 0,
@@ -163,7 +165,7 @@ def atm_row(coin: str, day: pd.Timestamp, s_dec: float, cache: _Cache, sources: 
            "s_call": np.nan, "s_put": np.nan}
     if not np.isfinite(s_dec) or s_dec <= 0:
         return row
-    for k in strike_candidates(s_dec, GRID[coin]):
+    for k in strike_candidates(s_dec, grid or GRID[coin], steps):
         row["probes"] += 1
         c = minutes(option_name(coin, expiry, k, "C"), t0, cache, sources)
         if c is None:
@@ -205,21 +207,26 @@ def decision_prices(coin: str) -> pd.Series:
     return pd.Series(k.to_numpy(), index=k.index.floor("D"))
 
 
-def build_atm(coin: str, first_day: str, last_day: str, log_every: int = 100, s_dec: pd.Series | None = None) -> Path:
-    """Rows for every entry day in [first_day, last_day]; the last expiry must end before the holdout.
-    `s_dec` (from `decision_prices`) can be passed in, so that threads do not share the store's DuckDB connection."""
+def build_atm(coin: str, first_day: str, last_day: str, log_every: int = 100, s_dec: pd.Series | None = None,
+              weekdays: tuple[int, ...] | None = None, grid: int | None = None, steps: int = SEARCH_STEPS,
+              dataset: str = DATASET_ATM) -> Path:
+    """Rows for every entry day in [first_day, last_day] (only `weekdays`, Monday = 0, when given); the last expiry
+    must end before the holdout. `s_dec` (from `decision_prices`) can be passed in, so that threads do not share the
+    store's DuckDB connection. `grid` and `steps` set the strike search, `dataset` where the rows are stored."""
     days = pd.date_range(first_day, last_day, freq="D", tz="UTC")
     if days[-1] + DAY + pd.Timedelta(hours=EXPIRY_HOUR) >= config.HOLDOUT_START:
         raise PermissionError("the last expiry would fall inside the holdout")
+    if weekdays is not None:
+        days = days[days.dayofweek.isin(list(weekdays))]
     s = (decision_prices(coin) if s_dec is None else s_dec).reindex(days)
     cache = _Cache(config.RAW_DIR / "deribit_options" / f"{coin}.jsonl")
     sources: dict = {}
     rows = []
     for i, d in enumerate(days):
-        rows.append(atm_row(coin, d, float(s.loc[d]) if pd.notna(s.loc[d]) else np.nan, cache, sources))
+        rows.append(atm_row(coin, d, float(s.loc[d]) if pd.notna(s.loc[d]) else np.nan, cache, sources, grid, steps))
         if log_every and (i + 1) % log_every == 0:
             print(coin, d.date(), f"{i + 1}/{len(days)}", flush=True)
-    return _write(pd.DataFrame(rows), DATASET_ATM, coin, sources, "expiry")
+    return _write(pd.DataFrame(rows), dataset, coin, sources, "expiry")
 
 
 def _delivery_start_offset(today: dt.date | None = None, margin: int = 10) -> int:
@@ -227,7 +234,7 @@ def _delivery_start_offset(today: dt.date | None = None, margin: int = 10) -> in
     return max(0, (today - config.HOLDOUT_START.date()).days - margin)
 
 
-def build_delivery(coin: str, first_date: str) -> Path:
+def build_delivery(coin: str, first_date: str, dataset: str = DATASET_DELIVERY) -> Path:
     """Daily delivery prices from `first_date` to the day before the holdout. Records from the holdout start are
     dropped as they arrive; the first page must reach below the holdout, or nothing is kept."""
     lo = pd.Timestamp(first_date).date()
@@ -261,24 +268,24 @@ def build_delivery(coin: str, first_date: str) -> Path:
     ser = pd.Series(kept).sort_index()
     df = pd.DataFrame({"delivery_time": pd.to_datetime(ser.index).tz_localize("UTC") + pd.Timedelta(hours=EXPIRY_HOUR),
                        "delivery_price": ser.to_numpy()})
-    return _write(df, DATASET_DELIVERY, INDEX[coin], sources, "delivery_time")
+    return _write(df, dataset, INDEX[coin], sources, "delivery_time")
 
 
-def load_atm(coin: str, end=None) -> pd.DataFrame:
-    df = store._load(store.parquet_path(MARKET, DATASET_ATM, coin), "expiry", None, end).reset_index(drop=True)
+def load_atm(coin: str, end=None, dataset: str = DATASET_ATM) -> pd.DataFrame:
+    df = store._load(store.parquet_path(MARKET, dataset, coin), "expiry", None, end).reset_index(drop=True)
     for c in ("day", "call_minute", "put_minute"):
         df[c] = pd.to_datetime(df[c], utc=True)
     return df
 
 
-def load_delivery(coin: str, end=None) -> pd.Series:
-    df = store._load(store.parquet_path(MARKET, DATASET_DELIVERY, INDEX[coin]), "delivery_time", None, end)
+def load_delivery(coin: str, end=None, dataset: str = DATASET_DELIVERY) -> pd.Series:
+    df = store._load(store.parquet_path(MARKET, dataset, INDEX[coin]), "delivery_time", None, end)
     return pd.Series(df["delivery_price"].to_numpy(dtype=float), index=pd.DatetimeIndex(df["delivery_time"]))
 
 
-def paths() -> list[Path]:
-    out = [store.parquet_path(MARKET, DATASET_ATM, c) for c in COINS]
-    return out + [store.parquet_path(MARKET, DATASET_DELIVERY, INDEX[c]) for c in COINS]
+def paths(atm: str = DATASET_ATM, delivery: str = DATASET_DELIVERY) -> list[Path]:
+    out = [store.parquet_path(MARKET, atm, c) for c in COINS]
+    return out + [store.parquet_path(MARKET, delivery, INDEX[c]) for c in COINS]
 
 
 if __name__ == "__main__":
