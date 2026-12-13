@@ -1,0 +1,39 @@
+{
+ "family": "R34A",
+ "candidate": false,
+ "checks": {
+  "days_ge_730": true,
+  "sharpe_ge_1": true,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": true,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": true
+ },
+ "excess": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.7510416645569775,
+  "sortino": 2.8483235953903487,
+  "cagr": 0.09000104861394642,
+  "max_drawdown": -0.048684922404707676,
+  "calmar": 1.8486431562073027,
+  "total_return": 0.3423530394697565
+ },
+ "excess_costs_x2": {
+  "start": "2022-01-01",
+  "end": "2025-05-31",
+  "days": 1247,
+  "sharpe": 1.3944427350219086,
+  "sortino": 2.236382623205376,
+  "cagr": 0.07084348516997574,
+  "max_drawdown": -0.06508887559075505,
+  "calmar": 1.0884115684437796,
+  "total_return": 0.2634470410367329
+ },
+ "dsr_program_null_variance": 0.852797111889456,
+ "n_trials_program": 247,
+ "candidates": []
+}
