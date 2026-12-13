@@ -3539,3 +3539,52 @@ Razem 1 próba, więc N w programie wzrośnie z 245 do 246. Runda 13, jeśli prz
 (247).
 
 ---
+
+## Runda 34 (13.12.2026): R34A, portfel risk parity trzech tropów
+
+### Hipoteza i uzasadnienie
+Trzy tropy z tego samego okna 01.01.2022–31.05.2025 mają różne źródła zysku i niską wzajemną korelację:
+R9A (short nowych perpetuali, Sharpe 1,30, DD −24,5%), R21A (short przed odblokowaniem tokenów insiderów, 0,90,
+−10,1%) i R24A (cash-and-carry spot vs front kwartalny, 1,19, −3,7%). Korelacje dziennych zwrotów zapisane
+w rundach 21 i 24: R9A–R21A 0,22, R9A–R24A 0,02, R21A–R24A −0,02. Żaden trop osobno nie przechodzi DSR. Hipoteza:
+portfel o równym udziale ryzyka, z wagami liczonymi wyłącznie z przeszłości, ma Sharpe wyraźnie wyższy od każdego
+składnika i przechodzi kryteria programu. R26A (2020–2021) nie ma wspólnych dni z pozostałymi, więc nie wchodzi.
+
+### Reguła (`cqs.strategies.lead_portfolio`, `cqs.research.run_round34`)
+- Wejście: zapisane dzienne serie zwrotów ponad bony (na marginesie, po wszystkich kosztach i fundingu)
+  `R9A_oos.csv`, `R21A_daily.csv`, `R24A_daily.csv`; 1247 dni. Serie nie są przeliczane.
+- Pierwszego dnia każdego miesiąca wagi w_i ∝ 1/σ_i, σ_i = odchylenie standardowe ostatnich 180 dziennych zwrotów
+  składnika do dnia poprzedniego włącznie (co najmniej 60 obserwacji, inaczej wagi równe 1/3), annualizowane,
+  z dolnym progiem 1%; każda waga najwyżej 0,6 (nadwyżka dzielona proporcjonalnie), suma wag 1, bez dźwigni.
+  W styczniu 2022 r. wagi są równe (brak historii w oknie).
+- Zwrot portfela = Σ w_i r_i (subkonta przywracane do wag dziennie, dryf ignoruję) minus koszt przebalansowania
+  20 pb × Σ|Δw_i| w dniu zmiany wag (pierwsza alokacja płaci od pełnych wag).
+- Koszty ×2: dodatkowy koszt każdego składnika przy kosztach ×2 (z jego zapisanego raportu) naliczam jako stały
+  dzienny ubytek d_i = (ln(1+TR_i) − ln(1+TR_i,×2)) / 1247, a koszt przebalansowania podwajam. To przybliżenie
+  rozkłada koszt równomiernie w czasie; na wynik łączny wpływa poprawnie, na zmienność nieznacznie.
+- Jedna próba. N w programie wzrośnie z 246 do 247.
+
+### Kryteria (wszystkie muszą być spełnione)
+1. co najmniej 730 dni; 2. Sharpe ponad bony ≥ 1; 3. DSR ≥ 0,95 (wariancja 1/1978, N = 247; przy 1247 dniach
+i zwrotach normalnych wymaga to Sharpe około 2,1); 4. dodatni Sharpe w każdej połowie okna (w miejsce PBO);
+5. maksymalne obsunięcie ≥ −25%; 6. dodatni wynik przy kosztach ×2; 7. Sharpe ≥ 0 w hossie, bessie i konsolidacji;
+8. Sharpe wyższy od najlepszego benchmarku w tym oknie (BTC SMA200, 0,915).
+Diagnostyka (nie próba, nie może zostać kandydatem): portfel o równym kapitale 1/3, wagi średnie, udział miesięcy
+z wagą na limicie, wkład składników, macierz korelacji, wyniki roczne.
+
+### Zastrzeżenia rundy 34
+- To nie jest niezależny test. Składniki wybrałem jako najlepsze z 246 prób, a znam ich Sharpe, obsunięcia,
+  wyniki roczne i korelacje. Wynik portfela da się w dużej mierze przewidzieć: przy równym ryzyku i znanych
+  korelacjach Sharpe wyniesie około (1,30 + 0,90 + 1,19) / √(3 + 2·0,22) ≈ 1,8, o ile wagi będą bliskie równego
+  ryzyka. To poniżej progu DSR (około 2,1), więc oczekuję braku kandydata.
+- DSR liczony z N = 247 zaniża tu karę za selekcję: portfel łączy trzy maksima z wielu prób, a nie jest jednym
+  losowaniem. Nawet przy spełnieniu wszystkich kryteriów R34A będzie tylko kandydatem do potwierdzenia na danych
+  spoza okna (holdout za zgodą właściciela albo handel papierowy).
+- Wartość rundy jest inna: ustala z góry jedną regułę łączenia tropów, którą można sprawdzić na holdoucie
+  01.06.2025–23.11.2026 bez dalszego doboru. Holdout pozostaje zamknięty.
+- R21A zarabiał tylko w latach 2024–2025 (pierwsza połowa okna Sharpe −0,18); R9A ma 64% zysku w 10 dniach,
+  głównie w 2025 r. Portfel dziedziczy tę koncentrację.
+- Wagi zależą od zmienności; R24A ma najmniejszą zmienność, więc zapewne często dojdzie do limitu 0,6. Portfel
+  będzie miał niski zwrot roczny (R24A: CAGR 3,8% ponad bony). Dźwigni nie stosuję.
+- Wykonanie wymagałoby giełdy innej niż Binance (zawieszenie usług w Polsce od 1.07.2026). Sprawdzę to dopiero
+  przy kandydacie.
