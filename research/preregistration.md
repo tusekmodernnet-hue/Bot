@@ -3588,3 +3588,53 @@ z wagą na limicie, wkład składników, macierz korelacji, wyniki roczne.
   będzie miał niski zwrot roczny (R24A: CAGR 3,8% ponad bony). Dźwigni nie stosuję.
 - Wykonanie wymagałoby giełdy innej niż Binance (zawieszenie usług w Polsce od 1.07.2026). Sprawdzę to dopiero
   przy kandydacie.
+
+## Test końcowy R34A na holdoucie (prerejestracja 2026-12-13, przed jakimkolwiek otwarciem holdoutu; za zgodą właściciela)
+
+Zgoda właściciela: 13.12.2026 na karcie decyzji w wątku rundy 34 wybrał „Otwórz holdout dla R34A” (pytanie:
+„Otworzyć jednorazowo holdout dla portfela R34A?”). R34A nie jest kandydatem (odpadł na DSR 0,85), więc test jest
+wyjątkiem od reguły z rundy 3 (holdout tylko dla kandydata), zatwierdzonym przez właściciela. Holdout otwieram raz;
+wynik jest ostateczny i nie będzie poprawiany ani powtarzany. Wcześniej przygotowany test końcowy R9A
+(`final_r9a`) nie jest uruchamiany: R9A wchodzi tu jako składnik, w swojej wersji walk-forward.
+
+### Okno i reguły (bez zmian względem rund 9, 21, 24 i 34)
+- Okno oceny: 01.06.2025–23.11.2026 (541 dni, `config.HOLDOUT_START`..`HOLDOUT_END`). Miara: zwrot ponad bony
+  na marginesie, jak w składnikach.
+- R9A: trzy warianty stopu (brak, 0,5, 1,0) symulowane w sposób ciągły od pierwszego zapisanego słupka do końca
+  holdoutu, sklejane tym samym walk-forwardem co `R9A_oos.csv` (24 mies. treningu, 3 mies. testu, okna od
+  01.01.2020). Okno 04–07.2025 zachowuje swój wybór (k = 0,5); kolejne okna wybierają wariant z 24 miesięcy przed
+  swoim początkiem. Zdarzenia R7C i R8B do 23.11.2026, koszyk top 20 rankingowany ze wszystkich kontraktów
+  (jak w `final_r9a`).
+- R21A: reguła rundy 21, ostatni dzień zdarzenia E przesunięty na 23.11.2026; koszyk top 20 ze wszystkich
+  kontraktów; podaż Coin Metrics pobrana ponownie do końca holdoutu (rewizje danych historycznych możliwe).
+  Harmonogramy odblokowań z pliku rundy 21 (adaptery DefiLlama z 01.04.2026) i ta sama mapa tokenów.
+- R24A: reguła rundy 24 na Binance (spot + front kwartalny BTC i ETH), ostatni dzień decyzji przesunięty na
+  23.11.2026. Potwierdzenie na Deribit nie jest liczone.
+- Portfel: reguła R34A bez zmian. Wagi liczone na połączonej serii: zapisane serie badawcze 2022-01..2025-05,
+  potem przeliczone serie holdoutu, więc pierwszy miesiąc holdoutu ważą wyłącznie dane badawcze.
+- Koszty ×2: tu mam pełne przebiegi składników przy kosztach ×2 (bez przybliżenia z rundy 34); koszt przebalansowania
+  ×2. Dla historii wag przy ×2 używam serii badawczych z dziennym ubytkiem z rundy 34.
+
+### Kontrola przed otwarciem
+Po odbudowie danych w nowym kontenerze najpierw, przy zamkniętym holdoucie, przeliczam składniki na
+2022-01-01..2025-05-31 i porównuję z zapisanymi seriami. Test końcowy uruchamia się tylko wtedy, gdy każdy składnik
+ma korelację ≥ 0,999 z zapisem i Sharpe różny o nie więcej niż 0,02, a wybory walk-forwardu R9A są identyczne.
+Wynik porównania zapisuję w `FINAL_R34A_reproduction.json` i commituję przed otwarciem.
+
+### Reguła zaliczenia (wszystkie trzy)
+1. Sharpe portfela ponad bony na 01.06.2025–23.11.2026 ≥ 1,0;
+2. maksymalne obsunięcie ≥ −25%;
+3. Sharpe przy kosztach ×2 > 0.
+Diagnostyka (bez wpływu na werdykt): wyniki składników, korelacje, wagi, wyniki miesięczne, PSR, benchmarki w oknie.
+
+### Zastrzeżenia
+- 541 dni to krótka próba: błąd standardowy rocznego Sharpe wynosi około 0,82. Zaliczenie byłoby słabym dowodem,
+  a niezaliczenie nie przekreśla tropów bez reszty. Werdykt przyjmuję jednak taki, jaki wyjdzie.
+- Wiem z danych treningowych (do połowy 2026 r.) i z incydentu rundy 25, że BTC pod koniec holdoutu był znacznie
+  niżej niż na jego początku. Reguły są zamrożone w tej sekcji, więc ta wiedza nie może wpłynąć na wynik.
+- Harmonogramy odblokowań pochodzą z repozytorium z 01.04.2026, czyli z czasu holdoutu. Mogły zostać poprawione po
+  fakcie, a tokeny notowane po budowie mapy w rundzie 21 nie dają zdarzeń. Zaniża to raczej liczbę zdarzeń R21A.
+- Lista kontraktów, spot i podaż są budowane od nowa w tym kontenerze. Archiwum Binance mogło się zmienić; kontrola
+  odtworzenia wyżej to wyłapie.
+- Zaliczenie daje pierwszą strategię zwalidowaną poza próbą i otwiera etap 4 (handel papierowy). Wykonanie wymaga
+  giełdy innej niż Binance (zawieszenie usług w Polsce od 1.07.2026) i potwierdzenia pojemności (R9A ok. 0,5 mln USD).
