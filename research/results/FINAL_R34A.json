@@ -1,0 +1,380 @@
+{
+ "holdout": {
+  "start": "2025-06-01",
+  "end": "2026-11-23",
+  "days": 541,
+  "sharpe": -0.13790584133300995,
+  "sortino": -0.18153946808392,
+  "cagr": -0.006082162439229211,
+  "max_drawdown": -0.05572988683516178,
+  "calmar": -0.10913645773620662,
+  "total_return": -0.009001697913107787
+ },
+ "sharpe_costs_x2": -0.4335215157050909,
+ "holdout_costs_x2": {
+  "start": "2025-06-01",
+  "end": "2026-11-23",
+  "days": 541,
+  "sharpe": -0.4335215157050909,
+  "sortino": -0.5632412371544914,
+  "cagr": -0.017511018853662685,
+  "max_drawdown": -0.06391637889523993,
+  "calmar": -0.27396763014944187,
+  "total_return": -0.02584477840641697
+ },
+ "checks": {
+  "sharpe_ge_1": false,
+  "max_dd_within_25pct": true,
+  "positive_sharpe_at_costs_x2": false
+ },
+ "passed": false,
+ "strategy": "r34a_lead_risk_parity(lookback=180, cap=0.6)",
+ "approval": "Tusek, 2026-12-13: decision card 'Otworzyć jednorazowo holdout dla portfela R34A?' -> 'Otwórz holdout dla R34A'",
+ "window": [
+  "2025-06-01",
+  "2026-11-23"
+ ],
+ "measure": "excess over T-bills on margin (components' own measure), weighted",
+ "rule": {
+  "sharpe_min": 1.0,
+  "max_dd": -0.25,
+  "costs_x2_sharpe_gt": 0.0
+ },
+ "components_holdout": {
+  "R9A": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.8493388098078624,
+   "sortino": -1.0306205966503688,
+   "cagr": -0.47534382325022617,
+   "max_drawdown": -0.7570687962118332,
+   "calmar": -0.6278740130734719,
+   "total_return": -0.6155846541497385
+  },
+  "R21A": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": 0.8361349271997597,
+   "sortino": 1.1907393043034187,
+   "cagr": 0.05180103856052365,
+   "max_drawdown": -0.05248134794592718,
+   "calmar": 0.9870371205765432,
+   "total_return": 0.07772955955814798
+  },
+  "R24A": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": 0.700141312961665,
+   "sortino": 1.1028382844289708,
+   "cagr": 0.006695805185256809,
+   "max_drawdown": -0.006855299902045364,
+   "calmar": 0.9767341007588934,
+   "total_return": 0.009940470318848815
+  }
+ },
+ "components_sharpe_costs_x2": {
+  "R9A": -0.9569928782374298,
+  "R21A": 0.583162599889762,
+  "R24A": 0.19411911192727108
+ },
+ "components_dev_reproduction_in_this_run": {
+  "R9A": {
+   "days": 1247,
+   "missing": 0,
+   "correlation": 1.0,
+   "sharpe_recomputed": 1.3001536372698064,
+   "sharpe_stored": 1.3001536372698013,
+   "max_abs_diff": 3.0531133177191805e-16,
+   "ok": true
+  },
+  "R21A": {
+   "days": 1247,
+   "missing": 0,
+   "correlation": 0.9892677582942607,
+   "sharpe_recomputed": 0.9134346061954913,
+   "sharpe_stored": 0.8986926546251006,
+   "max_abs_diff": 0.015469974806252632,
+   "ok": false
+  },
+  "R24A": {
+   "days": 1247,
+   "missing": 0,
+   "correlation": 1.0,
+   "sharpe_recomputed": 1.1942901164012618,
+   "sharpe_stored": 1.194290116401238,
+   "max_abs_diff": 3.16532824257143e-16,
+   "ok": true
+  }
+ },
+ "component_correlation_holdout": {
+  "R9A": {
+   "R9A": 1.0,
+   "R21A": 0.0973,
+   "R24A": 0.0054
+  },
+  "R21A": {
+   "R9A": 0.0973,
+   "R21A": 1.0,
+   "R24A": 0.0143
+  },
+  "R24A": {
+   "R9A": 0.0054,
+   "R21A": 0.0143,
+   "R24A": 1.0
+  }
+ },
+ "weights_holdout": {
+  "mean": {
+   "R9A": 0.04604895129641833,
+   "R21A": 0.35395104870357974,
+   "R24A": 0.6000000000000016
+  },
+  "first": {
+   "R9A": 0.0658995368947731,
+   "R21A": 0.3341004631052269,
+   "R24A": 0.6
+  },
+  "last": {
+   "R9A": 0.06839693018286064,
+   "R21A": 0.3316030698171394,
+   "R24A": 0.6
+  }
+ },
+ "by_month": {
+  "2025-06": -0.0005100581003191218,
+  "2025-07": 0.0048951075604311,
+  "2025-08": -0.01510094038955423,
+  "2025-09": -0.001910766646851192,
+  "2025-10": -0.022924419195682444,
+  "2025-11": -0.002406440699972534,
+  "2025-12": 0.0055963264981671035,
+  "2026-01": 0.00950204904365659,
+  "2026-02": 0.008617716248724205,
+  "2026-03": 0.005019146827628829,
+  "2026-04": 3.290653374454777e-05,
+  "2026-05": 0.0025882020561107666,
+  "2026-06": -0.0004566700240417054,
+  "2026-07": -0.0031446759920520373,
+  "2026-08": 0.010705462826132939,
+  "2026-09": -0.004870396544580213,
+  "2026-10": 0.0026964435938139353,
+  "2026-11": -0.00675891037024523
+ },
+ "psr_vs_0": 0.43318216749441446,
+ "info": {
+  "R9A_choices": [
+   {
+    "test_start": "2022-01-01",
+    "test_end": "2022-04-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=None)",
+    "train_sharpe": 2.058463603235506
+   },
+   {
+    "test_start": "2022-04-01",
+    "test_end": "2022-07-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 2.0058321111031745
+   },
+   {
+    "test_start": "2022-07-01",
+    "test_end": "2022-10-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 1.7408827027658185
+   },
+   {
+    "test_start": "2022-10-01",
+    "test_end": "2023-01-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 2.09099117576927
+   },
+   {
+    "test_start": "2023-01-01",
+    "test_end": "2023-04-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 1.8038336493602973
+   },
+   {
+    "test_start": "2023-04-01",
+    "test_end": "2023-07-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 1.539950508903483
+   },
+   {
+    "test_start": "2023-07-01",
+    "test_end": "2023-10-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=0.5)",
+    "train_sharpe": 0.6796136719784839
+   },
+   {
+    "test_start": "2023-10-01",
+    "test_end": "2024-01-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.8207074761400249
+   },
+   {
+    "test_start": "2024-01-01",
+    "test_end": "2024-04-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=0.5)",
+    "train_sharpe": 0.8321945485776541
+   },
+   {
+    "test_start": "2024-04-01",
+    "test_end": "2024-07-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.5236183405486095
+   },
+   {
+    "test_start": "2024-07-01",
+    "test_end": "2024-10-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=0.5)",
+    "train_sharpe": 0.7942313912737711
+   },
+   {
+    "test_start": "2024-10-01",
+    "test_end": "2025-01-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=0.5)",
+    "train_sharpe": 1.1347218116783626
+   },
+   {
+    "test_start": "2025-01-01",
+    "test_end": "2025-04-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.9047590006552236
+   },
+   {
+    "test_start": "2025-04-01",
+    "test_end": "2025-07-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=0.5)",
+    "train_sharpe": 1.646140519128812
+   },
+   {
+    "test_start": "2025-07-01",
+    "test_end": "2025-10-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 1.8220346645846368
+   },
+   {
+    "test_start": "2025-10-01",
+    "test_end": "2026-01-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 1.2707861483853558
+   },
+   {
+    "test_start": "2026-01-01",
+    "test_end": "2026-04-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.5377669282753172
+   },
+   {
+    "test_start": "2026-04-01",
+    "test_end": "2026-07-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.6394673555282439
+   },
+   {
+    "test_start": "2026-07-01",
+    "test_end": "2026-10-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.4763058880599357
+   },
+   {
+    "test_start": "2026-10-01",
+    "test_end": "2027-01-01",
+    "variant": "r9a_pooled_listing_shorts_stop(stop=1.0)",
+    "train_sharpe": 0.35530407432309197
+   }
+  ],
+  "R21A": {
+   "eligible_events": 339,
+   "eligible_events_in_holdout_window": 77,
+   "unmapped_supply": [],
+   "stops": 1
+  },
+  "R24A": {
+   "entries_total": 12,
+   "by_coin": {
+    "BTCUSDT": {
+     "actions": {
+      "enter": 6,
+      "roll": 6,
+      "exit_yield": 6,
+      "exit_roll": 0
+     },
+     "share_of_days_held": 0.4602908277404922,
+     "episodes": 6,
+     "mean_basis_at_entry": 0.07422955554463292,
+     "mean_rf_at_entry": 0.029450000000000004,
+     "mean_episode_days": 137.33333333333334
+    },
+    "ETHUSDT": {
+     "actions": {
+      "enter": 6,
+      "roll": 4,
+      "exit_yield": 6,
+      "exit_roll": 0
+     },
+     "share_of_days_held": 0.3713646532438479,
+     "episodes": 6,
+     "mean_basis_at_entry": 0.07680609876884197,
+     "mean_rf_at_entry": 0.03078333333333334,
+     "mean_episode_days": 110.83333333333333
+    }
+   }
+  },
+  "missing_days": {
+   "R9A": 0,
+   "R21A": 0,
+   "R24A": 0
+  }
+ },
+ "supply_last_day": "2026-11-23",
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.7609330419665371,
+   "sortino": -1.0471747115235606,
+   "cagr": -0.33133809436732853,
+   "max_drawdown": -0.5458305268411199,
+   "calmar": -0.6070347444377626,
+   "total_return": -0.44929041920722024
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.026256231036210668,
+   "sortino": -0.03846319441618133,
+   "cagr": -0.033721428761119276,
+   "max_drawdown": -0.19671718840693897,
+   "calmar": -0.17142085566697635,
+   "total_return": -0.04957287310282121
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.40477601879897324,
+   "sortino": -0.5713931131962832,
+   "cagr": -0.2857180047271842,
+   "max_drawdown": -0.6077506305978158,
+   "calmar": -0.47012374869300727,
+   "total_return": -0.39269497441545
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": 0.16699722946044104,
+   "sortino": 0.24204205074334148,
+   "cagr": 0.0055633838652247025,
+   "max_drawdown": -0.30606979743121765,
+   "calmar": 0.018176846954247254,
+   "total_return": 0.008257051676479499
+  }
+ }
+}
