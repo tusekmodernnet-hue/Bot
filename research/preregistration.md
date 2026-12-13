@@ -3638,3 +3638,12 @@ Diagnostyka (bez wpływu na werdykt): wyniki składników, korelacje, wagi, wyni
   odtworzenia wyżej to wyłapie.
 - Zaliczenie daje pierwszą strategię zwalidowaną poza próbą i otwiera etap 4 (handel papierowy). Wykonanie wymaga
   giełdy innej niż Binance (zawieszenie usług w Polsce od 1.07.2026) i potwierdzenia pojemności (R9A ok. 0,5 mln USD).
+
+### Uzupełnienie przed otwarciem (13.12.2026, holdout nadal zamknięty)
+Pierwsza kontrola odtworzenia nie przeszła dla R9A (korelacja 0,969), bo w odbudowanym magazynie znalazły się
+kontrakty, których oryginalny magazyn nie miał: perpetuale BUSD i USDC (np. ADABUSD liczony jako „nowy kontrakt”)
+oraz 18 archiwalnych duplikatów z przyrostkiem SETTLED (np. TLMUSDTSETTLED). Usunąłem je z magazynu (oryginał
+zawierał tylko kontrakty USDT), a dzienne pliki kwartalników (oryginał miał tylko godzinowe). Po tym kontrola
+przeszła: wszystkie trzy składniki mają korelację 1,0 z zapisem, Sharpe 1,3002 / 0,8987 / 1,1943 jak w zapisie,
+a wybory walk-forwardu R9A są identyczne (`FINAL_R34A_reproduction.json`). Ta sama zawartość magazynu obowiązuje
+w teście końcowym; nowe kontrakty USDT notowane w holdoucie są w nim tak jak w regule.

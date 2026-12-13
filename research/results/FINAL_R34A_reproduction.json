@@ -1,0 +1,37 @@
+{
+ "comparison": {
+  "R9A": {
+   "days": 1247,
+   "missing": 0,
+   "correlation": 1.0,
+   "sharpe_recomputed": 1.3001536372698077,
+   "sharpe_stored": 1.3001536372698013,
+   "max_abs_diff": 9.974659986866641e-17,
+   "ok": true
+  },
+  "R21A": {
+   "days": 1247,
+   "missing": 0,
+   "correlation": 1.0,
+   "sharpe_recomputed": 0.8986926546251163,
+   "sharpe_stored": 0.8986926546251006,
+   "max_abs_diff": 9.974659986866641e-17,
+   "ok": true
+  },
+  "R24A": {
+   "days": 1247,
+   "missing": 0,
+   "correlation": 1.0,
+   "sharpe_recomputed": 1.1942901164012527,
+   "sharpe_stored": 1.194290116401238,
+   "max_abs_diff": 9.966528470573e-17,
+   "ok": true
+  }
+ },
+ "R9A_choices_match": true,
+ "ok": true,
+ "code": {
+  "commit": "85342e44dbacbe4631508f078d5e5352780f88fc",
+  "dirty": false
+ }
+}
