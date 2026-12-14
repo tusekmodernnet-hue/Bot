@@ -3768,3 +3768,41 @@ o danych: tylko to, ilu członków ma każdy sygnał i kompozyt. Nie liczyłem w
   zapytania. Żaden wiersz opcji, żadna premia ani zwrot nie zostały policzone ani pokazane. Poprawka: `minutes`
   sięga po holdout tylko wewnątrz zadeklarowanego testu (test jednostkowy). Reguła i progi bez zmian; test
   uruchamiam ponownie.
+
+## Runda 36 — emisja stablecoinów (USDT + USDC, Coin Metrics) jako sygnał napływu kapitału do BTC i ETH: R36A (sam napływ) i R36B (napływ i trend SMA200), lata 2020–2025 (prerejestracja 2026-12-14, przed jakimkolwiek testem tej rundy)
+
+Kontekst: właściciel 14.12.2026: „Szukaj dalej”; koordynator: nowy mechanizm, nie wariant R9A, R21A, R24A ani R26A.
+Program nie używał dotąd danych o stablecoinach. Mechanizm: nowe USDT i USDC powstają, gdy pieniądze wchodzą na rynek
+krypto (i leżą na giełdach jako siła nabywcza), a umorzenia zmniejszają podaż, gdy kapitał wychodzi. Literatura jest
+sprzeczna: Ante, Fiedler i Strehle (Finance Research Letters 2021, badanie zdarzeń dużych emisji 2019–2020) widzą
+dodatnie nadzwyczajne zwroty BTC po emisjach; Wei (Economics Letters 2018) i Kristoufek (Finance Research Letters
+2022) nie widzą wpływu na zwroty. Hipoteza jest więc otwarta, a test uczciwy.
+
+Ryzyko znane z góry: emisja stablecoinów rośnie w hossie, więc sygnał może być tylko zastępnikiem trendu. Dlatego
+R36B łączy oba źródła (podaż on-chain i cenę), a progi wymagają pokonania benchmarku SMA200 w tym samym oknie.
+
+Co zrobiłem przed tym zapisem: pobrałem SplyCur `usdt` (wszystkie sieci) i `usdc` z Coin Metrics Community
+(1.01.2019–31.05.2025, nic z holdoutu), napisałem kod i 4 testy, policzyłem tylko dostępność danych: brak luk
+w obu szeregach od 06.2019; pierwsza niedziela, w której istnieją napływ, oba zamknięcia i obie średnie 200-dniowe
+perpów: 19.07.2020; 254 niedziele decyzji do 25.05.2025; funding jest dla obu perpów. Nie liczyłem wartości sygnału,
+jego rozkładu, zwrotów ani portfela.
+
+### Reguła (kod `cqs.strategies.stablecoin_flow`, `cqs.research.run_round36`, testy `tests/test_round36.py`)
+- S(d) = podaż USDT + USDC ostemplowana dniem d, używalna na zamknięciu d+1 (opóźnienie danych spoza giełdy);
+  brak wartości, gdy brakuje któregokolwiek. Inne stablecoiny (DAI, BUSD, FDUSD, TUSD) pomijam: mały udział i FDUSD
+  poza zakresem Community.
+- Na zamknięciu każdej niedzieli t: napływ g(t) = S(t−1)/S(t−8) − 1 (emisja netto z 7 dni).
+- **R36A**: gdy g(t) > 0, long BTCUSDT i ETHUSDT po 0,5 kapitału od otwarcia poniedziałku do następnej decyzji;
+  inaczej brak pozycji.
+- **R36B**: jak R36A, ale każda moneta tylko wtedy, gdy jej dzienne zamknięcie w t jest powyżej jej SMA z 200 dni.
+- Wykonanie i koszty jak w rundach 7–35: taker 0,05%, poślizg 2 pb dla BTC i ETH, rzeczywisty funding, koszty ×2 jako
+  test, pasmo rebalansu 20%. Miara: nadwyżka ponad bony 3M od depozytu 50% nominału, 20.07.2020–31.05.2025.
+- **2 warianty**, bez walk-forward i PBO, żaden parametr nie jest dobierany: 7 dni to tygodniowy przepływ (decyzja
+  co tydzień), 200 dni to standardowy filtr trendu z benchmarku programu, 0,5 na monetę jak w innych rundach.
+- Progi kandydata (wszystkie): ≥ 15 wejść; Sharpe nadwyżki ≥ 1; DSR ≥ 0,95 przy N programu (251 po tej rundzie);
+  obie połowy > 0; maks. obsunięcie ≥ −25%; dodatni przy kosztach ×2; Sharpe ≥ 0 w hossie, bessie i konsolidacji;
+  lepszy niż najlepszy benchmark (BTC i BTC+ETH: kup i trzymaj, SMA200) w tym samym oknie.
+- Diagnostyka po teście (nie próby): średni zwrot w tygodniu po napływie i po odpływie, zgodność sygnału z SMA200,
+  korelacje z R21A, R24A, R32A, R35A.
+- Holdout jest zużyty dla tropów programu; kandydat z tej rundy mógłby być potwierdzony tylko w paper tradingu
+  albo, za zgodą właściciela, na holdoucie (dla tej reguły jeszcze nieużytym).
