@@ -3647,3 +3647,76 @@ zawierał tylko kontrakty USDT), a dzienne pliki kwartalników (oryginał miał 
 przeszła: wszystkie trzy składniki mają korelację 1,0 z zapisem, Sharpe 1,3002 / 0,8987 / 1,1943 jak w zapisie,
 a wybory walk-forwardu R9A są identyczne (`FINAL_R34A_reproduction.json`). Ta sama zawartość magazynu obowiązuje
 w teście końcowym; nowe kontrakty USDT notowane w holdoucie są w nim tak jak w regule.
+
+## Runda 35 — kompozyt trzech źródeł danych, tylko long w altach, hedge bez shortu pojedynczych altów: R35A (hedge koszykiem top-20) i R35B (hedge BTC z betą), lata 2020–2025 (prerejestracja 2026-12-14, przed jakimkolwiek testem tej rundy)
+
+Kontekst: R34A przegrał na holdoucie (R9A −62%); holdout jest zużyty dla R9A, R21A, R24A i R34A. Właściciel
+(14.12.2026): „używaj wszystkiego, ucz się na poprzednich próbach, mieszaj, kombinuj, nie zamykaj się na jednej
+bazie”. Ta runda łączy trzy źródła danych i wnioski z porażek:
+- R31A (wariancja 15m): sygnał porządkował przekrój (IC 0,095, t 6,6, dodatni co roku), ale portfel long–short
+  przegrał (Sharpe −0,41), bo noga short trzymała kontrakty „loteryjne”: 1% tygodnio-nazw z wybuchem decydował
+  o wyniku (ta sama lekcja co w R7B i R10A).
+- R14A (podaż z Coin Metrics, rozwodnienie): Sharpe 0,61, kruchy, tylko 2024–2025.
+- Funding przekrojowo (H3a, R2B): słaby, ale z innego źródła (pozycjonowanie dźwigni).
+- R21A (short przed unlockami insiderów) jako jedyny trop utrzymał się poza próbą: mechanizm podaży działa,
+  więc rozwodnienie zostaje w kompozycie.
+
+Hipoteza: średnia rang trzech słabych, częściowo niezależnych sygnałów (niska wariancja śróddzienna, niski funding,
+niskie rozwodnienie podaży) wybiera trzecią część płynnego universe, która po kosztach i fundingu zarabia więcej niż
+hedge. Noga short nie trzyma pojedynczych altów: to zdywersyfikowany koszyk top-20 albo BTC.
+
+**Uczciwość co do danych:** wszystkie trzy sygnały były już testowane na tym samym oknie, więc ta runda jest
+inspirowana danymi (data-inspired). Liczy się do N, a DSR liczę po całym programie (N = 249 po tej rundzie).
+Nawet wynik spełniający wszystkie progi nie jest dowodem: wymaga potwierdzenia na danych po 2026-11-23
+(paper trading albo dane archiwum od 12.2026) albo, wyłącznie za zgodą właściciela, na holdoucie 06.2025–11.2026,
+który dla tych reguł nie był jeszcze użyty. Wiem, że w holdoucie alty mocno spadły względem BTC; to dotyczy
+obu nóg R35A (alt vs alt), ale R35B (alt vs BTC) byłby na holdoucie skażony tą wiedzą.
+
+Co zrobiłem przed tym zapisem: pobrałem świece dzienne i funding 492 perpów USDT (pliki archiwum do 05.2025, nic
+z holdoutu), świece 15-minutowe członków universe i podaż Coin Metrics; napisałem kod i testy; policzyłem fakty
+o danych: tylko to, ilu członków ma każdy sygnał i kompozyt. Nie liczyłem wartości sygnałów, zwrotów ani portfeli.
+- Universe w oknie: 364 kontrakty (z wycofanymi); każdy ma świece 15-minutowe, funding i mapowanie do Coin Metrics.
+  Koszyk top-20 rundy 8 w oknie: 162 kontrakty. Liczności zgadzają się z R31A (ta sama pierwsza niedziela).
+- Pierwsza niedziela z ≥ 30 kompozytami: 6.12.2020; od niej każda z 234 niedziel do 25.05.2025 ma ≥ 30 kompozytów.
+  Okno miary: 7.12.2020–31.05.2025 (1637 dni).
+- Średnio na niedzielę (członkowie / z wariancją / z fundingiem / z rozwodnieniem / z kompozytem; najmniej
+  kompozytów): 2020 (XII) 32,8/32,8/32,8/25,8/32,8 (31); 2021 90,1/90,1/89,5/78,3/89,8 (31);
+  2022 94,9/94,9/93,7/87,1/94,6 (63); 2023 103,1/103,1/103,0/92,2/103,0 (64); 2024 144,5/144,5/144,5/121,0/144,5
+  (105); 2025 137,6/137,6/137,6/111,5/137,6 (115). Noga long ma więc od około 10 do 48 nazw.
+
+### Dane rundy 35
+- Binance USDⓈ-M z archiwum, z kontraktami wycofanymi: świece dzienne i funding od 1.01.2020, świece 15-minutowe
+  (pliki do 05.2025, braki uzupełnione plikami dziennymi), wszystko do 31.05.2025.
+- Coin Metrics Community: CapMrktEstUSD / PriceUSD = szacowana podaż w obiegu (jak R14A), wartość z dnia d używalna
+  na zamknięciu d+1. Wartości mogą być rewidowane, więc nie są ściśle point-in-time (zastrzeżenie z R14A).
+- FRED DTB3 (bony 3M) do miary nadwyżki. Holdout pozostaje zamknięty (strażnik `cqs.data.guard`).
+
+### Reguła (wspólna dla R35A i R35B; kod `cqs.strategies.composite`, `cqs.research.run_round35`, testy `tests/test_round35.py`)
+- Universe: płynne universe point-in-time z R14A (wiek ≥ 90 dni, średni obrót 30 dni ≥ 20 mln USDT, z wycofanymi,
+  bez BTC, indeksów, stablecoinów).
+- Na zamknięciu każdej niedzieli t (b = poniedziałek 00:00 UTC) trzy sygnały:
+  1. wariancja: dokładnie jak R31A (średnia kwadratów 15-minutowych zwrotów log z 28 dni przed b, ≥ 90% pokrycia);
+  2. funding: średnia stawek rozliczonych w [b − 7 dni, b), co najmniej 9 rozliczeń;
+  3. rozwodnienie: wzrost szacowanej podaży z 180 dni (jak R14A z L = 180; to L wybrał walk-forward R14A,
+     co zaznaczam jako wybór znany z danych).
+- Każdy sygnał → ranga percentylowa wśród członków, którzy go mają, odwrócona (niska wartość = wysoka ranga).
+  Kompozyt = średnia dostępnych rang, wymaga co najmniej 2 z 3 sygnałów. Wagi równe, bez estymacji.
+- Long: ranga kompozytu powyżej 2/3 wśród członków z kompozytem, gdy jest ich co najmniej 30; wagi równe, razem +0,5
+  kapitału; co najmniej 5 nazw ze świecą, inaczej brak pozycji. Skład do następnej niedzieli.
+- **R35A**: short równymi wagami koszyka top-20 altów z rundy 8 (point-in-time, bez BTC, indeksów, stablecoinów)
+  na nominał nogi long; nazwa w obu nogach się netuje.
+- **R35B**: short BTCUSDT na nominał β × noga long; β = OLS dziennych zwrotów (zamknięcie–zamknięcie) koszyka long
+  z równymi wagami na zwrotach BTC z 90 dni do niedzieli włącznie, co najmniej 60 obserwacji, przycięte do [0,5; 2].
+- Wykonanie i koszty jak w rundach 7–34: decyzja na zamknięciu, wykonanie na otwarciu poniedziałku; taker 0,05%,
+  poślizg 10 pb (2 pb BTC/ETH); rzeczywisty funding; test z kosztami ×2; pasmo rebalansu 20%; wycofanie kontraktu
+  zamyka pozycję z poślizgiem 2%.
+- Miara: nadwyżka ponad bony 3M od depozytu 50% nominału brutto, od poniedziałku po pierwszej niedzieli
+  z ≥ 30 kompozytami do 31.05.2025.
+- **2 warianty** (R35A, R35B), bez walk-forward i bez PBO, żaden parametr nie jest dobierany w tej rundzie.
+- Progi kandydata (wszystkie muszą być spełnione, jak R31A): pozycje w ≥ 90% niedziel; Sharpe nadwyżki ≥ 1;
+  DSR ≥ 0,95 (N programu, wariancja zerowa 1/T); obie połowy > 0; maks. obsunięcie ≥ −25%; dodatni przy kosztach ×2;
+  Sharpe ≥ 0 w reżimach hossa/bessa/konsolidacja; lepszy niż najlepszy benchmark w tym samym oknie.
+- Diagnostyka (nie próby): IC każdego sygnału i kompozytu, bety nóg, podział brutto, korelacje z R9A, R14A, R21A,
+  R24A, R31A, R32A.
+- Potwierdzenie: kandydat (albo wariant, który przejdzie wszystko poza DSR) idzie do paper tradingu od pierwszej
+  niedzieli po decyzji właściciela, z tą samą regułą bez zmian; holdout tylko za zgodą właściciela.
