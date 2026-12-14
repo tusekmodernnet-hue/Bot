@@ -73,11 +73,20 @@ def download(log=print) -> dict:
             except Exception as e:                     # listed, never hidden
                 fails["/".join(futs[f])] = f"{type(e).__name__}: {e}"
     man = CM.download(F34.supply_symbols(), log=log)
-    sc = CM.fetch_metric(list(SF.ASSETS), "SplyCur", {})
+    return {"jobs": len(jobs), "failed": fails, "coinmetrics_last_day": man.get("last_day"),
+            "stablecoin_last_stamp": download_stable()}
+
+
+def download_stable() -> str:
+    """USDT + USDC supply (R36A's input) up to the allowed end, with a manifest of response hashes."""
+    sources: dict = {}
+    sc = CM.fetch_metric(list(SF.ASSETS), "SplyCur", sources)
     stable_path().parent.mkdir(parents=True, exist_ok=True)
     sc.to_parquet(stable_path(), index=False)
-    return {"jobs": len(jobs), "failed": fails, "coinmetrics_last_day": man.get("last_day"),
-            "stablecoin_last_stamp": str(sc["day"].max())}
+    last = str(sc["day"].max())
+    stable_path().with_suffix(".manifest.json").write_text(json.dumps({"rows": int(len(sc)), "last": last,
+                                                                       "sources": sources}, indent=0))
+    return last
 
 
 def stable_path():

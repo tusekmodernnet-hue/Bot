@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T20:39:00+00:00",
+ "generated": "2026-12-14T22:44:27+00:00",
  "paper_start": "2026-11-24",
  "last_day": "2026-12-13",
  "funding_through": "2026-11-30 16:00:00+00:00",
@@ -43,6 +43,26 @@
    "by_month": {
     "2026-11": 0.0,
     "2026-12": 0.0
+   }
+  },
+  "R36A": {
+   "days": 20,
+   "total_return": -0.1825608133362675,
+   "sharpe": -4.564752703204023,
+   "max_drawdown": -0.2407983436711154,
+   "by_month": {
+    "2026-11": -0.001251621117021151,
+    "2026-12": -0.18153640701978035
+   }
+  },
+  "R36A_x2": {
+   "days": 20,
+   "total_return": -0.18383400231686342,
+   "sharpe": -4.600524632776051,
+   "max_drawdown": -0.2414983456537071,
+   "by_month": {
+    "2026-11": -0.0019516612072957296,
+    "2026-12": -0.18223800796019862
    }
   },
   "equal_weight": {
@@ -180,6 +200,15 @@
     "eligible": false
    }
   ]
+ },
+ "r36a": {
+  "last_sunday": "2026-12-13",
+  "flow_last_sunday": 0.0037778325467758833,
+  "weights_from_next_monday": {
+   "BTCUSDT": 0.5,
+   "ETHUSDT": 0.5
+  },
+  "supply_last_stamp": "2026-12-13 00:00:00+00:00"
  },
  "changed_decisions": [],
  "note": "simulation on public data, no orders; days before paper_start are warm-up, not evidence"
