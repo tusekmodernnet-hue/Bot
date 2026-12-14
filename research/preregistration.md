@@ -3720,3 +3720,22 @@ o danych: tylko to, ilu członków ma każdy sygnał i kompozyt. Nie liczyłem w
   R24A, R31A, R32A.
 - Potwierdzenie: kandydat (albo wariant, który przejdzie wszystko poza DSR) idzie do paper tradingu od pierwszej
   niedzieli po decyzji właściciela, z tą samą regułą bez zmian; holdout tylko za zgodą właściciela.
+
+## Paper trading R21A i R24A (decyzja właściciela 2026-12-14, zapis przed oceną jakiegokolwiek dnia od 24.11.2026)
+
+- Decyzje właściciela: karta „Uruchomić paper trading niezmienionych reguł R21A i R24A równolegle z kolejnymi
+  rundami?” → „Tak, paper trading + rundy”; karta o trybie paper w strażniku → „Tak, dodaj tryb paper”.
+- Reguły R21A i R24A bez żadnej zmiany: kod `cqs.research.final_r34a.r21a` / `.r24a` (ten sam, który dał test
+  końcowy R34A); runner `cqs.paper.forward`, tryb `guard.paper_trading` (CQS_PAPER=1, każde otwarcie w rejestrze).
+  Lista unlocków `research/data/unlock_insider_days.csv` zostaje zamrożona w wersji z rundy 21.
+- Symulacja jest ciągła od startu badań; dowodem są wyłącznie dni od 24.11.2026. Żadnych zleceń.
+- Kontrola potoku (nie test): przeliczenie okresu 06.2025–11.2026 w tym kontenerze odtworzyło
+  FINAL_R34A_holdout.csv dokładnie (korelacja 1,0; R21A +7,77%, R24A +0,99%).
+- Funding z archiwum jest miesięczny: dni po ostatnim pliku fundingu są wstępne i zostaną przeliczone.
+- Migawki `paper/runs/<dzień>.json` zapisują zdarzenia R21A w chwili przebiegu; `changed_decisions` pokazuje każdą
+  późniejszą zmianę wejść (rewizje Coin Metrics, korekty archiwum).
+- Ocena (z góry): po 12 miesiącach (30.11.2027), dla R21A, R24A i ich średniej 50/50 osobno. Potwierdzenie wymaga:
+  Sharpe nadwyżki ≥ 1,0, maks. obsunięcie ≥ −25%, wynik dodatni przy kosztach ×2. Przegląd pośredni 31.05.2027
+  to tylko raport, bez decyzji. Wynik słabszy niż próg oznacza brak potwierdzenia, bez strojenia reguł.
+- Uczciwie: ten zapis powstał po pierwszym przebiegu, który pokazał już 20 dni (24.11–13.12.2026: R21A +0,14%,
+  R24A bez pozycji). Progi oceny nie zostały do nich dopasowane; te dni wchodzą do oceny bez wyjątku.

@@ -22,6 +22,7 @@ REGISTRY_PATH = Path(os.environ.get("CQS_REGISTRY", REPO_ROOT / "research" / "re
 DEV_START = pd.Timestamp("2020-01-01", tz="UTC")
 HOLDOUT_START = pd.Timestamp("2025-06-01", tz="UTC")
 HOLDOUT_END = pd.Timestamp("2026-11-23 23:59:59", tz="UTC")
+PAPER_START = pd.Timestamp("2026-11-24", tz="UTC")   # forward (paper) evidence starts here
 
 # Point-in-time availability delays.
 METRICS_DELAY = pd.Timedelta(minutes=5)
