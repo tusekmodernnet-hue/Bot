@@ -44,3 +44,8 @@ def test_verdict_rule():
     v = F.verdict(r, r * 0.5)
     assert v["checks"]["max_dd_within_25pct"] and v["checks"]["positive_sharpe_at_costs_x2"]
     assert v["passed"] == (v["holdout"]["sharpe"] >= 1.0)
+
+
+def test_minutes_refuses_holdout_when_closed():
+    with pytest.raises(PermissionError):
+        DO.minutes("BTC-1JUN25-100000-C", pd.Timestamp("2025-06-01 08:00", tz="UTC"), None, {})

@@ -3763,3 +3763,8 @@ o danych: tylko to, ilu członków ma każdy sygnał i kompozyt. Nie liczyłem w
   w końcu 11.2026, około 47 tys. w 12.2026) z wiedzy modelu i z sondy Deribit z 30.11.2026 (ceny dostawy
   25–29.11.2026, po końcu holdoutu). Nie znam żadnej ceny opcji ani premii weekendowej z okresu holdoutu. Diagnostyka
   rundy 25 (premia sobotnia BTC 0,72) dotyczy lat 2022–05.2025, przed holdoutem.
+- Przebieg 1 (2026-12-14, commit f779fa0): holdout otwarty i zamknięty (oba zdarzenia w rejestrze), ale runner
+  przerwał się w pobieraniu wierszy opcji: druga blokada holdoutu w `deribit_options.minutes` odmówiła pierwszego
+  zapytania. Żaden wiersz opcji, żadna premia ani zwrot nie zostały policzone ani pokazane. Poprawka: `minutes`
+  sięga po holdout tylko wewnątrz zadeklarowanego testu (test jednostkowy). Reguła i progi bez zmian; test
+  uruchamiam ponownie.

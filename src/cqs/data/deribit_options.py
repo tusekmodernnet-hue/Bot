@@ -132,7 +132,7 @@ def minutes(instrument: str, start: pd.Timestamp, cache: _Cache, sources: dict,
             n: int = WINDOW_MINUTES) -> pd.DataFrame | None:
     """1-minute candles from `start` for `n` minutes; None when the instrument was never listed."""
     end = start + (n - 1) * MINUTE
-    if end >= config.HOLDOUT_START:
+    if end >= config.HOLDOUT_START and not guard.holdout_open():
         raise PermissionError(f"{instrument}: request up to {end} reaches the holdout")
     url = (f"{BASE}get_tradingview_chart_data?instrument_name={instrument}&start_timestamp={_ms(start)}"
            f"&end_timestamp={_ms(end)}&resolution=1")
