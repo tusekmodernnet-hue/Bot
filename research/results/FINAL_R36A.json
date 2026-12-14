@@ -1,0 +1,149 @@
+{
+ "holdout": {
+  "start": "2025-06-01",
+  "end": "2026-11-23",
+  "days": 541,
+  "sharpe": 0.1715930011008778,
+  "sortino": 0.252051469964519,
+  "cagr": -0.0057725056695627774,
+  "max_drawdown": -0.4134843773708915,
+  "calmar": -0.013960637899469889,
+  "total_return": -0.008544041003451408
+ },
+ "holdout_costs_x2": {
+  "start": "2025-06-01",
+  "end": "2026-11-23",
+  "days": 541,
+  "sharpe": 0.14251855125179383,
+  "sortino": 0.2090976132784883,
+  "cagr": -0.016621228398352228,
+  "max_drawdown": -0.41773511124565676,
+  "calmar": -0.039788918745156214,
+  "total_return": -0.02453683961594999
+ },
+ "sharpe_costs_x2": 0.14251855125179383,
+ "checks": {
+  "sharpe_ge_1": false,
+  "max_dd_within_25pct": false,
+  "positive_sharpe_at_costs_x2": true
+ },
+ "passed": false,
+ "strategy": "R36A",
+ "approval": "Tusek, 2026-12-14: decision card 'Jak potwierdzić R36A (napływ stablecoinów), skoro przeszedł 6 z 8 progów?' -> 'Holdout raz + paper trading'",
+ "window": [
+  "2025-06-01",
+  "2026-11-23"
+ ],
+ "measure": "excess over T-bills on margin (round 36's measure)",
+ "rule": {
+  "sharpe_min": 1.0,
+  "max_dd": -0.25,
+  "costs_x2_sharpe_gt": 0.0
+ },
+ "by_month": {
+  "2025-06": 0.003382089032130553,
+  "2025-07": 0.2717980027153324,
+  "2025-08": 0.06078034564071633,
+  "2025-09": -0.009570464903883802,
+  "2025-10": -0.060205609773083646,
+  "2025-11": -0.14409895208573908,
+  "2025-12": -0.012433566641424698,
+  "2026-01": -0.08398425859214931,
+  "2026-02": -0.045171121476222265,
+  "2026-03": 0.02852112741445989,
+  "2026-04": 0.054582403627254195,
+  "2026-05": 0.06298321394068718,
+  "2026-06": 0.0,
+  "2026-07": 0.0,
+  "2026-08": -0.023578739668996596,
+  "2026-09": -0.01934845074588143,
+  "2026-10": 0.023406661397603612,
+  "2026-11": -0.057962137129239366
+ },
+ "by_year": {
+  "2025": 0.06501630505950717,
+  "2026": -0.06906969002587005
+ },
+ "share_days_long": 0.5693160813308688,
+ "share_sundays_inflow": 0.5641025641025641,
+ "conditional_returns": {
+  "BTCUSDT": {
+   "weeks_inflow": 44,
+   "weeks_outflow": 33,
+   "mean_after_inflow": -0.001138638880593275,
+   "mean_after_outflow": -0.011180404965669551,
+   "t_difference": 0.7168336125360569
+  },
+  "ETHUSDT": {
+   "weeks_inflow": 44,
+   "weeks_outflow": 33,
+   "mean_after_inflow": 0.006679249830421205,
+   "mean_after_outflow": -0.012082881193643744,
+   "t_difference": 0.9150816353965209
+  }
+ },
+ "research_window_in_this_run": {
+  "days": 1777,
+  "correlation": 1.0
+ },
+ "research_window_reproduction": {
+  "days": 1777,
+  "stored_days": 1777,
+  "correlation": 1.0,
+  "sharpe_new": 1.2577584523010312,
+  "sharpe_stored": 1.2577584523010314,
+  "ok": true
+ },
+ "supply_download": {
+  "rows": 5768,
+  "first": "2019-01-01 00:00:00+00:00",
+  "last": "2026-11-23 00:00:00+00:00"
+ },
+ "funding_through": "2026-11-23 16:00:00+00:00",
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.7609330419665471,
+   "sortino": -1.047174711523574,
+   "cagr": -0.33133809436733264,
+   "max_drawdown": -0.5458305268411241,
+   "calmar": -0.6070347444377654,
+   "total_return": -0.44929041920722523
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.02625623103622328,
+   "sortino": -0.038463194416199775,
+   "cagr": -0.0337214287611215,
+   "max_drawdown": -0.19671718840693841,
+   "calmar": -0.17142085566698811,
+   "total_return": -0.04957287310282443
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": -0.4047760187989539,
+   "sortino": -0.5713931131962561,
+   "cagr": -0.28571800472717657,
+   "max_drawdown": -0.6077506305978139,
+   "calmar": -0.4701237486929961,
+   "total_return": -0.3926949744154402
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2025-06-01",
+   "end": "2026-11-23",
+   "days": 541,
+   "sharpe": 0.166997229460446,
+   "sortino": 0.2420420507433487,
+   "cagr": 0.005563383865225147,
+   "max_drawdown": -0.30606979743121554,
+   "calmar": 0.01817684695424883,
+   "total_return": 0.008257051676480165
+  }
+ }
+}
