@@ -1,0 +1,10 @@
+{
+ "days": 666,
+ "stored_days": 666,
+ "correlation": 0.9999999999999997,
+ "sharpe_new": 0.9896483910001401,
+ "sharpe_stored": 0.9896483910001388,
+ "total_new": 0.22155642901686057,
+ "total_stored": 0.22155642901685768,
+ "ok": true
+}
