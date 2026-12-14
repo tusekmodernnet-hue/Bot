@@ -3739,3 +3739,27 @@ o danych: tylko to, ilu członków ma każdy sygnał i kompozyt. Nie liczyłem w
   to tylko raport, bez decyzji. Wynik słabszy niż próg oznacza brak potwierdzenia, bez strojenia reguł.
 - Uczciwie: ten zapis powstał po pierwszym przebiegu, który pokazał już 20 dni (24.11–13.12.2026: R21A +0,14%,
   R24A bez pozycji). Progi oceny nie zostały do nich dopasowane; te dni wchodzą do oceny bez wyjątku.
+
+## Test końcowy R26A na holdoucie (prerejestracja 2026-12-14, przed jakimkolwiek otwarciem holdoutu; za zgodą właściciela)
+
+- Decyzja właściciela 2026-12-14 (karta „Otworzyć jednorazowo holdout 06.2025–11.2026 dla R26A (weekendowe straddle
+  Deribit)?” → „Tak, test końcowy R26A”). Holdout nie był dotąd używany dla żadnej reguły na opcjach.
+- Reguła R26A bez żadnej zmiany (runda 26): BTC i ETH, w sobotę 08:00 UTC sprzedaż straddle'a ATM opcji dziennej
+  wygasającej w niedzielę 08:00, w niedzielę 08:00 kupno straddle'a wygasającego w poniedziałek 08:00; strike
+  najbliższy cenie perpa Deribit z 07:00–08:00 (siatka 250 / 5, 8 kroków), wypełnienie o tick gorsze od pierwszej
+  transakcji 08:00–08:59, opłaty i rozliczenie jak w rundzie 25, wielkość 0,25 kapitału na monetę i nogę, bez
+  hedgingu, miara: nadwyżka ponad bony 3M od kapitału zaangażowanego. Kod `run_round26.simulate` i `.run`
+  (z log=False) bez zmian; runner `cqs.research.final_r26a`.
+- Okno: dni wygaśnięcia 1.06.2025–23.11.2026 (wejścia od soboty 31.05.2025 do niedzieli 22.11.2026).
+- Kroki: (1) odtworzenie zapisanego szeregu 2020–2021 z danych pobranych od nowa przy zamkniętym holdoucie
+  (korelacja ≥ 0,999 i Sharpe ±0,02; inaczej test się nie odbywa); (2) jedno otwarcie holdoutu przez
+  `guard.final_test` (CQS_ALLOW_HOLDOUT=1, powód z decyzją właściciela), w nim pobranie wierszy opcji, cen dostawy
+  i świec perpów z okresu holdoutu do osobnych zbiorów (`options_atm_weekend_holdout`, `delivery_prices_holdout`).
+  Moduł `deribit_options` sięga po dane holdoutu tylko wewnątrz zadeklarowanego testu (zmiana z testami).
+- Zaliczenie (z góry, jak R34A): Sharpe nadwyżki ≥ 1,0, maks. obsunięcie ≥ −25%, Sharpe przy kosztach ×2 (dwa ticki,
+  podwójne opłaty) > 0. Wszystko inne (monety, strony, lata, miesiące, wypłata/premia, benchmarki) tylko raportuję.
+  Test nigdy się nie powtarza; wynik negatywny zamyka R26A.
+- Co wiem o okresie holdoutu (ujawnienie): ogólny poziom BTC (powyżej 100 tys. USD w 2025 r., około 59–62 tys.
+  w końcu 11.2026, około 47 tys. w 12.2026) z wiedzy modelu i z sondy Deribit z 30.11.2026 (ceny dostawy
+  25–29.11.2026, po końcu holdoutu). Nie znam żadnej ceny opcji ani premii weekendowej z okresu holdoutu. Diagnostyka
+  rundy 25 (premia sobotnia BTC 0,72) dotyczy lat 2022–05.2025, przed holdoutem.

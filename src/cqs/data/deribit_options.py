@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from cqs import config
-from cqs.data import store
+from cqs.data import guard, store
 from cqs.data.archive import USER_AGENT, ArchiveError
 from cqs.data.deribit import MONTHS
 
@@ -299,10 +299,10 @@ def build_atm(coin: str, first_day: str, last_day: str, log_every: int = 100, s_
               weekdays: tuple[int, ...] | None = None, grid: int | None = None, steps: int = SEARCH_STEPS,
               dataset: str = DATASET_ATM) -> Path:
     """Rows for every entry day in [first_day, last_day] (only `weekdays`, Monday = 0, when given); the last expiry
-    must end before the holdout. `s_dec` (from `decision_prices`) can be passed in, so that threads do not share the
+    must end before the holdout, unless a declared final test has opened it (`guard.holdout_open`). `s_dec` (from `decision_prices`) can be passed in, so that threads do not share the
     store's DuckDB connection. `grid` and `steps` set the strike search, `dataset` where the rows are stored."""
     days = pd.date_range(first_day, last_day, freq="D", tz="UTC")
-    if days[-1] + DAY + pd.Timedelta(hours=EXPIRY_HOUR) >= config.HOLDOUT_START:
+    if days[-1] + DAY + pd.Timedelta(hours=EXPIRY_HOUR) >= config.HOLDOUT_START and not guard.holdout_open():
         raise PermissionError("the last expiry would fall inside the holdout")
     if weekdays is not None:
         days = days[days.dayofweek.isin(list(weekdays))]
@@ -317,16 +317,25 @@ def build_atm(coin: str, first_day: str, last_day: str, log_every: int = 100, s_
     return _write(pd.DataFrame(rows), dataset, coin, sources, "expiry")
 
 
+def _keep_before() -> dt.date:
+    """Delivery records dated on or after this day are dropped: the holdout start, or, inside a declared final test,
+    the day after the holdout ends."""
+    if guard.holdout_open():
+        return (guard.resolve_end(None).floor("D") + pd.Timedelta(days=1)).date()
+    return config.HOLDOUT_START.date()
+
+
 def _delivery_start_offset(today: dt.date | None = None, margin: int = 10) -> int:
     today = today or dt.datetime.now(dt.timezone.utc).date()
-    return max(0, (today - config.HOLDOUT_START.date()).days - margin)
+    return max(0, (today - _keep_before()).days - margin)
 
 
 def build_delivery(coin: str, first_date: str, dataset: str = DATASET_DELIVERY) -> Path:
-    """Daily delivery prices from `first_date` to the day before the holdout. Records from the holdout start are
-    dropped as they arrive; the first page must reach below the holdout, or nothing is kept."""
+    """Daily delivery prices from `first_date` to the day before the holdout (to the holdout's last day inside a
+    declared final test). Later records are dropped as they arrive; the first page must reach below that day, or
+    nothing is kept."""
     lo = pd.Timestamp(first_date).date()
-    hold = config.HOLDOUT_START.date()
+    hold = _keep_before()
     sources: dict = {}
     kept: dict = {}
     offset, first_page = _delivery_start_offset(), True
