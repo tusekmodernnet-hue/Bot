@@ -1,0 +1,216 @@
+{
+ "family": "R35B",
+ "variant": "r35_btc_beta()",
+ "market": "R14A liquid universe: composite of ranks of low 15m realized variance (28d), low 7d funding and low 180d Coin Metrics supply growth; long the best third, equal weights +0.5; hedge btc_beta; weekly, 1d",
+ "data": "0463041ad6a26102",
+ "period": [
+  "2020-12-07",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": 10.0
+ },
+ "rebalance": "band 20% of each target notional",
+ "first_decision": "2020-12-06",
+ "decisions": {
+  "rebalances_with_positions": 234,
+  "decision_sundays": 234,
+  "days_with_positions": 1.0,
+  "contracts_traded": 293,
+  "mean_long_names": 36.79902260232132,
+  "mean_gross": 1.0525652195864605
+ },
+ "excess": {
+  "start": "2020-12-07",
+  "end": "2025-05-31",
+  "days": 1637,
+  "sharpe": 0.11639793601496849,
+  "sortino": 0.1635034051953497,
+  "cagr": -0.004448346374282819,
+  "max_drawdown": -0.5975226587312186,
+  "calmar": -0.0074446488501849475,
+  "total_return": -0.019796459280670198
+ },
+ "excess_costs_x2": {
+  "start": "2020-12-07",
+  "end": "2025-05-31",
+  "days": 1637,
+  "sharpe": -0.011788226914354749,
+  "sortino": -0.016452850466771328,
+  "cagr": -0.038065380150539174,
+  "max_drawdown": -0.6455804892667589,
+  "calmar": -0.05896302751307322,
+  "total_return": -0.15974913261633783
+ },
+ "by_year": {
+  "2020": -0.10540234393591941,
+  "2021": 1.3864562294953449,
+  "2022": -0.11172716258471593,
+  "2023": -0.13013695530129288,
+  "2024": -0.2824587770160121,
+  "2025": -0.1718844902473452
+ },
+ "sharpe_halves": [
+  1.1035800014245052,
+  -1.1617430113784917
+ ],
+ "regimes": {
+  "bull": {
+   "days": 654,
+   "sharpe": 0.7290832376614407,
+   "total_return": 0.36351826144329213
+  },
+  "bear": {
+   "days": 287,
+   "sharpe": -0.06036316501876419,
+   "total_return": -0.050318881483190636
+  },
+  "range": {
+   "days": 696,
+   "sharpe": -0.5925138650943238,
+   "total_return": -0.2430320276520399
+  },
+  "high_vol": {
+   "days": 222,
+   "sharpe": 2.6344253437375134,
+   "total_return": 0.706626206815
+  }
+ },
+ "psr_vs_0": 0.597250568265353,
+ "dsr_program_null_variance": 0.009868319586885504,
+ "dsr_null_variance_1_over_window": 0.0048395235577960065,
+ "n_trials_program": 249,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2020-12-07",
+   "end": "2025-05-31",
+   "days": 1637,
+   "sharpe": 0.7064240896951212,
+   "sortino": 1.0491666406431712,
+   "cagr": 0.2781246550126626,
+   "max_drawdown": -0.7891769224313874,
+   "calmar": 0.3524237051379861,
+   "total_return": 2.005893285914242
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2020-12-07",
+   "end": "2025-05-31",
+   "days": 1637,
+   "sharpe": 0.6064026297921077,
+   "sortino": 0.9161635628078089,
+   "cagr": 0.189836625845218,
+   "max_drawdown": -0.6784153716206285,
+   "calmar": 0.2798235915435228,
+   "total_return": 1.1804971317352781
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2020-12-07",
+   "end": "2025-05-31",
+   "days": 1637,
+   "sharpe": 0.6893424903682177,
+   "sortino": 1.0029947476607524,
+   "cagr": 0.2671913398236554,
+   "max_drawdown": -0.7728488084923328,
+   "calmar": 0.34572265220268644,
+   "total_return": 1.892279144932191
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2020-12-07",
+   "end": "2025-05-31",
+   "days": 1637,
+   "sharpe": 0.8240943212733812,
+   "sortino": 1.213905103052731,
+   "cagr": 0.327281735019914,
+   "max_drawdown": -0.5139943920834388,
+   "calmar": 0.6367418401070513,
+   "total_return": 2.5602554687367616
+  }
+ },
+ "gross_split": {
+  "long": {
+   "price_total": 1.3900678004439064,
+   "price_by_year": {
+    "2020": 0.0824158568023019,
+    "2021": 1.3845073434944457,
+    "2022": -0.5644307723753811,
+    "2023": 0.46459411406807877,
+    "2024": 0.21689721517464117,
+    "2025": -0.1939159567201801
+   },
+   "funding_received": -0.106020536472857
+  },
+  "short": {
+   "price_total": -1.2974905129575978,
+   "price_by_year": {
+    "2020": -0.1802287328432571,
+    "2021": -0.4335530456937101,
+    "2022": 0.49468585409282534,
+    "2023": -0.5878268037216438,
+    "2024": -0.48938029375508435,
+    "2025": -0.1011874910367277
+   },
+   "funding_received": 0.27675381006943955
+  }
+ },
+ "leg_betas_on_btc": {
+  "long": 0.5568923824727786,
+  "short": -0.5483571398298038,
+  "both": 0.008535242642974616
+ },
+ "engine_metrics": {
+  "sharpe": 0.16172555855458798,
+  "cagr": 0.00986933918731081,
+  "max_drawdown": -0.568361848608265,
+  "n_trades": 2288,
+  "win_rate": 0.4554195804195804,
+  "profit_factor": 1.0091721209278333,
+  "exposure": 0.8276036400404448,
+  "turnover_per_year": 24.091568029557482,
+  "costs_paid": 0.19477925039878827,
+  "funding_paid": -0.27508749435145946
+ },
+ "correlation": {
+  "R9A": {
+   "common_days": 1247,
+   "correlation": -0.00803022182221613
+  },
+  "R14A": {
+   "common_days": 1247,
+   "correlation": 0.05254473704670959
+  },
+  "R21A": {
+   "common_days": 1247,
+   "correlation": -0.0841297237891946
+  },
+  "R24A": {
+   "common_days": 1247,
+   "correlation": -0.16036129487392373
+  },
+  "R31A": {
+   "common_days": 1637,
+   "correlation": -0.13388167173671026
+  },
+  "R32A": {
+   "common_days": 1553,
+   "correlation": 0.41107114730316513
+  }
+ },
+ "beta_used": {
+  "mean": 1.1051304391729213,
+  "min": 0.6407370016433006,
+  "max": 1.6027396036067962
+ },
+ "checks": {
+  "rebalances_ge_90pct": true,
+  "sharpe_ge_1": false,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": false,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": false,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "candidate": false
+}
