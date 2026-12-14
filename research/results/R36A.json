@@ -1,0 +1,172 @@
+{
+ "family": "R36A",
+ "variant": "r36_r36a_stablecoin_flow(lookback=7)",
+ "market": "BTCUSDT+ETHUSDT perps, long 0.5 each for the week after a Sunday with 7-day USDT+USDC net issuance > 0 (Coin Metrics SplyCur, 1-day delay), flat otherwise, 1d",
+ "data": "4571128da7ca4aef",
+ "period": [
+  "2020-07-20",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin",
+ "first_decision": "2020-07-19",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": {
+   "BTCUSDT": 2.0,
+   "ETHUSDT": 2.0
+  }
+ },
+ "decisions": {
+  "entries": 78,
+  "share_days_long": {
+   "BTCUSDT": 0.6927405740011255,
+   "ETHUSDT": 0.6927405740011255
+  },
+  "decision_sundays": 254
+ },
+ "excess": {
+  "start": "2020-07-20",
+  "end": "2025-05-31",
+  "days": 1777,
+  "sharpe": 1.2577584523010312,
+  "sortino": 1.8895374336761865,
+  "cagr": 0.7549340633124129,
+  "max_drawdown": -0.5266728688307539,
+  "calmar": 1.4334022274365732,
+  "total_return": 14.45902323380349
+ },
+ "excess_costs_x2": {
+  "start": "2020-07-20",
+  "end": "2025-05-31",
+  "days": 1777,
+  "sharpe": 1.2366910591445108,
+  "sortino": 1.8565863470476083,
+  "cagr": 0.734231271466387,
+  "max_drawdown": -0.5267489407746091,
+  "calmar": 1.3938922599192423,
+  "total_return": 13.591194801461516
+ },
+ "by_year": {
+  "2020": 1.6262995781168197,
+  "2021": 1.1386422335493913,
+  "2022": -0.15225002919010022,
+  "2023": 0.34861806444232757,
+  "2024": 1.0297743256731398,
+  "2025": 0.18602852963806993
+ },
+ "sharpe_halves": [
+  1.271264130633026,
+  1.3214956278340746
+ ],
+ "regimes": {
+  "bull": {
+   "days": 745,
+   "sharpe": 2.190524996417216,
+   "total_return": 10.742618545012414
+  },
+  "bear": {
+   "days": 287,
+   "sharpe": 0.8653825883731199,
+   "total_return": 0.3301970804215735
+  },
+  "range": {
+   "days": 745,
+   "sharpe": 0.21933857511676005,
+   "total_return": -0.01030561479969927
+  },
+  "high_vol": {
+   "days": 222,
+   "sharpe": 0.4503376957605032,
+   "total_return": -0.003792928411661234
+  }
+ },
+ "psr_vs_0": 0.9971612741685799,
+ "dsr_program_null_variance": 0.5339794198316978,
+ "dsr_null_variance_1_over_window": 0.4751758840046447,
+ "n_trials_program": 250,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 0.9022369404495038,
+   "sortino": 1.3463537394643283,
+   "cagr": 0.43901163899156903,
+   "max_drawdown": -0.7891769224313875,
+   "calmar": 0.5562905180235266,
+   "total_return": 4.882135086135186
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 0.8686520975439467,
+   "sortino": 1.3209876114987227,
+   "cagr": 0.34718584781130524,
+   "max_drawdown": -0.6784153716206275,
+   "calmar": 0.5117599959180361,
+   "total_return": 3.266944119069202
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 0.8920304723950038,
+   "sortino": 1.3007198701086482,
+   "cagr": 0.4516481872254572,
+   "max_drawdown": -0.7728488084923344,
+   "calmar": 0.5843939749438547,
+   "total_return": 5.13791685200174
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 1.0782730288153382,
+   "sortino": 1.5922226103110841,
+   "cagr": 0.5149457524090266,
+   "max_drawdown": -0.5139943920834416,
+   "calmar": 1.001850915769195,
+   "total_return": 6.555478203849868
+  }
+ },
+ "engine_metrics": {
+  "sharpe": 1.2056382892268158,
+  "cagr": 0.6709234629410132,
+  "max_drawdown": -0.5266654789936329,
+  "n_trades": 78,
+  "exposure": 0.6220313289540171,
+  "turnover_per_year": 88.6935871434486,
+  "costs_paid": 0.336222151290401,
+  "funding_paid": 3.4737427741761473
+ },
+ "correlation": {
+  "R21A": {
+   "common_days": 1247,
+   "correlation": -0.019159656728596146
+  },
+  "R24A": {
+   "common_days": 1247,
+   "correlation": -0.3513439296685522
+  },
+  "R32A": {
+   "common_days": 1553,
+   "correlation": 0.5840518581058455
+  },
+  "R35A": {
+   "common_days": 1637,
+   "correlation": -0.11211210463958489
+  }
+ },
+ "checks": {
+  "entries_ge_15": true,
+  "sharpe_ge_1": true,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": true,
+  "beats_benchmarks": true
+ },
+ "candidate": false
+}

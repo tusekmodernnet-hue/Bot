@@ -1,0 +1,172 @@
+{
+ "family": "R36B",
+ "variant": "r36_r36b_stablecoin_flow(lookback=7)",
+ "market": "as R36A, each coin only while its close is above its 200-day SMA (flow and trend), 1d",
+ "data": "4571128da7ca4aef",
+ "period": [
+  "2020-07-20",
+  "2025-05-31"
+ ],
+ "measure": "excess over T-bills on margin",
+ "first_decision": "2020-07-19",
+ "costs": {
+  "taker_fee": 0.0005,
+  "slippage_bps": {
+   "BTCUSDT": 2.0,
+   "ETHUSDT": 2.0
+  }
+ },
+ "decisions": {
+  "entries": 52,
+  "share_days_long": {
+   "BTCUSDT": 0.4839617332583005,
+   "ETHUSDT": 0.4800225098480585
+  },
+  "decision_sundays": 254
+ },
+ "excess": {
+  "start": "2020-07-20",
+  "end": "2025-05-31",
+  "days": 1777,
+  "sharpe": 1.0675768725400225,
+  "sortino": 1.572068228819373,
+  "cagr": 0.4927222273366634,
+  "max_drawdown": -0.5675386369451534,
+  "calmar": 0.8681738920698007,
+  "total_return": 6.030975238920889
+ },
+ "excess_costs_x2": {
+  "start": "2020-07-20",
+  "end": "2025-05-31",
+  "days": 1777,
+  "sharpe": 1.0500386277459552,
+  "sortino": 1.5450118296879036,
+  "cagr": 0.48042235744571826,
+  "max_drawdown": -0.571022389975647,
+  "calmar": 0.841337162744542,
+  "total_return": 5.753381721386901
+ },
+ "by_year": {
+  "2020": 1.6262995781168197,
+  "2021": 0.6145532410266212,
+  "2022": -0.13212878713514176,
+  "2023": 0.23308635154601332,
+  "2024": 0.5152452285945901,
+  "2025": 0.02255631416477155
+ },
+ "sharpe_halves": [
+  1.203249055319533,
+  0.9313284209033624
+ ],
+ "regimes": {
+  "bull": {
+   "days": 745,
+   "sharpe": 2.1069750530813356,
+   "total_return": 9.234816810893012
+  },
+  "bear": {
+   "days": 287,
+   "sharpe": 0.7189178047624519,
+   "total_return": 0.16385049830467224
+  },
+  "range": {
+   "days": 745,
+   "sharpe": -0.6119297847717257,
+   "total_return": -0.4097468712557919
+  },
+  "high_vol": {
+   "days": 222,
+   "sharpe": 0.20333652283473486,
+   "total_return": -0.08621240652823237
+  }
+ },
+ "psr_vs_0": 0.9900812147971151,
+ "dsr_program_null_variance": 0.37011464543075834,
+ "dsr_null_variance_1_over_window": 0.31632083904709263,
+ "n_trials_program": 251,
+ "benchmarks_same_window": {
+  "BTCUSDT/buy_and_hold": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 0.9022369404495038,
+   "sortino": 1.3463537394643283,
+   "cagr": 0.43901163899156903,
+   "max_drawdown": -0.7891769224313875,
+   "calmar": 0.5562905180235266,
+   "total_return": 4.882135086135186
+  },
+  "BTCUSDT/trend_sma200": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 0.8686520975439467,
+   "sortino": 1.3209876114987227,
+   "cagr": 0.34718584781130524,
+   "max_drawdown": -0.6784153716206275,
+   "calmar": 0.5117599959180361,
+   "total_return": 3.266944119069202
+  },
+  "BTCUSDT+ETHUSDT/buy_and_hold": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 0.8920304723950038,
+   "sortino": 1.3007198701086482,
+   "cagr": 0.4516481872254572,
+   "max_drawdown": -0.7728488084923344,
+   "calmar": 0.5843939749438547,
+   "total_return": 5.13791685200174
+  },
+  "BTCUSDT+ETHUSDT/trend_sma200": {
+   "start": "2020-07-20",
+   "end": "2025-05-31",
+   "days": 1777,
+   "sharpe": 1.0782730288153382,
+   "sortino": 1.5922226103110841,
+   "cagr": 0.5149457524090266,
+   "max_drawdown": -0.5139943920834416,
+   "calmar": 1.001850915769195,
+   "total_return": 6.555478203849868
+  }
+ },
+ "engine_metrics": {
+  "sharpe": 1.0227286367902713,
+  "cagr": 0.4409997508136754,
+  "max_drawdown": -0.5669384706080375,
+  "n_trades": 52,
+  "exposure": 0.4805457301667509,
+  "turnover_per_year": 45.55101238610829,
+  "costs_paid": 0.17267606228557306,
+  "funding_paid": 2.6201583043228043
+ },
+ "correlation": {
+  "R21A": {
+   "common_days": 1247,
+   "correlation": -0.005878396342870722
+  },
+  "R24A": {
+   "common_days": 1247,
+   "correlation": -0.4553762801842566
+  },
+  "R32A": {
+   "common_days": 1553,
+   "correlation": 0.6385531060257255
+  },
+  "R35A": {
+   "common_days": 1637,
+   "correlation": -0.05670127220198961
+  }
+ },
+ "checks": {
+  "entries_ge_15": true,
+  "sharpe_ge_1": true,
+  "dsr_ge_0_95": false,
+  "both_halves_positive": true,
+  "max_dd_within_25pct": false,
+  "positive_at_costs_x2": true,
+  "sharpe_ge_0_bull_bear_range": false,
+  "beats_benchmarks": false
+ },
+ "candidate": false
+}
