@@ -64,8 +64,9 @@ def download() -> dict:
     return {k: v for k, v in man.items() if k != "sources"}
 
 
-def load() -> dict:
-    rows = pd.read_parquet(data_path())
+def load(path=None) -> dict:
+    path = path or data_path()
+    rows = pd.read_parquet(path)
     rows["day"] = pd.to_datetime(rows["day"], utc=True)
     rows = rows[rows["day"] <= LAST_DAY]
     wide = rows.pivot_table(index="day", columns="asset", values="value", aggfunc="last").sort_index()
@@ -74,7 +75,7 @@ def load() -> dict:
     p = panel_mod.load(list(SF.COINS))
     close = p.close[list(SF.COINS)].loc[:LAST_DAY]
     trend = SF.sma_trend(close)
-    paths = R8._paths(list(SF.COINS)) + [data_path()]
+    paths = R8._paths(list(SF.COINS)) + [path]
     return dict(p=p, wide=wide, total=total, g=g, close=close, trend=trend, rf=R7.rf_daily(p.close.index),
                 costs=R8._costs(), btc=p.close["BTCUSDT"], fingerprint=R7._fp(paths),
                 missing_funding=[c for c in SF.COINS if c not in p.funding.columns])
@@ -150,12 +151,11 @@ def checks(out: dict) -> dict:
     }
 
 
-def run(d: dict, fam: str, log: bool = True) -> tuple[dict, pd.Series]:
+def simulate(d: dict, fam: str):
+    """Weights, engine result and the excess series at costs x1 and x2 from the Monday after FIRST_DECISION to
+    LAST_DAY (used by `run` and by the final test)."""
     p = d["p"]
-    if d["missing_funding"]:
-        raise SystemExit(f"{fam}: no funding for {d['missing_funding']}")
-    fd = first_decision(d)
-    start = fd + pd.Timedelta(days=1)
+    start = first_decision(d) + pd.Timedelta(days=1)
     W = build_weights(d, fam)
     cols = list(SF.COINS)
     O, H, L, C = (x.reindex(index=W.index, columns=cols) for x in (p.open, p.high, p.low, p.close))
@@ -164,6 +164,17 @@ def run(d: dict, fam: str, log: bool = True) -> tuple[dict, pd.Series]:
     res2 = engine.run(O, H, L, C, W, d["costs"].scaled(2), funding=F, rebalance_band_rel=BAND_REL)
     r = R13.excess_daily(res, d["rf"]).loc[start:LAST_DAY]
     r2 = R13.excess_daily(res2, d["rf"]).loc[start:LAST_DAY]
+    return W, res, r, r2
+
+
+def run(d: dict, fam: str, log: bool = True) -> tuple[dict, pd.Series]:
+    p = d["p"]
+    if d["missing_funding"]:
+        raise SystemExit(f"{fam}: no funding for {d['missing_funding']}")
+    fd = first_decision(d)
+    start = fd + pd.Timedelta(days=1)
+    cols = list(SF.COINS)
+    W, res, r, r2 = simulate(d, fam)
     m = metrics.compute(res)
     m["sharpe_excess"] = walkforward.ann_sharpe(r)
     m["total_excess_return"] = float((1 + r).prod() - 1)

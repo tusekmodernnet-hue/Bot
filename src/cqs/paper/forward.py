@@ -1,4 +1,8 @@
-"""Paper trading (forward test) of R21A and R24A with their registered rules unchanged.
+"""Paper trading (forward test) of R21A, R24A and R36A with their registered rules unchanged.
+
+R36A (stablecoin inflow, round 36) joined on 2026-12-14 (owner's card "Jak potwierdzić R36A (napływ stablecoinów),
+skoro przeszedł 6 z 8 progów?" -> "Holdout raz + paper trading"); its USDT + USDC supply is downloaded on every run
+and the flow and position of the last Sunday are recorded in each snapshot.
 
 Owner's decision 2026-12-14: "Tak, paper trading + rundy" (paper-trade the unchanged rules of R21A and R24A alongside
 new research rounds) and "Tak, dodaj tryb paper" (the `guard.paper_trading` mode). Both strategies' holdout
@@ -39,10 +43,12 @@ from cqs.research import registry, walkforward
 from cqs.research import run_round7 as R7
 from cqs.research import run_round21 as R21
 from cqs.research import run_round24 as R24
+from cqs.research import run_round36 as R36
+from cqs.strategies import stablecoin_flow as SF
 from cqs.strategies import unlocks as U
 
-REASON = ("paper trading of R21A and R24A, rules unchanged, forward evidence from 2026-11-24; owner's decisions "
-          "2026-12-14 ('Tak, paper trading + rundy', 'Tak, dodaj tryb paper')")
+REASON = ("paper trading of R21A, R24A and R36A, rules unchanged, forward evidence from 2026-11-24; owner's "
+          "decisions 2026-12-14 ('Tak, paper trading + rundy', 'Tak, dodaj tryb paper', 'Holdout raz + paper trading')")
 OUT = config.REPO_ROOT / "paper"
 START = config.PAPER_START
 
@@ -67,7 +73,29 @@ def download(log=print) -> dict:
             except Exception as e:                     # listed, never hidden
                 fails["/".join(futs[f])] = f"{type(e).__name__}: {e}"
     man = CM.download(F34.supply_symbols(), log=log)
-    return {"jobs": len(jobs), "failed": fails, "coinmetrics_last_day": man.get("last_day")}
+    sc = CM.fetch_metric(list(SF.ASSETS), "SplyCur", {})
+    stable_path().parent.mkdir(parents=True, exist_ok=True)
+    sc.to_parquet(stable_path(), index=False)
+    return {"jobs": len(jobs), "failed": fails, "coinmetrics_last_day": man.get("last_day"),
+            "stablecoin_last_stamp": str(sc["day"].max())}
+
+
+def stable_path():
+    return config.DATA_DIR / "coinmetrics" / "stablecoin_supply_paper.parquet"
+
+
+def r36a(last_day: pd.Timestamp) -> tuple[pd.Series, pd.Series, dict]:
+    with F34.patched(R36, LAST_DAY=last_day):
+        d = R36.load(stable_path())
+        if d["missing_funding"]:
+            raise SystemExit(f"R36A: no funding for {d['missing_funding']}")
+        W, _, r, r2 = R36.simulate(d, "R36A")
+    sun = W.index[(W.index.dayofweek == 6) & (W.index <= last_day)]
+    t = sun.max()
+    g = d["g"].reindex([t]).iloc[0]
+    return r, r2, {"last_sunday": str(t.date()), "flow_last_sunday": None if pd.isna(g) else float(g),
+                   "weights_from_next_monday": {c: float(W.at[t, c]) for c in W.columns},
+                   "supply_last_stamp": str(d["total"].last_valid_index())}
 
 
 def last_complete_day() -> pd.Timestamp:
@@ -122,8 +150,10 @@ def compute() -> dict:
     last = last_complete_day()
     r21, r21x2, i21 = F34.r21a(last)
     r24, r24x2, i24 = F34.r24a(last)
+    r36, r36x2, i36 = r36a(last)
     idx = pd.date_range(START - pd.Timedelta(days=30), last, freq="D", tz="UTC")
-    D = pd.DataFrame({"R21A": r21, "R24A": r24, "R21A_x2": r21x2, "R24A_x2": r24x2}).reindex(idx)
+    D = pd.DataFrame({"R21A": r21, "R24A": r24, "R21A_x2": r21x2, "R24A_x2": r24x2, "R36A": r36,
+                      "R36A_x2": r36x2}).reindex(idx)
     D["equal_weight"] = D[["R21A", "R24A"]].mean(axis=1)
     fund_last = store.load_funding("BTCUSDT")["funding_time"].max()
     state = r21a_state(last)
@@ -131,7 +161,7 @@ def compute() -> dict:
               "last_day": str(last.date()), "funding_through": str(fund_last),
               "provisional_days_after_funding": int((D.loc[START:].index > fund_last).sum()),
               "forward": {c: summary(D[c]) for c in D.columns},
-              "r21a_info": i21, "r24a_info": i24, "r21a": state,
+              "r21a_info": i21, "r24a_info": i24, "r21a": state, "r36a": i36,
               "changed_decisions": changed_decisions(state, last),
               "note": "simulation on public data, no orders; days before paper_start are warm-up, not evidence"}
     OUT.mkdir(exist_ok=True)
@@ -142,7 +172,8 @@ def compute() -> dict:
     snap = OUT / "runs" / f"{last.date()}.json"
     if not snap.exists():
         snap.write_text(json.dumps({"last_day": str(last.date()), "r21a": clean["r21a"],
-                                    "r24a": clean["r24a_info"]}, indent=1, ensure_ascii=False))
+                                    "r24a": clean["r24a_info"], "r36a": clean["r36a"]}, indent=1,
+                                   ensure_ascii=False))
     return clean
 
 

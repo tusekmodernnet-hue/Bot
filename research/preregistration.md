@@ -3806,3 +3806,25 @@ jego rozkładu, zwrotów ani portfela.
   korelacje z R21A, R24A, R32A, R35A.
 - Holdout jest zużyty dla tropów programu; kandydat z tej rundy mógłby być potwierdzony tylko w paper tradingu
   albo, za zgodą właściciela, na holdoucie (dla tej reguły jeszcze nieużytym).
+
+## Test końcowy R36A na holdoucie i paper trading R36A (prerejestracja 2026-12-14, przed jakimkolwiek otwarciem holdoutu dla R36A; za zgodą właściciela)
+
+- Decyzja właściciela 2026-12-14 (karta „Jak potwierdzić R36A (napływ stablecoinów), skoro przeszedł 6 z 8 progów?”
+  → „Holdout raz + paper trading”).
+- Reguła R36A bez żadnej zmiany (runda 36), kod `run_round36.simulate`; runner `cqs.research.final_r36a`.
+  Symulacja ciągła od 20.07.2020; ocenie podlegają wyłącznie dni 1.06.2025–23.11.2026 (541 dni).
+- Kroki: (1) odtworzenie zapisanego szeregu 2020–2025 przy zamkniętym holdoucie: wykonane, identyczne (korelacja 1,0,
+  Sharpe 1,258 = 1,258); (2) jedno otwarcie holdoutu przez `guard.final_test`; w nim pobranie SplyCur usdt i usdc do
+  23.11.2026 do osobnego pliku. Świece dzienne i funding BTCUSDT i ETHUSDT z okresu holdoutu leżą już na dysku
+  (pobrane do paper tradingu, czytane tylko przez strażnika); funding musi sięgać końca holdoutu.
+- Zaliczenie (z góry, jak R34A i R26A): Sharpe nadwyżki ≥ 1,0, maks. obsunięcie ≥ −25%, Sharpe przy kosztach ×2 > 0.
+  Uwaga z góry: R36A to długa pozycja 1× w BTC i ETH, w badanym oknie obsunięcie wyniosło −52,7%; próg −25% może nie
+  zostać spełniony nawet przy dodatniej przewadze. Progu nie zmieniam. Raportuję też benchmarki, miesiące, zwroty po
+  tygodniach napływu i odpływu. Test nigdy się nie powtarza.
+- Co wiem o okresie holdoutu (ujawnienie): BTC spadł z ponad 100 tys. USD (2025) do około 59–62 tys. pod koniec
+  11.2026 (wiedza modelu, sonda Deribit, paper trading od 24.11.2026); z wiedzy modelu wiem, że podaż stablecoinów
+  w 2025 r. ogólnie rosła. Nie znam tygodniowych przepływów USDT+USDC z okresu holdoutu ani wyniku tej reguły.
+- Paper trading: R36A dołącza do `cqs.paper.forward` z tą samą regułą (podaż pobierana przy każdym przebiegu, w migawce
+  zapisany napływ i pozycja ostatniej niedzieli). Dowód od 24.11.2026; ocena jak R21A i R24A: 30.11.2027, Sharpe
+  nadwyżki ≥ 1,0, obsunięcie ≥ −25%, dodatni przy kosztach ×2; 31.05.2027 tylko raport. Pierwszy przebieg paper
+  z R36A dopiero po teście końcowym, żeby obliczenia ciągłe nie przeliczyły holdoutu wcześniej.
