@@ -1,22 +1,22 @@
 {
- "generated": "2026-12-14T22:44:27+00:00",
+ "generated": "2026-12-21T09:57:35+00:00",
  "paper_start": "2026-11-24",
- "last_day": "2026-12-13",
+ "last_day": "2026-12-20",
  "funding_through": "2026-11-30 16:00:00+00:00",
- "provisional_days_after_funding": 13,
+ "provisional_days_after_funding": 20,
  "forward": {
   "R21A": {
-   "days": 20,
-   "total_return": 0.0013605615225487089,
-   "sharpe": 0.7844281977407556,
-   "max_drawdown": -0.005364108356544994,
+   "days": 27,
+   "total_return": -0.02255368961523263,
+   "sharpe": -4.513723288625394,
+   "max_drawdown": -0.028823465514520086,
    "by_month": {
     "2026-11": -0.00023717352898733335,
-    "2026-12": 0.0015981140818923656
+    "2026-12": -0.02232181022875057
    }
   },
   "R24A": {
-   "days": 20,
+   "days": 27,
    "total_return": 0.0,
    "sharpe": null,
    "max_drawdown": 0.0,
@@ -26,17 +26,17 @@
    }
   },
   "R21A_x2": {
-   "days": 20,
-   "total_return": 0.0010472647231485332,
-   "sharpe": 0.6092370028970928,
-   "max_drawdown": -0.005512006305741557,
+   "days": 27,
+   "total_return": -0.023937216978983877,
+   "sharpe": -4.791869723885136,
+   "max_drawdown": -0.029900364090070797,
    "by_month": {
     "2026-11": -0.0003860474865545749,
-    "2026-12": 0.001433865749972174
+    "2026-12": -0.023560264873466297
    }
   },
   "R24A_x2": {
-   "days": 20,
+   "days": 27,
    "total_return": 0.0,
    "sharpe": null,
    "max_drawdown": 0.0,
@@ -46,39 +46,39 @@
    }
   },
   "R36A": {
-   "days": 20,
-   "total_return": -0.1825608133362675,
-   "sharpe": -4.564752703204023,
-   "max_drawdown": -0.2407983436711154,
+   "days": 27,
+   "total_return": -0.17350851658101152,
+   "sharpe": -3.252094901658897,
+   "max_drawdown": -0.24423188767883985,
    "by_month": {
     "2026-11": -0.001251621117021151,
-    "2026-12": -0.18153640701978035
+    "2026-12": -0.17247276602005213
    }
   },
   "R36A_x2": {
-   "days": 20,
-   "total_return": -0.18383400231686342,
-   "sharpe": -4.600524632776051,
-   "max_drawdown": -0.2414983456537071,
+   "days": 27,
+   "total_return": -0.17536716638655092,
+   "sharpe": -3.28902401300771,
+   "max_drawdown": -0.24598037185170862,
    "by_month": {
     "2026-11": -0.0019516612072957296,
-    "2026-12": -0.18223800796019862
+    "2026-12": -0.1737546153215671
    }
   },
   "equal_weight": {
-   "days": 20,
-   "total_return": 0.0006868102032511203,
-   "sharpe": 0.7844281977407556,
-   "max_drawdown": -0.0026847471927451405,
+   "days": 27,
+   "total_return": -0.0112981463856614,
+   "sharpe": -4.513723288625394,
+   "max_drawdown": -0.014480175976487764,
    "by_month": {
     "2026-11": -0.0001179442517281748,
-    "2026-12": 0.0008048493823380465
+    "2026-12": -0.01118152093005198
    }
   }
  },
  "r21a_info": {
-  "eligible_events": 340,
-  "eligible_events_in_holdout_window": 78,
+  "eligible_events": 343,
+  "eligible_events_in_holdout_window": 81,
   "unmapped_supply": [],
   "stops": 1
  },
@@ -92,7 +92,7 @@
      "exit_yield": 6,
      "exit_roll": 0
     },
-    "share_of_days_held": 0.4551991150442478,
+    "share_of_days_held": 0.4534435261707989,
     "episodes": 6,
     "mean_basis_at_entry": 0.07422955554463292,
     "mean_rf_at_entry": 0.029450000000000004,
@@ -105,7 +105,7 @@
      "exit_yield": 6,
      "exit_roll": 0
     },
-    "share_of_days_held": 0.3672566371681416,
+    "share_of_days_held": 0.36584022038567493,
     "episodes": 6,
     "mean_basis_at_entry": 0.07680609876884197,
     "mean_rf_at_entry": 0.03078333333333334,
@@ -115,13 +115,6 @@
  },
  "r21a": {
   "events_near": [
-   {
-    "perp": "MAVUSDT",
-    "E": "2026-11-29",
-    "decision_day": "2026-11-14",
-    "size": 0.015072209568719769,
-    "eligible": false
-   },
    {
     "perp": "GMTUSDT",
     "E": "2026-12-07",
@@ -198,17 +191,24 @@
     "decision_day": "2026-12-15",
     "size": 0.015072209568719769,
     "eligible": false
+   },
+   {
+    "perp": "GMTUSDT",
+    "E": "2027-01-07",
+    "decision_day": "2026-12-23",
+    "size": 0.0056956994012877125,
+    "eligible": false
    }
   ]
  },
  "r36a": {
-  "last_sunday": "2026-12-13",
-  "flow_last_sunday": 0.0037778325467758833,
+  "last_sunday": "2026-12-20",
+  "flow_last_sunday": -0.014562571653286782,
   "weights_from_next_monday": {
-   "BTCUSDT": 0.5,
-   "ETHUSDT": 0.5
+   "BTCUSDT": 0.0,
+   "ETHUSDT": 0.0
   },
-  "supply_last_stamp": "2026-12-13 00:00:00+00:00"
+  "supply_last_stamp": "2026-12-20 00:00:00+00:00"
  },
  "changed_decisions": [],
  "note": "simulation on public data, no orders; days before paper_start are warm-up, not evidence"

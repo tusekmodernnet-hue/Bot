@@ -1,0 +1,131 @@
+{
+ "last_day": "2026-12-20",
+ "r21a": {
+  "events_near": [
+   {
+    "perp": "GMTUSDT",
+    "E": "2026-12-07",
+    "decision_day": "2026-11-22",
+    "size": 0.0056956994012877125,
+    "eligible": false
+   },
+   {
+    "perp": "PUMPUSDT",
+    "E": "2026-12-11",
+    "decision_day": "2026-11-26",
+    "size": 0.025984463172909193,
+    "eligible": true
+   },
+   {
+    "perp": "ARBUSDT",
+    "E": "2026-12-15",
+    "decision_day": "2026-11-30",
+    "size": 0.013239525184296712,
+    "eligible": true
+   },
+   {
+    "perp": "VANAUSDT",
+    "E": "2026-12-15",
+    "decision_day": "2026-11-30",
+    "size": 0.015476190476190475,
+    "eligible": false
+   },
+   {
+    "perp": "LISTAUSDT",
+    "E": "2026-12-19",
+    "decision_day": "2026-12-04",
+    "size": 0.057406929563317076,
+    "eligible": true
+   },
+   {
+    "perp": "ZROUSDT",
+    "E": "2026-12-20",
+    "decision_day": "2026-12-05",
+    "size": 0.06010775393827562,
+    "eligible": true
+   },
+   {
+    "perp": "KAITOUSDT",
+    "E": "2026-12-21",
+    "decision_day": "2026-12-06",
+    "size": 0.03831990792252248,
+    "eligible": false
+   },
+   {
+    "perp": "INITUSDT",
+    "E": "2026-12-23",
+    "decision_day": "2026-12-08",
+    "size": 0.028547225547091985,
+    "eligible": true
+   },
+   {
+    "perp": "REZUSDT",
+    "E": "2026-12-23",
+    "decision_day": "2026-12-08",
+    "size": 0.008952069463440187,
+    "eligible": false
+   },
+   {
+    "perp": "MONUSDT",
+    "E": "2026-12-24",
+    "decision_day": "2026-12-09",
+    "size": 0.019052684418996393,
+    "eligible": false
+   },
+   {
+    "perp": "MAVUSDT",
+    "E": "2026-12-30",
+    "decision_day": "2026-12-15",
+    "size": 0.015072209568719769,
+    "eligible": false
+   },
+   {
+    "perp": "GMTUSDT",
+    "E": "2027-01-07",
+    "decision_day": "2026-12-23",
+    "size": 0.0056956994012877125,
+    "eligible": false
+   }
+  ]
+ },
+ "r24a": {
+  "entries_total": 12,
+  "by_coin": {
+   "BTCUSDT": {
+    "actions": {
+     "enter": 6,
+     "roll": 6,
+     "exit_yield": 6,
+     "exit_roll": 0
+    },
+    "share_of_days_held": 0.4534435261707989,
+    "episodes": 6,
+    "mean_basis_at_entry": 0.07422955554463292,
+    "mean_rf_at_entry": 0.029450000000000004,
+    "mean_episode_days": 137.33333333333334
+   },
+   "ETHUSDT": {
+    "actions": {
+     "enter": 6,
+     "roll": 4,
+     "exit_yield": 6,
+     "exit_roll": 0
+    },
+    "share_of_days_held": 0.36584022038567493,
+    "episodes": 6,
+    "mean_basis_at_entry": 0.07680609876884197,
+    "mean_rf_at_entry": 0.03078333333333334,
+    "mean_episode_days": 110.83333333333333
+   }
+  }
+ },
+ "r36a": {
+  "last_sunday": "2026-12-20",
+  "flow_last_sunday": -0.014562571653286782,
+  "weights_from_next_monday": {
+   "BTCUSDT": 0.0,
+   "ETHUSDT": 0.0
+  },
+  "supply_last_stamp": "2026-12-20 00:00:00+00:00"
+ }
+}
