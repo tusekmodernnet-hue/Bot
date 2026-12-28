@@ -13,7 +13,8 @@ Every run:
 1. `download`: Binance archive files up to the latest published day (all USDT perpetuals 1d + funding, BTC/ETH spot
    1d, BTC/ETH quarterlies 1h; daily files fill the current month), Coin Metrics supply, FRED T-bills (on use).
 2. `compute`: the components exactly as the final test of R34A recomputed them (`final_r34a.r21a`, `.r24a`), up to
-   the last day with bars for BTC perp, BTC spot and ETH spot.
+   the last day with bars for BTC perp, BTC spot and ETH spot. R21A's shorts whose unlock is still ahead are included
+   and marked to market (`r21a`); until 2026-12-28 they were added only after the unlock day, so reports were revised.
 3. Writes paper/daily.csv (excess over T-bills, costs x1 and x2), paper/status.json (forward metrics, funding
    coverage, open positions, upcoming unlock events) and a snapshot paper/runs/<last day>.json. The snapshots are
    committed, so any later change of an input (Coin Metrics revisions, archive corrections) shows up as a difference
@@ -114,6 +115,29 @@ def last_complete_day() -> pd.Timestamp:
     return pd.Timestamp(min(ends)).normalize()
 
 
+def clamp_open_events(ev: pd.DataFrame, last_day: pd.Timestamp) -> pd.DataFrame:
+    """Events decided by `last_day` whose unlock day E is still ahead, cut to a window that ends on the last row:
+    `U.held_shorts` holds rows d .. E - 2 and drops an event whose last row is outside the data, so without this an
+    open short would enter the report only after its unlock. The decision, size and eligibility stay as recorded, and
+    nothing after `last_day` is used (E is the published schedule)."""
+    ev = ev[ev["d"] <= last_day].reset_index(drop=True)
+    ev["E"] = ev["E"].clip(upper=last_day + pd.Timedelta(days=2))
+    return ev
+
+
+def r21a(last_day: pd.Timestamp) -> tuple[pd.Series, pd.Series, dict]:
+    """`final_r34a.r21a` with the shorts still open at `last_day` marked to market."""
+    load = R21.load_r21a
+
+    def load_with_open() -> dict:
+        with F34.patched(R21, LAST_DAY=last_day + pd.Timedelta(days=U.LEAD)):
+            d = load()
+        return d | {"events": clamp_open_events(d["events"], last_day)}
+
+    with F34.patched(R21, load_r21a=load_with_open):
+        return F34.r21a(last_day)
+
+
 def r21a_state(last_day: pd.Timestamp) -> dict:
     """Open shorts at the last day and eligible events around it (recorded in the snapshot)."""
     with F34.patched(R21, LAST_DAY=last_day + pd.Timedelta(days=60)), F34.patched(R7, _top50=F9.all_perps):
@@ -157,7 +181,7 @@ def summary(r: pd.Series) -> dict:
 
 def compute() -> dict:
     last = last_complete_day()
-    r21, r21x2, i21 = F34.r21a(last)
+    r21, r21x2, i21 = r21a(last)
     r24, r24x2, i24 = F34.r24a(last)
     r36, r36x2, i36 = r36a(last)
     idx = pd.date_range(START - pd.Timedelta(days=30), last, freq="D", tz="UTC")
