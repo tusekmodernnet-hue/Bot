@@ -1,22 +1,22 @@
 {
- "generated": "2026-12-21T09:57:35+00:00",
+ "generated": "2026-12-28T09:51:17+00:00",
  "paper_start": "2026-11-24",
- "last_day": "2026-12-20",
+ "last_day": "2026-12-27",
  "funding_through": "2026-11-30 16:00:00+00:00",
- "provisional_days_after_funding": 20,
+ "provisional_days_after_funding": 27,
  "forward": {
   "R21A": {
-   "days": 27,
-   "total_return": -0.02255368961523263,
-   "sharpe": -4.513723288625394,
-   "max_drawdown": -0.028823465514520086,
+   "days": 34,
+   "total_return": -0.0642824734235693,
+   "sharpe": -6.469289841012198,
+   "max_drawdown": -0.07239006402172032,
    "by_month": {
     "2026-11": -0.00023717352898733335,
-    "2026-12": -0.02232181022875057
+    "2026-12": -0.0640604933478578
    }
   },
   "R24A": {
-   "days": 27,
+   "days": 34,
    "total_return": 0.0,
    "sharpe": null,
    "max_drawdown": 0.0,
@@ -26,17 +26,17 @@
    }
   },
   "R21A_x2": {
-   "days": 27,
-   "total_return": -0.023937216978983877,
-   "sharpe": -4.791869723885136,
-   "max_drawdown": -0.029900364090070797,
+   "days": 34,
+   "total_return": -0.06588278621082999,
+   "sharpe": -6.625762753533555,
+   "max_drawdown": -0.07318642467767045,
    "by_month": {
     "2026-11": -0.0003860474865545749,
-    "2026-12": -0.023560264873466297
+    "2026-12": -0.06552203334056028
    }
   },
   "R24A_x2": {
-   "days": 27,
+   "days": 34,
    "total_return": 0.0,
    "sharpe": null,
    "max_drawdown": 0.0,
@@ -46,41 +46,41 @@
    }
   },
   "R36A": {
-   "days": 27,
-   "total_return": -0.17350851658101152,
-   "sharpe": -3.252094901658897,
+   "days": 34,
+   "total_return": -0.17409046451907817,
+   "sharpe": -2.9127273484283585,
    "max_drawdown": -0.24423188767883985,
    "by_month": {
     "2026-11": -0.001251621117021151,
-    "2026-12": -0.17247276602005213
+    "2026-12": -0.17305544324924316
    }
   },
   "R36A_x2": {
-   "days": 27,
-   "total_return": -0.17536716638655092,
-   "sharpe": -3.28902401300771,
+   "days": 34,
+   "total_return": -0.17652624811859352,
+   "sharpe": -2.9575499975242265,
    "max_drawdown": -0.24598037185170862,
    "by_month": {
     "2026-11": -0.0019516612072957296,
-    "2026-12": -0.1737546153215671
+    "2026-12": -0.17491596361201645
    }
   },
   "equal_weight": {
-   "days": 27,
-   "total_return": -0.0112981463856614,
-   "sharpe": -4.513723288625394,
-   "max_drawdown": -0.014480175976487764,
+   "days": 34,
+   "total_return": -0.032527187377377365,
+   "sharpe": -6.469289841012198,
+   "max_drawdown": -0.036752065969876346,
    "by_month": {
     "2026-11": -0.0001179442517281748,
-    "2026-12": -0.01118152093005198
+    "2026-12": -0.032413066060471674
    }
   }
  },
  "r21a_info": {
-  "eligible_events": 343,
-  "eligible_events_in_holdout_window": 81,
+  "eligible_events": 344,
+  "eligible_events_in_holdout_window": 82,
   "unmapped_supply": [],
-  "stops": 1
+  "stops": 2
  },
  "r24a_info": {
   "entries_total": 12,
@@ -92,7 +92,7 @@
      "exit_yield": 6,
      "exit_roll": 0
     },
-    "share_of_days_held": 0.4534435261707989,
+    "share_of_days_held": 0.4517014270032931,
     "episodes": 6,
     "mean_basis_at_entry": 0.07422955554463292,
     "mean_rf_at_entry": 0.029450000000000004,
@@ -105,7 +105,7 @@
      "exit_yield": 6,
      "exit_roll": 0
     },
-    "share_of_days_held": 0.36584022038567493,
+    "share_of_days_held": 0.36443468715697036,
     "episodes": 6,
     "mean_basis_at_entry": 0.07680609876884197,
     "mean_rf_at_entry": 0.03078333333333334,
@@ -115,20 +115,6 @@
  },
  "r21a": {
   "events_near": [
-   {
-    "perp": "GMTUSDT",
-    "E": "2026-12-07",
-    "decision_day": "2026-11-22",
-    "size": 0.0056956994012877125,
-    "eligible": false
-   },
-   {
-    "perp": "PUMPUSDT",
-    "E": "2026-12-11",
-    "decision_day": "2026-11-26",
-    "size": 0.025984463172909193,
-    "eligible": true
-   },
    {
     "perp": "ARBUSDT",
     "E": "2026-12-15",
@@ -198,17 +184,38 @@
     "decision_day": "2026-12-23",
     "size": 0.0056956994012877125,
     "eligible": false
+   },
+   {
+    "perp": "PUMPUSDT",
+    "E": "2027-01-11",
+    "decision_day": "2026-12-27",
+    "size": 0.02639198429894551,
+    "eligible": true
+   },
+   {
+    "perp": "ARBUSDT",
+    "E": "2027-01-14",
+    "decision_day": "2026-12-30",
+    "size": 0.012858245592313257,
+    "eligible": false
+   },
+   {
+    "perp": "VANAUSDT",
+    "E": "2027-01-14",
+    "decision_day": "2026-12-30",
+    "size": 0.015476190476190475,
+    "eligible": false
    }
   ]
  },
  "r36a": {
-  "last_sunday": "2026-12-20",
-  "flow_last_sunday": -0.014562571653286782,
+  "last_sunday": "2026-12-27",
+  "flow_last_sunday": -2.087769161518427e-05,
   "weights_from_next_monday": {
    "BTCUSDT": 0.0,
    "ETHUSDT": 0.0
   },
-  "supply_last_stamp": "2026-12-20 00:00:00+00:00"
+  "supply_last_stamp": "2026-12-27 00:00:00+00:00"
  },
  "changed_decisions": [],
  "note": "simulation on public data, no orders; days before paper_start are warm-up, not evidence"
